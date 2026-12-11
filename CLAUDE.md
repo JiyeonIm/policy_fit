@@ -45,6 +45,18 @@ Next.js 16은 학습 데이터와 다를 수 있으므로 코드를 쓰기 전�
 - 기능 명세 문서 : `SPEC.md`
 - 지원조건 코드표 및 검증 결과 : `GOV24_CODES.md`
 - 결정 기록 : `DECISION.md`
+- 개발 단계별 task : `tasks/` (Planner가 생성, 목록은 `tasks/README.md`)
+
+# 에이전트 워크플로 (DECISION D-33)
+에이전트 정의는 `.claude/agents/`에 있다. 순서와 종료 조건:
+
+1. `planner` : PRD, SPEC, DECISION을 읽고 `tasks/T-NN-*.md`(완성 기준 [S]/[U]/[E] 포함)를 만든다. SPEC은 수정하지 않고 보완 제안만 한다.
+2. `generator` : task 하나를 완성 기준까지 구현한다. task 파일 경로를 함께 넘겨 호출한다.
+3. Reviewer 3종 (코드를 수정하지 않고, 객관적이고 의심 많게 PASS/FAIL과 근거를 구조화해 반환):
+   - `syntax-reviewer` : lint, tsc, 맞춤법, 프로젝트 지침 (haiku)
+   - `unit-tester` : 테스트, 빌드, 경계값 검증 (`tests/review/`에 검증 테스트 추가 가능)
+   - `e2e-tester` : Playwright MCP로 사용자 시나리오를 처음부터 끝까지 수행
+4. 세 Reviewer가 **모두 PASS**여야 task를 `done`으로 한다. 하나라도 FAIL이면 리뷰를 generator에 전달해 고친 뒤 다시 검증한다. (재작업 최대 횟수는 미정)
 
 # 규칙
 - 내가 시킨 것 외에 네가 임의로 결정해서 진행하지 않는다.
