@@ -1,7 +1,7 @@
 export const meta = {
   name: 'task-loop',
   description: 'task 하나를 generator → syntax-reviewer → unit-tester → e2e-tester → compound → verifier 순서로 돌리고, 미완료면 오답 노트를 보고 generator로 되돌아가는 루프 (최대 3회, 초과 시 REPORT.md에 사유 기록 후 중단). 끝나면(done·중단 모두) progress-tracker가 PROGRESS.md를 작성하고, 마지막으로 cleaner가 종료 점검·QUALITY.md 작성·임시 파일 정리',
-  whenToUse: 'in-progress로 설정된 task 하나를 완료(done)까지 자동으로 구현·검증할 때. args: { taskPath: "tasks/T-NN-....md", maxLoops?: 3, startAt?: "review", startLoop?: 2, feedback?: "..." }',
+  whenToUse: 'in-progress로 설정된 task 하나를 완료(done)까지 자동으로 구현·검증할 때. args: { taskPath: "tasks/T-NN-....md", maxLoops?: 3, startAt?: "review", startLoop?: 2, feedback?: "...", context?: "..." }',
   phases: [
     { title: 'Generate', detail: 'generator가 task를 구현 (재진입 시 COMPOUND.md 오답 노트 확인)' },
     { title: 'Review', detail: 'syntax-reviewer → unit-tester → e2e-tester 순차 실행' },
@@ -25,6 +25,8 @@ const MAX_LOOPS = (args && args.maxLoops) || 3
 // startAt: 'review'이면 첫 회차(Loop 1)의 generator를 건너뛰고 Reviewer부터 시작한다 (이미 구현된 task용).
 // startLoop: 이미 진행한 회차 다음부터 재개한다 (기본 1). feedback: 재개 시 generator에 전달할 미충족 보고.
 const START_LOOP = (args && args.startLoop) || 1
+// context: 호출자가 모든 generator 호출에 덧붙일 추가 정보(예: 사용자가 정한 값, 출처).
+const EXTRA_CONTEXT = (args && args.context) ? `\n\n[호출자 제공 정보]\n${args.context}` : ''
 const SKIP_FIRST_GENERATE = !!(args && args.startAt === 'review')
 
 const REVIEW_SCHEMA = {
@@ -111,7 +113,7 @@ for (let loop = START_LOOP; loop <= MAX_LOOPS; loop++) {
   const gen = skipGenerate
     ? { status: 'implemented', report: '(startAt=review: 구현은 이미 완료되어 generator를 건너뛰었다. 변경 파일은 git status로, 완성 기준은 task 파일로 확인하라.)' }
     : await agent(
-        `task 파일 ${taskPath}를 구현하라. Loop ${loop}회차다.${reworkNote}`,
+        `task 파일 ${taskPath}를 구현하라. Loop ${loop}회차다.${reworkNote}${EXTRA_CONTEXT}`,
         { agentType: 'generator', label: `generator L${loop}`, phase: 'Generate', schema: GENERATOR_SCHEMA },
       )
   if (!gen) {

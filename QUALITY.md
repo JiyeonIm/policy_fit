@@ -42,3 +42,10 @@
 - Test stability: Stable (npm test 2회 연속 207/207 통과)
 - Architecture boundaries: Compliant (lib/benefits에 `@/` alias 없음, grep 확인)
 - Code conventions: Partially followed (lint, tsc는 통과. minor: import 확장자 혼용, 테스트 변수 `it`이 vitest `it`을 가림, regions.ts:19 식 안 대입. COMPOUND.md "T-05 · 코드 스타일 minor 4건". 또한 SPEC 4.4 교육청 문구와 구현 불일치로 사용자 결정 대기)
+
+## 기준 중위소득 표와 소득 환산 (T-06: lib/income/median-income.ts, convert.ts, index.ts) (Quality: C)
+- Verification passing: Partial (REPORT.md T-06: F01 fail(S-2 noticeYear 추정값·고시 정보 없음, S-3 2027년 값 확정 고시 불명), Loop 3 도달 후 중단, task는 in-progress. 이번 build, npm test 234/234, lint, tsc는 통과)
+- Agent understandable: Yes (median-income.ts 46줄 + convert.ts 80줄 + index.ts 2줄, 테스트 tests/income/income.test.ts 118줄)
+- Test stability: Stable (npm test 2회 연속 234/234 통과)
+- Architecture boundaries: Compliant (lib/income에 `@/` alias 없음, grep 확인). 단 T-06 범위 밖 lib/benefits/search.ts 변경이 uncommitted로 남음(REPORT.md T-06)
+- Code conventions: Partially followed (lint, tsc는 통과. minor: 7인에도 "8인 이상" 문구(convert.ts:72-73), 빈 표에서 needs-household 반환. COMPOUND.md "T-06" 항목 참고)

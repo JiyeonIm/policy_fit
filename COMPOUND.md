@@ -56,3 +56,35 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: tasks/T-05-region-sort-search.md:38-42의 기능별 state 표에 F01~F04가 `pass | 1`, F05가 `not_verified | 1`로 적혀 있다. Loop 3 검증 결과가 아직 아니다(Loop 3 syntax-reviewer minor).
 - WHY: D-33에 따라 state 변경은 verifier만 할 수 있다. 누가 기록했는지는 원인 미확인이다.
 - FIX: 코드와 task 파일은 수정하지 않았다. state 갱신은 verifier가 Loop 3 기준으로 한다. 일반화한 교훈: generator와 reviewer는 task 파일의 state 표를 건드리지 않는다.
+
+## T-06 · 기준 중위소득 표의 출처·확인 일자·고시 정보가 미확인 상태로 기록됨
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer가 S-2, S-3을 NOT_VERIFIED, major 4건으로 FAIL 판정했다. (1) lib/income/median-income.ts:18-33의 2026, 2027년 표 수치에 공식 고시 대조 증거가 없다. (2) 같은 파일 :24, :32의 `checkedAt: "2026-12-11"`이 실제 확인 없이 확인 일자로 적혀 있다. (3) :9 `noticeYear`(2026년 표 2025, 2027년 표 2026)는 주석에 "추정한 값이며 공식 페이지로 확인하지 못했다"고 적혀 있다. (4) :27 "2026-07-28 제80차 중앙생활보장위원회 결정" 주석이 확인되지 않은 정보다. 반면 unit-tester는 MOHW 페이지(mid=a10708010900)를 curl로 열어 1·4·7인 6개 값(2026, 2027년)이 파일과 일치함을 확인했다. 2027년 2·3·5·6인 값, 고시 명칭·번호·일자, noticeYear는 대조하지 못했다.
+- WHY: generator가 "MOHW 페이지를 직접 열지 않았고 호출자가 제공한 값을 그대로 옮겼다"고 밝혔다. noticeYear는 호출자 지시에 따른 추정, 제80차 주석은 호출자 제공 정보를 옮긴 것이다. task는 "공식 고시로 직접 확인한 값만", "추정값 금지", 확인하지 못한 연도는 보류를 요구한다. 일반화한 교훈: 공식 출처 대조가 필요한 데이터는 확인하지 않은 값에 확인 일자와 고시 정보를 쓰지 않고, 확인 전에는 미확인으로 표시하거나 보류로 보고한다.
+- Loop 2 결과: syntax-reviewer FAIL(major 2건), unit-tester PASS, e2e-tester PASS. (a) median-income.ts:23, :31의 `noticeYear`(2025, 2026)가 추정값이다(S-2 FAIL). (b) :27-29의 2027년 2·3인, 5·6·7인 값이 MOHW 표 한 곳에서만 확인됐다(S-3 NOT_VERIFIED). (c) `checkedAt` 2026-12-11의 대조 근거가 저장소에 없다. unit-tester는 MOHW 페이지에서 1·4·7인 6개 값이 일치함을 다시 확인했으나 2·3·5·6인은 대조하지 못했다.
+- FIX: 부분 해결, 나머지는 미해결. Loop 2에서 generator는 주석만 고쳤다. 확인되지 않은 "제80차 중앙생활보장위원회 / 2026-07-28" 주석을 지우고, "2~3인, 5~7인은 MOHW 표 한 곳에서만 확인, 고시 번호·일자 미확인"과 `noticeYear` 추정값임을 명시했다. `checkedAt` 설명은 "호출자가 출처 표와 대조한 일자"로 바꿨다. 수치와 noticeYear 값은 그대로이고 추정값은 남아 있다. 고시 번호·일자 확인, 두 번째 출처 대조, noticeYear 확인은 사람이 해야 하며 미해결이다(verifier와 사용자 결정 대기). 일반화한 교훈: 주석으로 미확인을 밝혀도 추정값이 데이터에 남으면 "추정값 금지" 기준은 충족되지 않는다. 확인하지 못한 필드는 값을 비우거나 연도를 보류한다.
+- Loop 3 결과: syntax-reviewer FAIL(S-2 FAIL, S-3 NOT_VERIFIED, minor 4건), unit-tester FAIL(major 1건, 출처 대조 불가), e2e-tester PASS(해당 없음). generator는 Loop 3에서 파일을 바꾸지 않았다(데이터가 호출자 제공 값과 이미 일치). syntax-reviewer는 MOHW 페이지(mid=a10708010900)를 열어 2026, 2027년 14개 값이 파일과 모두 일치함을 확인했다. 그러나 그 페이지는 "최종수정일 2025년 09월 30일"이고 2027년 행을 포함해 2027년 값이 확정 고시인지는 확인되지 않았다. 고시 명칭·번호·일자는 페이지 본문에서 찾지 못했다. noticeYear(median-income.ts:23, :31)는 여전히 파일 주석상 추정값이고 source(:14-15)는 일반 페이지 URL이며 checkedAt의 대조 기록은 저장소에 없다. unit-tester는 웹 열람 도구가 없어 출처 대조를 하지 못했다(U-2~U-6은 PASS). 두 reviewer의 대조표는 4인 값이 서로 다르게 적혀 있다(syntax-reviewer 4199292, unit-tester 6,494,738). 데이터상 4199292는 2인, 6494738은 4인 순서의 값이라 syntax-reviewer 표의 인원 표기는 확인이 필요하다.
+- FIX 갱신: 수치는 공식 페이지와 일치함이 확인되어 값 오류는 없다. noticeYear, 고시 명칭·번호·일자, 2027년 값의 확정 여부, checkedAt 근거는 여전히 미해결이다. 코드로 풀 수 없고 사용자가 고시 번호·일자와 2027년 값의 두 번째 출처를 제공해야 한다. Loop 3(3회째)에서도 S-2, S-3이 PASS가 아니므로 D-44에 따라 REPORT.md에 `- 중단 사유:`를 기록하고 사용자에게 보고해야 한다(verifier 소관).
+
+## T-06 · T-06 범위 밖 파일(lib/benefits/search.ts) 변경이 uncommitted로 남음
+- Task#: T-06
+- Function#: FR-01
+- ERROR: lib/benefits/search.ts:55 교육청 분기가 `name === \`${sido}교육청\``에서 `name.startsWith(sido)`로 바뀐 uncommitted 상태다. tests/benefits/search.test.ts도 변경되어 있다(git diff --stat 기준 5줄). task 범위는 lib/income/, tests/income/이고 generator 보고의 변경 파일 목록에 없다(syntax-reviewer major). unit-tester는 범위 밖이라 검증하지 않았으나 전체 npm test 228개는 통과했다.
+- WHY: Loop 2 generator가 밝힌 원인: DECISION.md D-49(교육청 지역 필터는 시도명으로 시작하면 포함)에 따른 사용자 결정이다. 사용자 요청 "시도 명으로 해도 될 것 같아"와 일치한다. Loop 2 reviewer도 SPEC.md:136, DECISION.md:368과 일치함을 확인했다.
+- FIX: 변경은 되돌리지 않았다. 여전히 uncommitted로 T-06 작업 트리에 섞여 있어 T-06 커밋에서 분리할지는 호출자가 정한다(Loop 2 syntax-reviewer minor). 코드는 수정하지 않았다. 일반화한 교훈: task 범위 밖 변경은 generator 보고에 적고, 이전 task에서 확정한 동작을 바꾸려면 별도 결정으로 처리한다.
+- Loop 3 결과: 세 reviewer가 모두 이 변경(lib/benefits/search.ts, tests/benefits/search.test.ts)이 작업 트리에 남아 있다고 minor로 다시 지적했다. generator는 호출자가 커밋 분리를 정한다고 보고했다. 여전히 미해결(호출자 결정 대기)이다.
+
+## T-06 · 표가 비었을 때 status가 needs-household로 반환됨
+- Task#: T-06
+- Function#: FR-01
+- ERROR: lib/income/convert.ts:56에서 표가 비었을 때 status가 "needs-household"로 반환된다. 가구원 수 문제가 아니라 데이터 없음인데 의미가 어긋난다(unit-tester minor). 현재 표는 항상 있어 실제로 도달하지는 않는다.
+- WHY: 원인 미확인.
+- FIX: 미해결. Loop 1, 2 모두 수정하지 않았다. Loop 2 generator는 minor라서 고치지 않았다고 보고했다. Loop 2 syntax-reviewer는 convert.ts:60에서 같은 문제를 다시 지적했고 별도 상태(예: `no-table`)나 의도 주석을 권고했다. Loop 3에서도 syntax-reviewer(convert.ts:42-43)와 unit-tester(convert.ts:60)가 참고 또는 minor로 다시 언급했고, generator는 현재 표가 항상 있어 도달하지 않는다며 고치지 않았다. 여전히 미해결이다.
+
+## T-06 · 7인 선택 시에도 "8인 이상" 안내 문구가 붙어 7인과 8인 이상을 구분하지 못함
+- Task#: T-06
+- Function#: FR-01
+- ERROR: lib/income/convert.ts:72-73, :83에서 7인을 선택해도 usedSevenPerson=true와 "8인 이상은 공식 안내에서 확인해 주세요" 문구가 함께 나온다. tests/review/income-review.test.ts:27은 n=7에서 notice가 null이 아님을 확인한다(Loop 3 syntax-reviewer minor, unit-tester minor). 7인 선택과 8인 이상 선택을 구분할 수 없다.
+- WHY: task U-4 문구("7인 이상 선택은 7인 기준 금액을 반환하고 8인 이상은 확인 문구를 함께 반환")가 모호하다. "7인 이상" 선택지라면 의도된 동작일 수도 있어 정책 확인이 필요하다고 unit-tester가 밝혔다.
+- FIX: 미해결. Loop 3에서 코드를 바꾸지 않았다. 7인 선택 시 문구를 정리하거나 8인 이상 입력을 구분하는 플래그를 둘지는 사용자 결정 대기다. 일반화한 교훈: 선택지 경계("7인 이상")와 안내 문구 조건("8인 이상")이 겹치는 기준은 구현 전에 어느 입력에서 문구를 내는지 명시한다.
