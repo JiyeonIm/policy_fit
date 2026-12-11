@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-11 (T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
+최종 갱신: 2026-12-11 (재점검: build 통과, npm test 2회 355/355, lint 출력 없음(통과, 이전 error 1건 해소), tsc 오류 없음, dev 기동 Ready와 search API 응답 확인. 아래 모듈 블록의 lint 관련 사유와 등급은 이번 재점검에서 다시 계산하지 않았다. 이전 기록: T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
