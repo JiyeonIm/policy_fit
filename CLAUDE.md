@@ -56,7 +56,7 @@ Next.js 16은 학습 데이터와 다를 수 있으므로 코드를 쓰기 전�
    - `syntax-reviewer` : lint, tsc, 맞춤법, 프로젝트 지침 (haiku)
    - `unit-tester` : 테스트, 빌드, 경계값 검증 (`tests/review/`에 검증 테스트 추가 가능)
    - `e2e-tester` : Playwright MCP로 사용자 시나리오를 처음부터 끝까지 수행
-4. 세 Reviewer가 **모두 PASS**여야 task를 `done`으로 한다. 하나라도 FAIL이면 리뷰를 generator에 전달해 고친 뒤 다시 검증한다. (재작업 최대 횟수는 미정)
+4. 세 Reviewer가 **모두 PASS**여야 task를 `done`으로 한다. 하나라도 FAIL이면 리뷰를 generator에 전달해 고친 뒤 다시 검증한다. 재작업은 task당 최대 3회이며, 그래도 PASS가 아니면 중단하고 사용자에게 보고한다 (DECISION D-44).
 
 **WIP = 1 (DECISION D-43):** `in-progress` task는 한 번에 **하나**다. 현재 task가 `done`이 되기 전에는 다음 task를 시작하지 않는다. task 상태(`todo` / `blocked` / `in-progress` / `done`)는 `tasks/README.md`와 각 task 파일에 기록하고, `in-progress`와 `done` 설정은 메인 세션(호출자)이 한다. generator를 여러 개 동시에 돌리지 않는다.
 
