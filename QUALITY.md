@@ -35,3 +35,10 @@
 - Test stability: Unknown (이 모듈 전용 테스트 없음)
 - Architecture boundaries: Compliant (API 키는 서버 route에서만 읽고 값 비노출)
 - Code conventions: Followed (lint, tsc 통과)
+
+## 지역 목록, 필터, 정렬, 페이지 검색 (T-05: lib/benefits/search.ts, regions.ts) (Quality: B)
+- Verification passing: Yes (REPORT.md T-05: 기능 pass 5/5, 완성 기준 PASS 12/12, Loop 3, task 파일 state와 일치. 이번 build, npm test 207/207, lint, tsc 통과)
+- Agent understandable: Yes (search.ts 139줄 + regions.ts 39줄, 테스트 tests/benefits/search.test.ts 235줄)
+- Test stability: Stable (npm test 2회 연속 207/207 통과)
+- Architecture boundaries: Compliant (lib/benefits에 `@/` alias 없음, grep 확인)
+- Code conventions: Partially followed (lint, tsc는 통과. minor: import 확장자 혼용, 테스트 변수 `it`이 vitest `it`을 가림, regions.ts:19 식 안 대입. COMPOUND.md "T-05 · 코드 스타일 minor 4건". 또한 SPEC 4.4 교육청 문구와 구현 불일치로 사용자 결정 대기)

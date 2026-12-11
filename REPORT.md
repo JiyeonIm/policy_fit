@@ -56,3 +56,15 @@ F04 | pass | 1 | 문제 없음
 F05 | pass | 1 | 문제 없음
 
 재작업과 compound 호출은 없었다.
+
+## T-05 · 지역 목록, 지역 필터, 정렬, 페이지 검색 서비스
+- 판정: 완료(done)  (Loop 3회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 12/12 (S-2, U-10 포함, E2E 해당 없음), Reviewer 3종 PASS 3/3
+- 참고: Loop 2 중단 후 사용자 결정(DECISION D-48)에 따라 프로필 null이면 판정 없이 check로 처리하도록 구현됐고, Loop 3에서 lint, tsc, npm test 207건, build가 통과했다. 남은 minor는 SPEC 4.4 교육청 문구("시도명으로 시작")와 U-3 구현(정확히 일치) 불일치로, SPEC 수정은 사용자 결정 대기이며 완료를 막지 않는다. 실제 data/benefits.json 수치(시도 16, 시군구 시도 14, total 1034/934/1246/1120)는 Reviewer가 재현하지 않았고 generator 보고에만 근거가 있다.
+
+기능 | State | Loop | 비고
+F01 | pass | 3 | COMPOUND.md의 "T-05 · 코드 스타일 minor 4건" 참고
+F02 | pass | 3 | COMPOUND.md의 "T-05 · 교육청 필터"와 "T-05 · SPEC 4.4 교육청 문구와 U-3 구현 불일치" 참고
+F03 | pass | 3 | 문제 없음
+F04 | pass | 3 | COMPOUND.md의 "T-05 · 코드 스타일 minor 4건" 참고
+F05 | pass | 3 | COMPOUND.md의 "T-05 · U-10 문구("모든 항목 check")와 구현 불일치" 참고
