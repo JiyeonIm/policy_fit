@@ -1,7 +1,7 @@
 export const meta = {
   name: 'task-loop',
   description: 'task 하나를 generator → syntax-reviewer → unit-tester → e2e-tester → compound → verifier 순서로 돌리고, 미완료면 오답 노트를 보고 generator로 되돌아가는 루프 (최대 3회, 초과 시 REPORT.md에 사유 기록 후 중단). 끝나면(done·중단 모두) progress-tracker가 PROGRESS.md를 작성하고, 마지막으로 cleaner가 종료 점검·QUALITY.md 작성·임시 파일 정리',
-  whenToUse: 'in-progress로 설정된 task 하나를 완료(done)까지 자동으로 구현·검증할 때. args: { taskPath: "tasks/T-NN-....md", maxLoops?: 3, startAt?: "review" }',
+  whenToUse: 'in-progress로 설정된 task 하나를 완료(done)까지 자동으로 구현·검증할 때. args: { taskPath: "tasks/T-NN-....md", maxLoops?: 3, startAt?: "review", startLoop?: 2, feedback?: "..." }',
   phases: [
     { title: 'Generate', detail: 'generator가 task를 구현 (재진입 시 COMPOUND.md 오답 노트 확인)' },
     { title: 'Review', detail: 'syntax-reviewer → unit-tester → e2e-tester 순차 실행' },
@@ -23,6 +23,8 @@ if (!taskPath) {
 }
 const MAX_LOOPS = (args && args.maxLoops) || 3
 // startAt: 'review'이면 첫 회차(Loop 1)의 generator를 건너뛰고 Reviewer부터 시작한다 (이미 구현된 task용).
+// startLoop: 이미 진행한 회차 다음부터 재개한다 (기본 1). feedback: 재개 시 generator에 전달할 미충족 보고.
+const START_LOOP = (args && args.startLoop) || 1
 const SKIP_FIRST_GENERATE = !!(args && args.startAt === 'review')
 
 const REVIEW_SCHEMA = {
@@ -73,7 +75,7 @@ const CLEANER_SCHEMA = {
   required: ['ready', 'unmet', 'report'],
 }
 
-let lastVerifierReport = ''
+let lastVerifierReport = (args && args.feedback) || ''
 let lastHalt = null
 
 // 마지막 단계: cleaner가 Session Exit Checklist를 점검하고 QUALITY.md를 쓰고 임시 파일을 정리한다.
@@ -97,12 +99,12 @@ async function handoff(outcome) {
   return !!res
 }
 
-for (let loop = 1; loop <= MAX_LOOPS; loop++) {
+for (let loop = START_LOOP; loop <= MAX_LOOPS; loop++) {
   log(`Loop ${loop}/${MAX_LOOPS} 시작: ${taskPath}`)
 
   // 1. generator
   phase('Generate')
-  const reworkNote = loop === 1
+  const reworkNote = loop === 1 && !lastVerifierReport
     ? ''
     : `\n\n이번은 재작업(Loop ${loop})이다. 구현 전에 COMPOUND.md의 오답 노트를 읽고 같은 문제를 반복하지 말라. 직전 Verifier의 미충족 보고는 아래와 같다. blocker와 major를 우선 고친다.\n---\n${lastVerifierReport}\n---`
   const skipGenerate = loop === 1 && SKIP_FIRST_GENERATE
