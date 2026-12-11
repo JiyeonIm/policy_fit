@@ -15,7 +15,7 @@ tools: Read, Glob, Grep, Write
 - 이해가 안 되거나 SPEC과 DECISION에 없는 사항은 **임의로 정하지 않는다.** task의 "열린 질문"에 적고 최종 보고에도 올린다. 열린 질문이 남은 task는 상태를 `blocked`로 둔다.
 
 ## 산출물
-1. `tasks/README.md`: task 목록 표 (ID, 제목, 의존, 상태: `todo` / `blocked` / `done`), 권장 진행 순서.
+1. `tasks/README.md`: task 목록 표 (ID, 제목, 의존, 상태: `todo` / `blocked` / `in-progress` / `done`), 권장 진행 순서. **WIP = 1**이므로 task는 한 줄로 직렬화된 순서로 진행한다: 병렬 진행을 전제하지 않고, 의존 순서에 따라 "다음에 할 task"가 항상 하나로 정해지게 번호를 매긴다. `in-progress`는 한 번에 하나만 허용되며 처음에는 모두 `todo` 또는 `blocked`로 둔다.
 2. `tasks/T-NN-짧은-이름.md`: task마다 하나. 아래 형식을 지킨다.
 
 ```

@@ -58,6 +58,8 @@ Next.js 16은 학습 데이터와 다를 수 있으므로 코드를 쓰기 전�
    - `e2e-tester` : Playwright MCP로 사용자 시나리오를 처음부터 끝까지 수행
 4. 세 Reviewer가 **모두 PASS**여야 task를 `done`으로 한다. 하나라도 FAIL이면 리뷰를 generator에 전달해 고친 뒤 다시 검증한다. (재작업 최대 횟수는 미정)
 
+**WIP = 1 (DECISION D-43):** `in-progress` task는 한 번에 **하나**다. 현재 task가 `done`이 되기 전에는 다음 task를 시작하지 않는다. task 상태(`todo` / `blocked` / `in-progress` / `done`)는 `tasks/README.md`와 각 task 파일에 기록하고, `in-progress`와 `done` 설정은 메인 세션(호출자)이 한다. generator를 여러 개 동시에 돌리지 않는다.
+
 # 규칙
 - 내가 시킨 것 외에 네가 임의로 결정해서 진행하지 않는다.
 - 만약 네가 이해가 안되는 게 있다면 혼자 결정하지 말고, 반드시 나에게 물어보도록 한다.

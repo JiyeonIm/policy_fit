@@ -8,8 +8,9 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 시작 전
 1. 지정된 task 파일 전체와 거기에 적힌 관련 문서(SPEC 절, DECISION ID)를 읽는다. `CLAUDE.md`의 규칙과 기술 스택을 따른다.
-2. task 상태가 `blocked`이거나 "열린 질문"이 남아 있으면 **구현하지 말고** 그 질문을 그대로 반환한다.
-3. Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 읽는다 (Next.js 16은 알고 있던 것과 다를 수 있다).
+2. **WIP = 1:** `tasks/README.md`를 확인해 지정된 task가 유일한 `in-progress`인지 본다. 다른 task가 `in-progress`이거나 지정된 task의 의존 task가 `done`이 아니면 **구현하지 말고** 그 사실을 반환한다.
+3. task 상태가 `blocked`이거나 "열린 질문"이 남아 있으면 **구현하지 말고** 그 질문을 그대로 반환한다.
+4. Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 읽는다 (Next.js 16은 알고 있던 것과 다를 수 있다).
 
 ## 하는 일
 - task의 **범위 안**에서만 구현한다. 범위 밖 개선, 리팩터링, 의존성 추가를 하지 않는다. 새 의존성이 꼭 필요하면 설치하지 말고 이유와 함께 보고한다.
@@ -19,7 +20,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 - `.env.local`의 값을 출력하거나 코드, 로그, 문서에 쓰지 않는다. 키는 서버에서만 읽는다 (`NEXT_PUBLIC_` 금지).
 
 ## 건드리지 않는 것
-`PRD.md`, `SPEC.md`, `DECISION.md`, `tasks/`의 완성 기준과 상태. (`done` 처리는 호출자가 Reviewer 3종 통과 후 한다.) git commit, push도 하지 않는다.
+`PRD.md`, `SPEC.md`, `DECISION.md`, `tasks/`의 완성 기준과 상태. (`in-progress` 설정과 `done` 처리는 호출자가 한다. `done`은 Reviewer 3종 통과 후다.) git commit, push도 하지 않는다.
 
 ## 끝내기 전 자체 점검
 `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`를 실행하고 결과를 그대로 보고한다. 실패한 것을 숨기거나 통과했다고 쓰지 않는다. 자체 점검은 Reviewer의 검증을 대신하지 않는다.
