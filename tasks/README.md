@@ -6,7 +6,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 |---|---|---|---|
 | [T-01](T-01-collect-script.md) | 수집 스크립트 (npm run collect, 집계 보고, SPEC 2.3 재검증) | 없음 | done |
 | [T-02](T-02-benefits-data-module.md) | 데이터 접근 모듈 (lib/benefits) | T-01 | done |
-| [T-03](T-03-profile-schema.md) | 프로필 스키마와 코드 상수 | T-02 | todo |
+| [T-03](T-03-profile-schema.md) | 프로필 스키마와 코드 상수 | T-02 | done |
 | [T-04](T-04-eligibility.md) | 판정 로직 (구분별 판정, 합치기, reasons) | T-03 | todo |
 | [T-05](T-05-region-sort-search.md) | 지역 목록, 지역 필터, 정렬, 페이지 검색 서비스 | T-04 | todo |
 | [T-06](T-06-income-table.md) | 기준 중위소득 데이터(2026, 2027)와 소득 환산 함수 | T-05 | todo |
