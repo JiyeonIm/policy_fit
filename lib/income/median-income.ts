@@ -1,33 +1,48 @@
-// 기준 중위소득 데이터 (원 단위, 월). 공식 고시로 확인한 값만 둔다. 추정·산식으로 만든 값 금지.
+// 기준 중위소득 데이터 (원 단위, 월). 보건복지부 고시 원문으로 확인한 1~7인 값만 둔다.
+// 8인 이상 금액은 표에 넣지 않고 고시에 명시된 산식으로 convert.ts가 계산한다 (D-50).
 // 새 연도 표는 적용 전에 이 파일에 추가한다 (D-28).
 
 export type MedianIncomeTable = {
+  /** 적용 연도 */
   year: number;
   /** 가구원 수 1~7인 순서의 월 기준 중위소득(원) */
   amounts: readonly [number, number, number, number, number, number, number];
+  /** 고시 페이지 URL (보건복지부) */
   source: string;
-  /** 고시(결정) 연도. 확인되지 않은 추정값이다(2026년 표 2025, 2027년 표 2026). 공식 고시로 확인하면 고친다. */
+  /** 고시 번호 */
+  noticeNo: string;
+  /** 고시 명칭 */
+  noticeTitle: string;
+  /** 고시 일자 (YYYY-MM-DD) */
+  noticeDate: string;
+  /** 시행일 (YYYY-MM-DD) */
+  effectiveDate: string;
+  /** 고시 연도 */
   noticeYear: number;
-  /** 호출자가 위 출처의 표와 대조한 일자 (YYYY-MM-DD) */
+  /** 고시 원문과 대조한 일자 (YYYY-MM-DD) */
   checkedAt: string;
 };
-
-const SOURCE_URL = "https://www.mohw.go.kr/menu.es?mid=a10708010900";
-const SOURCE = `보건복지부 기준 중위소득 고시(매년 8월 1일까지 공표), 연도별 기준중위소득 표 ${SOURCE_URL}`;
 
 export const MEDIAN_INCOME_TABLES: readonly MedianIncomeTable[] = [
   {
     year: 2026,
     amounts: [2564238, 4199292, 5359036, 6494738, 7556719, 8555952, 9515150],
-    source: SOURCE,
+    source: "https://www.mohw.go.kr/board.es?mid=a10409020000&bid=0026&act=view&list_no=1487112",
+    noticeNo: "보건복지부 고시 제2025-135호",
+    noticeTitle: "2026년 기준 중위소득 및 생계·의료급여 선정기준과 최저보장수준",
+    noticeDate: "2025-08-01",
+    effectiveDate: "2026-01-01",
     noticeYear: 2025,
     checkedAt: "2026-12-11",
   },
   {
-    // 2~3인, 5~7인은 MOHW 표 한 곳에서만 확인했다(두 번째 출처 없음). 고시 번호·일자는 확인하지 못했다.
     year: 2027,
     amounts: [2736042, 4480645, 5718091, 6929885, 8063019, 9129201, 10152665],
-    source: SOURCE,
+    source: "https://www.mohw.go.kr/board.es?mid=a10409020000&bid=0026&act=view&list_no=1491489",
+    noticeNo: "보건복지부 고시 제2026-157호",
+    noticeTitle: "기준 중위소득, 생계급여·의료급여의 수급자 선정기준 및 최저보장수준",
+    noticeDate: "2026-07-29",
+    effectiveDate: "2027-01-01",
     noticeYear: 2026,
     checkedAt: "2026-12-11",
   },

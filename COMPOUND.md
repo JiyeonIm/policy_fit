@@ -35,6 +35,7 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: lib/benefits/search.ts:55 교육청 규칙이 `name.startsWith(sido)`다. "서울특별시동부교육지원청"처럼 접두만 같은 이름도 포함될 수 있는데, U-3 기대는 "서울특별시교육청"만 포함이다(unit-tester minor). 직접 실행하지 않고 코드로만 판단한 것이다.
 - WHY: 비교 방식이 접두 일치다. 실제 data의 교육청 이름 형태를 확인하지 못해 `name === sido + "교육청"`이 맞는지는 미확인이다.
 - FIX: Loop 2에서 교육청 규칙을 `name === \`${sido}교육청\``로 고쳤다(search.ts:55). Loop 3에서 건드리지 않고 유지했다. unit-tester가 Loop 3에서 U-3(교육청은 `${sido}교육청`과 정확히 같을 때만 포함)과 광역시도 유형에서 "서울특별시교육청" 제외를 통과로 확인했다. 일반화한 교훈: 지역 이름 비교는 접두 일치 대신 정확 일치를 쓴다.
+- FIX 갱신(T-06 Loop 4): 교육청 규칙은 DECISION D-49(사용자 확정)로 다시 `name.startsWith(sido)`가 되었다(커밋 15d994f, search.ts:55). 위 교훈은 교육청 유형에는 더 이상 적용되지 않고, 광역시도와 시군구 유형은 정확 일치 그대로다. T-06 Loop 4 unit-tester가 실제 수집 데이터(`data/benefits.json`, 교육청 유형 16개 기관 259건)에서 정확 일치 259건과 시작 일치 259건이 같고 두 시도에 동시에 걸리는 이름이 0건임을 확인했다. 17개 시도명은 서로 접두 관계가 아니다. 일반화한 교훈: 비교 방식(정확 일치, 시작 일치)을 정하기 전에 실제 데이터의 이름 분포를 먼저 대조한다.
 
 ## T-05 · SPEC 4.4 교육청 문구와 U-3 구현 불일치
 - Task#: T-05
@@ -42,6 +43,7 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: lib/benefits/search.ts:55는 교육청을 `name === \`${sido}교육청\``로 거른다. SPEC.md:136은 "`소관기관명`이 사용자의 시도명으로 시작할 때만 포함", DECISION.md:260은 "일치할 때만"이라고 적어 문구가 서로 다르다(Loop 3 syntax-reviewer minor).
 - WHY: 코드는 task U-3("서울특별시교육청만 포함")을 따랐고, SPEC 4.4 문구는 접두 일치로 읽힌다. 문서끼리 표현이 다르다.
 - FIX: 사용자 결정 대기. SPEC 수정은 사용자 결정 사항이라 코드와 SPEC은 수정하지 않았다.
+- FIX 갱신(T-06 Loop 4): 해결. DECISION D-49(사용자 확정)로 코드를 SPEC 4.4 문구에 맞춰 시작 일치(`name.startsWith(sido)`)로 바꿨다(커밋 15d994f). T-06 Loop 4에서 syntax-reviewer가 search.ts:55와 SPEC.md:137의 일치를, unit-tester가 `matchesResidence`의 포함·제외 동작과 tests/benefits/search.test.ts 통과를 확인했다. SPEC.md:61의 설명 문장은 별도 항목("T-06 · SPEC.md:61 교육청 설명이 D-49 규칙과 어긋남")으로 남아 있다.
 
 ## T-05 · 코드 스타일 minor 4건(import 경로, 변수 가림, asText, 식 안 대입)
 - Task#: T-05
@@ -66,6 +68,8 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - FIX: 부분 해결, 나머지는 미해결. Loop 2에서 generator는 주석만 고쳤다. 확인되지 않은 "제80차 중앙생활보장위원회 / 2026-07-28" 주석을 지우고, "2~3인, 5~7인은 MOHW 표 한 곳에서만 확인, 고시 번호·일자 미확인"과 `noticeYear` 추정값임을 명시했다. `checkedAt` 설명은 "호출자가 출처 표와 대조한 일자"로 바꿨다. 수치와 noticeYear 값은 그대로이고 추정값은 남아 있다. 고시 번호·일자 확인, 두 번째 출처 대조, noticeYear 확인은 사람이 해야 하며 미해결이다(verifier와 사용자 결정 대기). 일반화한 교훈: 주석으로 미확인을 밝혀도 추정값이 데이터에 남으면 "추정값 금지" 기준은 충족되지 않는다. 확인하지 못한 필드는 값을 비우거나 연도를 보류한다.
 - Loop 3 결과: syntax-reviewer FAIL(S-2 FAIL, S-3 NOT_VERIFIED, minor 4건), unit-tester FAIL(major 1건, 출처 대조 불가), e2e-tester PASS(해당 없음). generator는 Loop 3에서 파일을 바꾸지 않았다(데이터가 호출자 제공 값과 이미 일치). syntax-reviewer는 MOHW 페이지(mid=a10708010900)를 열어 2026, 2027년 14개 값이 파일과 모두 일치함을 확인했다. 그러나 그 페이지는 "최종수정일 2025년 09월 30일"이고 2027년 행을 포함해 2027년 값이 확정 고시인지는 확인되지 않았다. 고시 명칭·번호·일자는 페이지 본문에서 찾지 못했다. noticeYear(median-income.ts:23, :31)는 여전히 파일 주석상 추정값이고 source(:14-15)는 일반 페이지 URL이며 checkedAt의 대조 기록은 저장소에 없다. unit-tester는 웹 열람 도구가 없어 출처 대조를 하지 못했다(U-2~U-6은 PASS). 두 reviewer의 대조표는 4인 값이 서로 다르게 적혀 있다(syntax-reviewer 4199292, unit-tester 6,494,738). 데이터상 4199292는 2인, 6494738은 4인 순서의 값이라 syntax-reviewer 표의 인원 표기는 확인이 필요하다.
 - FIX 갱신: 수치는 공식 페이지와 일치함이 확인되어 값 오류는 없다. noticeYear, 고시 명칭·번호·일자, 2027년 값의 확정 여부, checkedAt 근거는 여전히 미해결이다. 코드로 풀 수 없고 사용자가 고시 번호·일자와 2027년 값의 두 번째 출처를 제공해야 한다. Loop 3(3회째)에서도 S-2, S-3이 PASS가 아니므로 D-44에 따라 REPORT.md에 `- 중단 사유:`를 기록하고 사용자에게 보고해야 한다(verifier 소관).
+- Loop 4 결과: syntax-reviewer PASS(S-1, S-2, S-3 모두 PASS), unit-tester PASS(U-1 PASS), e2e-tester PASS. syntax-reviewer가 고시 원문 PDF 두 건(보건복지부 고시 제2025-135호, 제2026-157호)을 내려받아 14개 값이 lib/income/median-income.ts:29, :40과 모두 일치함을 직접 대조했다. 2026년 8인 명시값 10,474,348원과 증가액 959,198원, 2027년 제2조제2항 산식도 convert.ts:86과 같다. `source` 고시 페이지 두 개(list_no=1487112, 1491489)는 HTTP 200이고 고시 번호가 데이터와 일치한다. 추정 주석과 "한 곳에서만 확인" 주석은 grep 0건이다. 보도자료 URL은 열지 않았다.
+- FIX 갱신(Loop 4): 해결. 메인 세션이 고시 원문 PDF를 직접 읽어 task 파일 "출처 확인 기록"에 고시 번호, 명칭, 일자, 시행일, noticeYear, 2027년 값의 두 번째 출처(2026-07-28 보도자료)를 적었다. generator는 그 기록을 median-income.ts에 옮겼다: 타입에 `noticeNo`, `noticeTitle`, `noticeDate`, `effectiveDate`를 추가하고, `source`를 연도별 고시 페이지 URL로 바꾸고, 추정값 주석과 "한 곳에서만 확인" 주석을 지웠다. 14개 수치는 바꾸지 않았다. generator는 원문을 직접 열지 않았고 Reviewer의 독립 대조로 확인되었다. 일반화한 교훈: 공식 출처 대조는 코드 수정으로 풀리지 않는다. 출처를 연 사람이 고시 번호·일자·URL을 task 파일에 기록하고, generator는 그 기록만 옮기고, Reviewer가 원문으로 다시 대조한다.
 
 ## T-06 · T-06 범위 밖 파일(lib/benefits/search.ts) 변경이 uncommitted로 남음
 - Task#: T-06
@@ -74,13 +78,14 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - WHY: Loop 2 generator가 밝힌 원인: DECISION.md D-49(교육청 지역 필터는 시도명으로 시작하면 포함)에 따른 사용자 결정이다. 사용자 요청 "시도 명으로 해도 될 것 같아"와 일치한다. Loop 2 reviewer도 SPEC.md:136, DECISION.md:368과 일치함을 확인했다.
 - FIX: 변경은 되돌리지 않았다. 여전히 uncommitted로 T-06 작업 트리에 섞여 있어 T-06 커밋에서 분리할지는 호출자가 정한다(Loop 2 syntax-reviewer minor). 코드는 수정하지 않았다. 일반화한 교훈: task 범위 밖 변경은 generator 보고에 적고, 이전 task에서 확정한 동작을 바꾸려면 별도 결정으로 처리한다.
 - Loop 3 결과: 세 reviewer가 모두 이 변경(lib/benefits/search.ts, tests/benefits/search.test.ts)이 작업 트리에 남아 있다고 minor로 다시 지적했다. generator는 호출자가 커밋 분리를 정한다고 보고했다. 여전히 미해결(호출자 결정 대기)이다.
+- FIX 갱신(Loop 4): 해결. 변경은 T-06과 분리된 커밋 15d994f("교육청 지역 필터를 시도명 시작 일치로 변경 (D-49)")로 들어갔고, task 검증 방법 3번에 D-49 재검증이 추가되었다. Loop 4에서 generator는 두 파일을 건드리지 않고 "Reviewer 재검증 대상"으로 보고했다. syntax-reviewer는 search.ts:55의 문법·타입과 SPEC 4.4 일치를 확인했고, unit-tester는 시작 일치 동작, 17개 시도 조합, 실제 데이터 259건 대조를 통과로 확인했다. 일반화한 교훈: Reviewer 검증 없이 들어간 범위 밖 변경은 별도 커밋으로 분리하고, 다음 task의 검증 방법에 재검증 대상으로 명시한다.
 
 ## T-06 · 표가 비었을 때 status가 needs-household로 반환됨
 - Task#: T-06
 - Function#: FR-01
 - ERROR: lib/income/convert.ts:56에서 표가 비었을 때 status가 "needs-household"로 반환된다. 가구원 수 문제가 아니라 데이터 없음인데 의미가 어긋난다(unit-tester minor). 현재 표는 항상 있어 실제로 도달하지는 않는다.
 - WHY: 원인 미확인.
-- FIX: 미해결. Loop 1, 2 모두 수정하지 않았다. Loop 2 generator는 minor라서 고치지 않았다고 보고했다. Loop 2 syntax-reviewer는 convert.ts:60에서 같은 문제를 다시 지적했고 별도 상태(예: `no-table`)나 의도 주석을 권고했다. Loop 3에서도 syntax-reviewer(convert.ts:42-43)와 unit-tester(convert.ts:60)가 참고 또는 minor로 다시 언급했고, generator는 현재 표가 항상 있어 도달하지 않는다며 고치지 않았다. 여전히 미해결이다.
+- FIX: 미해결. Loop 1, 2 모두 수정하지 않았다. Loop 2 generator는 minor라서 고치지 않았다고 보고했다. Loop 2 syntax-reviewer는 convert.ts:60에서 같은 문제를 다시 지적했고 별도 상태(예: `no-table`)나 의도 주석을 권고했다. Loop 3에서도 syntax-reviewer(convert.ts:42-43)와 unit-tester(convert.ts:60)가 참고 또는 minor로 다시 언급했고, generator는 현재 표가 항상 있어 도달하지 않는다며 고치지 않았다. 여전히 미해결이다. Loop 4에서도 그대로다. syntax-reviewer(convert.ts:81)와 unit-tester(재현 입력 `convertIncome(1, 2026, [])`, 결과 `needs-household`와 "가구원 수를 선택하면 월소득 기준을 보여 드려요")가 minor로 다시 지적했고, generator는 이번 리뷰 지적에 없어 고치지 않았다고 보고했다. SPEC 3.1과 U-기준은 이 경우를 규정하지 않는다. 표 없음을 별도 상태로 구분할지 결정이 필요하다.
 
 ## T-06 · 7인 선택 시에도 "8인 이상" 안내 문구가 붙어 7인과 8인 이상을 구분하지 못함
 - Task#: T-06
@@ -88,3 +93,46 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: lib/income/convert.ts:72-73, :83에서 7인을 선택해도 usedSevenPerson=true와 "8인 이상은 공식 안내에서 확인해 주세요" 문구가 함께 나온다. tests/review/income-review.test.ts:27은 n=7에서 notice가 null이 아님을 확인한다(Loop 3 syntax-reviewer minor, unit-tester minor). 7인 선택과 8인 이상 선택을 구분할 수 없다.
 - WHY: task U-4 문구("7인 이상 선택은 7인 기준 금액을 반환하고 8인 이상은 확인 문구를 함께 반환")가 모호하다. "7인 이상" 선택지라면 의도된 동작일 수도 있어 정책 확인이 필요하다고 unit-tester가 밝혔다.
 - FIX: 미해결. Loop 3에서 코드를 바꾸지 않았다. 7인 선택 시 문구를 정리하거나 8인 이상 입력을 구분하는 플래그를 둘지는 사용자 결정 대기다. 일반화한 교훈: 선택지 경계("7인 이상")와 안내 문구 조건("8인 이상")이 겹치는 기준은 구현 전에 어느 입력에서 문구를 내는지 명시한다.
+- FIX 갱신(Loop 4): 해결. DECISION D-50으로 가구원 수 선택지를 1인~7인과 "8인 이상"(저장 값 8)으로 바꾸고 task U-4를 고치고 U-7을 추가했다. generator는 lib/income/convert.ts에서 `OVER_SEVEN_NOTICE`, `usedSevenPerson`, `Math.min(householdSize, 7)`을 지우고 `EIGHT_OR_MORE_SIZE`(8), `perPersonIncrease(table)`, `eightOrMoreNotice(increaseWon)`와 결과 필드 `eightOrMore`, `perPersonIncreaseWon`을 추가했다. lib/profile/constants.ts의 `HOUSEHOLD_SIZES`는 8개가 되었고 lib/profile/schema.ts는 오류 문구만 바꿨다. 관련 테스트 4개 파일(tests/income, tests/profile, tests/review)을 새 기준으로 고쳤다. Loop 4 unit-tester가 U-4, U-7 PASS를 확인했다: 7은 `notice`와 `perPersonIncreaseWon`이 null이고, 8은 2026년 10,474,348원 / 증가액 959,198원 / "1인 늘 때마다 약 96만 원 추가", 2027년 11,176,129원 / 1,023,464원 / "약 102만 원 추가"다. 예전 문구와 필드는 `lib/`, `app/`에서 grep 0건이다. npm test 322 passed / 0 failed. 일반화한 교훈: 모호한 기준은 코드로 해석하지 말고 사용자 결정(DECISION)으로 기준 문구를 먼저 고친 뒤 구현하고, 기대값은 표에서 계산한 값과 고시 명시값 양쪽으로 대조한다.
+
+## T-06 · 가구원 수 9 이상 입력에 "가구원 수를 선택하면" 안내가 반환됨
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 4 e2e-tester minor. `convertIncome`에 가구원 수 9를 넣으면 `needs-household`와 "가구원 수를 선택하면 월소득 기준을 보여 드려요"가 반환된다. 값을 이미 넣은 상태와 문구가 맞지 않는다. 프로필 스키마가 1~8만 허용해 정상 흐름에서는 도달하지 않고, task가 9인 이상 금액을 범위에서 제외했으므로 기준 위반은 아니다.
+- WHY: generator 가정 1이다. 프로필 스키마가 1~8만 허용하고 task가 9인 이상 개별 금액을 제외했기 때문에 9 이상을 `needs-household`로 처리했다. 산식의 `(가구원 수 − 7)` 항은 코드에 있지만 실제로는 8에서만 쓰인다. unit-tester는 사용자 결정으로 확정된 항목이 아니라고 적었다.
+- FIX: 미해결. 9 이상을 8로 취급할지, 산식으로 계산할지, 별도 문구를 낼지는 T-11에서 화면에 연결할 때 결정이 필요하다. 일반화한 교훈: 하나의 안내 상태를 원인이 다른 입력(값 없음, 범위 밖 값, 표 없음)에 함께 쓰면 문구가 원인과 어긋난다.
+
+## T-06 · 금액 표시와 환산 함수가 유한하지 않은 값에서 "약 NaN만 원"을 만든다
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 4 unit-tester minor 2건. (1) lib/income/convert.ts:13-16 `formatWonAsManwon(NaN)`, `(undefined)`, `("abc")`는 "약 NaN만 원", `(Infinity)`는 "약 Infinity만 원", `(-15000)`은 "약 -1만 원"을 반환한다. (2) convert.ts:80-87 `convertIncome(8, 2030, [{ year: 2030, amounts: [1, 2, 3] }])`(타입을 어긴 7개 미만 표 주입)는 status "ok", medianWon NaN, notice "1인 늘 때마다 약 NaN만 원 추가", 라벨 "약 NaN만 원 이하"를 반환한다. 둘 다 예외는 없고 기준 위반은 아니다.
+- WHY: U-6은 유한한 원 단위 값만 규정하고 `convertIncome` 경로로는 이런 값이 들어오지 않는다. 실제 데이터 파일은 튜플 타입으로 7개가 강제되어 제품 경로에서는 일어나지 않는다(unit-tester). 입력 방어가 없는 이유는 원인 미확인.
+- FIX: 미해결. 코드를 바꾸지 않았다. T-11에서 `formatWonAsManwon`을 직접 부를 때 유한한 양수만 넘기도록 주의가 필요하다(unit-tester).
+
+## T-06 · bands 마지막 항목("200% 초과")의 percent가 앞 항목과 같은 200
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 4 e2e-tester minor. `convertIncome` 반환값 `bands`에서 마지막 "200% 초과" 항목의 `percent`가 앞 항목과 같은 200이다. 화면에서 `percent`를 key나 구분값으로 쓰면 중복된다. 이번 task 기준 위반은 아니다.
+- WHY: 원인 미확인.
+- FIX: 미해결. 코드를 바꾸지 않았다. T-11에서 환산표를 그릴 때 `percent`를 key로 쓰지 않아야 한다.
+
+## T-06 · SPEC.md:61 교육청 설명이 D-49 규칙과 어긋남
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 4 syntax-reviewer minor. SPEC.md:61 "교육청 유형은 '시도명 + 교육청'이다"가 D-49 이후 규칙(SPEC.md:137, `소관기관명`이 시도명으로 시작할 때만 포함)과 설명이 어긋난다. 판정에는 영향이 없다.
+- WHY: D-49로 필터 규칙은 시작 일치가 되었지만 SPEC.md:61의 데이터 설명 문장은 그대로 남았다. 문장이 규칙인지 데이터 분포 설명인지 구분되어 있지 않다(syntax-reviewer 기대: 시작 일치에 맞게 고치거나 데이터 분포 설명임을 명확히 한다).
+- FIX: 미해결. SPEC은 수정하지 않았다(generator는 SPEC을 수정하지 않는다). 일반화한 교훈: 결정으로 규칙을 바꿀 때는 같은 문서 안에서 그 규칙을 설명하는 다른 문장도 함께 찾는다.
+
+## T-06 · 2027년 noticeTitle이 고시 PDF 표지 명칭이라 보건복지부 페이지 제목과 다름
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 4 syntax-reviewer minor. lib/income/median-income.ts:43의 2027년 `noticeTitle`은 고시 PDF 표지 명칭("기준 중위소득, 생계급여·의료급여의 수급자 선정기준 및 최저보장수준")이고, 보건복지부 페이지 제목은 "기준 중위소득 및 생계·의료급여 선정기준과 최저보장수준"이다. task "출처 확인 기록"과는 일치하므로 결함은 아니다.
+- WHY: generator가 task "출처 확인 기록"의 고시 명칭을 그대로 옮겼고, 그 기록은 고시 원문 PDF 기준이다. 페이지 제목과 표지 명칭이 다른 이유는 원인 미확인.
+- FIX: 미해결. 값은 그대로 두었다. 출처 기록에 두 명칭이 다름을 남길지는 정하지 않았다(syntax-reviewer 기대: 기록을 남기거나 그대로 둔다).
+
+## T-06 · 빌드 전 `npx tsc --noEmit`이 LayoutProps 오류를 냄
+- Task#: T-06
+- Function#: FR-01
+- ERROR: Loop 4 generator 자체 점검에서 빌드 전 첫 실행이 `app/layout.tsx(20,50): error TS2304: Cannot find name 'LayoutProps'` 1건으로 실패했고, `npm run build` 뒤 재실행은 통과했다. syntax-reviewer와 unit-tester는 빌드 산출물이 있는 작업 트리에서 실행해 재현하지 못했다(S-1은 PASS).
+- WHY: 원인 미확인. generator는 `LayoutProps`가 Next가 빌드 때 만드는 전역 타입으로 보인다고 적었으나 확인된 것은 아니다. `app/layout.tsx`는 이번 변경과 무관하다.
+- FIX: 미해결. 코드를 바꾸지 않았다. 깨끗한 체크아웃에서 빌드나 typegen 전에 tsc가 실패하는지 확인되지 않았다. 확인된 사실은 `npm run build` 뒤에는 `npx tsc --noEmit`이 통과한다는 것이다.

@@ -52,7 +52,7 @@ export const HOUSEHOLD_SITUATIONS = [
   { code: "JA0414", label: "확대가족" },
 ] as const;
 
-// 가구원 수: 1~6인과 "7인 이상"(저장 값 7). 8 이상은 저장하지 않는다 (D-29).
+// 가구원 수: 1~7인과 "8인 이상"(저장 값 8). 9 이상은 저장하지 않는다 (D-50).
 export const HOUSEHOLD_SIZES = [
   { value: 1, label: "1인" },
   { value: 2, label: "2인" },
@@ -60,7 +60,8 @@ export const HOUSEHOLD_SIZES = [
   { value: 4, label: "4인" },
   { value: 5, label: "5인" },
   { value: 6, label: "6인" },
-  { value: 7, label: "7인 이상" },
+  { value: 7, label: "7인" },
+  { value: 8, label: "8인 이상" },
 ] as const;
 
 export type GenderCode = (typeof GENDERS)[number]["code"];

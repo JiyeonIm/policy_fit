@@ -14,7 +14,8 @@ describe("review T-03", () => {
     expect(ok({ birthYear: 1906 })).toBe(true);
   });
   it("householdSize edge", () => {
-    for (const v of [undefined, NaN, Infinity, 7.0001, "7", true]) expect(ok({ householdSize: v })).toBe(false);
+    for (const v of [undefined, NaN, Infinity, 7.0001, "7", true, 9, 8.0001, "8"]) expect(ok({ householdSize: v })).toBe(false);
+    expect(ok({ householdSize: 8 })).toBe(true);
   });
   it("traits type edge", () => {
     for (const v of [null, undefined, "JA0326", [null], [" JA0326"], ["ja0326"], [""], ["해당없음"]]) expect(ok({ traits: v })).toBe(false);

@@ -70,19 +70,19 @@ F04 | pass | 3 | COMPOUND.md의 "T-05 · 코드 스타일 minor 4건" 참고
 F05 | pass | 3 | COMPOUND.md의 "T-05 · U-10 문구("모든 항목 check")와 구현 불일치" 참고
 
 ## T-06 · 기준 중위소득 데이터와 소득 환산 함수
-- 판정: 미완료  (Loop 3회차, 최대 Loop 도달)
-- 완료 지표: 기능 pass 5/6, 완성 기준 PASS 7/9 (S-2 FAIL, S-3 NOT_VERIFIED, E2E 해당 없음), Reviewer 3종 PASS 1/3 (syntax-reviewer FAIL, unit-tester FAIL, e2e-tester PASS)
-- 중단 사유: Loop 3에서도 S-2, S-3이 PASS가 아니다. syntax-reviewer가 MOHW 페이지와 14개 값 일치를 확인했으나(수치 오류 없음), noticeYear(median-income.ts:23, :31)가 추정값이고 고시 명칭, 번호, 일자와 checkedAt 근거가 없다. 해당 페이지 최종수정일이 2025-09-30이라 2027년 값이 확정 고시인지 확인되지 않는다. 코드로 풀 수 없고 사용자가 고시 번호, 연도, 일자와 2027년 값의 두 번째 출처를 제공해야 한다 (D-44).
-- Loop 3 결과: 수치는 MOHW 표와 일치하나 출처 메타데이터가 미확인이다. U-2~U-6은 unit-tester가 npm test 234건 통과와 build 통과로 확인했다.
-- 열린 결정: 7인 선택 시에도 "8인 이상" 문구가 붙는다(convert.ts:72-73, :83). 7인과 8인 이상 구분 정책 확인 필요. COMPOUND.md의 "T-06 · 7인 선택 시에도 "8인 이상" 안내 문구가 붙어 7인과 8인 이상을 구분하지 못함" 참고.
-- 참고: unit-tester가 MOHW 페이지와 1, 4, 7인 6개 값 일치를 확인했으나, syntax-reviewer는 고시 명칭, 번호, 일자, noticeYear, 확인 일자를 확인하지 못했다. 또 T-06 범위 밖 lib/benefits/search.ts 변경(교육청 분기 startsWith)이 uncommitted로 남아 있다. 사용자 확인이 필요하다.
+- 판정: 완료(done)  (Loop 4회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 10/10 (S-1~S-3, U-1~U-7, E2E 해당 없음), Reviewer 3종 PASS 3/3
+- Loop 4 근거: syntax-reviewer가 lint, tsc 통과와 고시 원문 PDF 두 건(제2025-135호, 제2026-157호) 대비 14개 값 일치를 확인했다. unit-tester는 npm test 322건 통과(16 파일)와 build 통과, e2e-tester는 build+start 후 `/`, `/api/health` 회귀와 환산 함수 실제 출력을 확인했다. 검증 방법 3번(D-49, 커밋 15d994f)도 두 Reviewer가 문제 없음으로 보고했다.
+- 남은 minor(blocker, major 없음, 완료를 막지 않음): 표 없음 상태 구분, 9 이상 입력 안내 문구, 유한하지 않은 값의 "약 NaN만 원", bands 마지막 항목 percent 중복, SPEC.md:61 교육청 설명, 2027년 noticeTitle 명칭 차이, 빌드 전 tsc LayoutProps 오류(Reviewer 재현 못 함). 모두 COMPOUND.md에 미해결로 기록되어 있다. 앞의 두 가지와 SPEC.md:61은 사용자 결정이 필요하다(T-11 연결 전).
+- 확인하지 못한 것: 보도자료 URL 2건은 Reviewer가 열지 않았다(수치와 시행일은 고시 원문 PDF로 확인). 브라우저 기반 확인은 UI가 없어 대상이 아니다.
+- 경과: Loop 3에서 S-2 FAIL, S-3 NOT_VERIFIED로 중단됐다(출처 메타데이터 미확인). 이후 고시 원문 확인(task의 "출처 확인 기록")과 D-50 반영 뒤 사용자가 루프 상한을 다시 허용해 Loop 4부터 재개했다(상한 Loop 6).
 
 기능 | State | Loop | 비고
-F01 | fail | 3 | S-2 FAIL(median-income.ts:23, :31 noticeYear 추정값, 고시 정보와 checkedAt 근거 없음), S-3 NOT_VERIFIED(2027년 값 최종수정일 2025-09-30, 확정 고시 불명). COMPOUND.md의 "T-06 · 기준 중위소득 표의 출처·확인 일자·고시 정보가 미확인 상태로 기록됨" 참고
-F02 | pass | 3 | 문제 없음
-F03 | pass | 3 | 문제 없음
-F04 | pass | 3 | COMPOUND.md의 "T-06 · 7인 선택 시에도 "8인 이상" 안내 문구가 붙어 7인과 8인 이상을 구분하지 못함" 참고 (minor)
-F05 | pass | 3 | COMPOUND.md의 "T-06 · 표가 비었을 때 status가 needs-household로 반환됨" 참고 (minor)
-F06 | pass | 3 | 문제 없음
+F01 | pass | 4 | COMPOUND.md의 "T-06 · 기준 중위소득 표의 출처·확인 일자·고시 정보가 미확인 상태로 기록됨" 참고 (해결). minor: "T-06 · 2027년 noticeTitle이 고시 PDF 표지 명칭이라 보건복지부 페이지 제목과 다름" 참고
+F02 | pass | 3 | Loop 4 재확인. COMPOUND.md의 "T-06 · 표가 비었을 때 status가 needs-household로 반환됨" 참고 (minor, 미해결)
+F03 | pass | 3 | Loop 4 재확인. COMPOUND.md의 "T-06 · bands 마지막 항목("200% 초과")의 percent가 앞 항목과 같은 200" 참고 (minor, 미해결)
+F04 | pass | 4 | D-50 기준으로 재판정. COMPOUND.md의 "T-06 · 7인 선택 시에도 "8인 이상" 안내 문구가 붙어 7인과 8인 이상을 구분하지 못함" 참고 (해결). minor: "T-06 · 가구원 수 9 이상 입력에 "가구원 수를 선택하면" 안내가 반환됨" 참고 (미해결)
+F05 | pass | 3 | Loop 4 재확인. 문제 없음
+F06 | pass | 3 | Loop 4 재확인. COMPOUND.md의 "T-06 · 금액 표시와 환산 함수가 유한하지 않은 값에서 "약 NaN만 원"을 만든다" 참고 (minor, 미해결)
 
-범위 밖 변경: lib/benefits/search.ts, tests/benefits/search.test.ts. COMPOUND.md의 "T-06 · T-06 범위 밖 파일(lib/benefits/search.ts) 변경이 uncommitted로 남음" 참고.
+범위 밖 변경(lib/benefits/search.ts, tests/benefits/search.test.ts)은 커밋 15d994f로 분리됐고 Loop 4에서 검증됐다. COMPOUND.md의 "T-06 · T-06 범위 밖 파일(lib/benefits/search.ts) 변경이 uncommitted로 남음" 참고 (해결).

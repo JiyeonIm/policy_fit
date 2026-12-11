@@ -2,11 +2,12 @@ import { describe, expect, test } from "vitest";
 import {
   MEDIAN_INCOME_TABLES,
   NO_HOUSEHOLD_MESSAGE,
-  OVER_SEVEN_NOTICE,
   OVER_TOP_LABEL,
   bandUpperLimit,
   convertIncome,
+  eightOrMoreNotice,
   formatWonAsManwon,
+  perPersonIncrease,
   selectTable,
 } from "../../lib/income/index.ts";
 
@@ -18,12 +19,24 @@ describe("데이터 파일 (U-1)", () => {
       for (let i = 1; i < 7; i++) expect(t.amounts[i]).toBeGreaterThan(t.amounts[i - 1]);
     }
   });
-  test("출처, 고시 연도, 확인 일자가 있다 (S-2)", () => {
+  test("출처, 고시 번호·명칭·일자, 시행일, 고시 연도, 확인 일자가 있다 (S-2)", () => {
     for (const t of MEDIAN_INCOME_TABLES) {
-      expect(t.source).toContain("https://www.mohw.go.kr/");
-      expect(t.noticeYear).toBeGreaterThan(2000);
-      expect(t.checkedAt).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(t.source).toContain("https://www.mohw.go.kr/board.es");
+      expect(t.noticeNo).toMatch(/^보건복지부 고시 제\d{4}-\d+호$/);
+      expect(t.noticeTitle.length).toBeGreaterThan(0);
+      expect(t.noticeDate).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(t.effectiveDate).toBe(`${t.year}-01-01`);
+      expect(t.noticeYear).toBe(t.year - 1);
+      expect(t.noticeDate.startsWith(String(t.noticeYear))).toBe(true);
+      expect(t.checkedAt).toBe("2026-12-11");
     }
+  });
+  test("task '출처 확인 기록'의 고시 정보와 같다 (S-2)", () => {
+    const [a, b] = MEDIAN_INCOME_TABLES;
+    expect([a.noticeNo, a.noticeDate, a.noticeYear]).toEqual(["보건복지부 고시 제2025-135호", "2025-08-01", 2025]);
+    expect([b.noticeNo, b.noticeDate, b.noticeYear]).toEqual(["보건복지부 고시 제2026-157호", "2026-07-29", 2026]);
+    expect(a.source).toContain("list_no=1487112");
+    expect(b.source).toContain("list_no=1491489");
   });
 });
 
@@ -68,30 +81,68 @@ describe("구간 상한 (U-3)", () => {
   });
 });
 
-describe("7인 이상 (U-4)", () => {
-  test("7은 7인 금액, 안내 문구 포함", () => {
-    const r = convertIncome(7, 2026);
-    if (r.status !== "ok") throw new Error("ok 기대");
-    expect(r.medianWon).toBe(9515150);
-    expect(r.usedSevenPerson).toBe(true);
-    expect(r.notice).toBe(OVER_SEVEN_NOTICE);
+describe("7인과 8인 이상 (U-4, D-50)", () => {
+  test.each([2026, 2027])("%i년 7은 7인 금액, 안내 문구 없음", (year) => {
+    const t = selectTable(year);
+    const r = convertIncome(7, year);
+    if (r.status !== "ok" || !t) throw new Error("ok 기대");
+    expect(r.medianWon).toBe(t.amounts[6]);
+    expect(r.householdSize).toBe(7);
+    expect(r.eightOrMore).toBe(false);
+    expect(r.perPersonIncreaseWon).toBeNull();
+    expect(r.notice).toBeNull();
   });
-  test("8 이상도 7인 금액", () => {
-    const r = convertIncome(9, 2027);
+  test.each([
+    // [연도, 8인 기준 중위소득, 1인당 증가액, 문구]
+    [2026, 10474348, 959198, "1인 늘 때마다 약 96만 원 추가"],
+    [2027, 11176129, 1023464, "1인 늘 때마다 약 102만 원 추가"],
+  ])("%i년 8은 7인 + (7인 - 6인), 증가액과 문구 포함", (year, median, increase, notice) => {
+    const t = selectTable(year);
+    const r = convertIncome(8, year);
+    if (r.status !== "ok" || !t) throw new Error("ok 기대");
+    // 데이터 표에서 계산한 기대값
+    const inc = t.amounts[6] - t.amounts[5];
+    expect(perPersonIncrease(t)).toBe(inc);
+    expect(r.perPersonIncreaseWon).toBe(inc);
+    expect(r.medianWon).toBe(t.amounts[6] + inc);
+    // task U-4의 값(2026년 8인 값은 고시 명시값)
+    expect(r.medianWon).toBe(median);
+    expect(r.perPersonIncreaseWon).toBe(increase);
+    expect(r.householdSize).toBe(8);
+    expect(r.eightOrMore).toBe(true);
+    expect(r.notice).toBe(notice);
+    expect(r.notice).toBe(eightOrMoreNotice(inc));
+  });
+  test("8의 구간 상한은 8인 금액에서 계산", () => {
+    const r = convertIncome(8, 2026);
     if (r.status !== "ok") throw new Error("ok 기대");
-    expect(r.medianWon).toBe(10152665);
-    expect(r.notice).not.toBeNull();
+    expect(r.bands.map((b) => b.upperWon)).toEqual([5237174, 7855761, 10474348, 20948696, null]);
+    expect(r.bands[2].label).toBe("약 1,047만 원 이하");
+  });
+  test("7인 금액으로 낮춰 쓰지 않는다", () => {
+    for (const year of [2026, 2027]) {
+      const seven = convertIncome(7, year);
+      const eight = convertIncome(8, year);
+      if (seven.status !== "ok" || eight.status !== "ok") throw new Error("ok 기대");
+      expect(eight.medianWon).toBeGreaterThan(seven.medianWon);
+    }
   });
   test("6인 이하는 문구 없음", () => {
     const r = convertIncome(6, 2026);
     if (r.status !== "ok") throw new Error("ok 기대");
-    expect(r.usedSevenPerson).toBe(false);
+    expect(r.eightOrMore).toBe(false);
     expect(r.notice).toBeNull();
+  });
+  test("표에는 1~7인 값만 있고 8인 값은 없다", () => {
+    for (const t of MEDIAN_INCOME_TABLES) {
+      expect(t.amounts).toHaveLength(7);
+      expect(t.amounts).not.toContain(t.amounts[6] * 2 - t.amounts[5]);
+    }
   });
 });
 
 describe("가구원 수 없음 (U-5)", () => {
-  test.each([null, undefined, 0, -1, 1.5, Number.NaN])("%s", (v) => {
+  test.each([null, undefined, 0, -1, 1.5, Number.NaN, 9])("%s", (v) => {
     expect(convertIncome(v, 2026)).toEqual({ status: "needs-household", message: NO_HOUSEHOLD_MESSAGE });
   });
   test("문구", () => {

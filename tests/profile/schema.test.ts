@@ -114,15 +114,21 @@ describe("U-5 해당없음 규칙", () => {
 });
 
 describe("U-6 가구원 수", () => {
-  it("선택지는 1~6과 7인 이상", () => {
-    expect(HOUSEHOLD_SIZES.map((s) => s.value)).toEqual([1, 2, 3, 4, 5, 6, 7]);
-    expect(HOUSEHOLD_SIZES[6].label).toBe("7인 이상");
+  it("선택지는 1~7과 8인 이상(저장 값 8) 8개 (D-50)", () => {
+    expect(HOUSEHOLD_SIZES).toHaveLength(8);
+    expect(HOUSEHOLD_SIZES.map((s) => s.value)).toEqual([1, 2, 3, 4, 5, 6, 7, 8]);
+    expect(HOUSEHOLD_SIZES[6].label).toBe("7인");
+    expect(HOUSEHOLD_SIZES[7].label).toBe("8인 이상");
   });
-  it("1~7 통과, 0, 8 이상, 소수, 문자열은 실패, null 통과", () => {
+  it("1~8 통과, 0, 9 이상, 소수, 문자열은 실패, null 통과", () => {
     const ok = (householdSize: unknown) => schema.safeParse({ ...full, householdSize }).success;
-    for (const n of [1, 2, 3, 4, 5, 6, 7]) expect(ok(n)).toBe(true);
+    for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) expect(ok(n)).toBe(true);
     expect(ok(null)).toBe(true);
-    for (const n of [0, 8, 9, 100, 2.5, -1, "3"]) expect(ok(n)).toBe(false);
+    for (const n of [0, 9, 10, 100, 2.5, 7.5, 8.5, -1, "3", "8"]) expect(ok(n)).toBe(false);
+  });
+  it("프로필 version은 1 그대로", () => {
+    expect(schema.safeParse({ ...full, householdSize: 8 }).success).toBe(true);
+    expect(full.version).toBe(1);
   });
 });
 

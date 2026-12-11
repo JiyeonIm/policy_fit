@@ -2,21 +2,24 @@ import { describe, expect, test } from "vitest";
 import { convertIncome, formatWonAsManwon, selectTable, MEDIAN_INCOME_TABLES, bandUpperLimit } from "../../lib/income/index.ts";
 
 describe("income review", () => {
-  test("모든 인원 1~12, 두 연도에서 ok이며 중위소득이 표와 일치", () => {
+  test("모든 인원 1~8, 두 연도에서 ok이며 1~7은 표와 일치, 8은 고시 산식 (D-50)", () => {
     for (const y of [2026, 2027]) {
       const t = selectTable(y)!;
-      for (let n = 1; n <= 12; n++) {
+      for (let n = 1; n <= 8; n++) {
         const r = convertIncome(n, y);
         if (r.status !== "ok") throw new Error("ok");
-        expect(r.medianWon).toBe(t.amounts[Math.min(n, 7) - 1]);
+        const expected = n <= 7 ? t.amounts[n - 1] : t.amounts[6] + (t.amounts[6] - t.amounts[5]);
+        expect(r.medianWon).toBe(expected);
+        expect(r.householdSize).toBe(n);
         expect(r.bands.map((b) => b.upperWon).slice(0, 3).every((v, i, a) => i === 0 || v! > a[i - 1]!)).toBe(true);
-        expect(r.usedSevenPerson).toBe(n >= 7);
-        expect(r.notice === null).toBe(n < 7);
+        expect(r.eightOrMore).toBe(n === 8);
+        expect(r.notice === null).toBe(n < 8);
+        expect(r.perPersonIncreaseWon === null).toBe(n < 8);
       }
     }
   });
   test("잘못된 입력", () => {
-    for (const v of [Infinity, -Infinity, "4" as unknown as number, {} as unknown as number, [] as unknown as number, 0.9]) {
+    for (const v of [Infinity, -Infinity, "4" as unknown as number, {} as unknown as number, [] as unknown as number, 0.9, 9, 12, 8.5]) {
       expect(convertIncome(v, 2026).status).toBe("needs-household");
     }
   });

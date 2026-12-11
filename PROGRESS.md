@@ -1,42 +1,43 @@
 # Project Progress
-(집 컴퓨터에서 git pull 뒤 이어서 작업하는 것을 전제로 작성. 이 파일을 먼저 읽을 것)
+(작성: 2026-12-11, T-06 워크플로 종료 직후. 이 파일을 먼저 읽을 것)
 
 ## 현재 상태
-- Latest commit: JiyeonIm (docs: T-05 결과 기록(COMPOUND, REPORT, QUALITY, PROGRESS)과 D-47, D-48 추가), cd9f66f. 이 파일 작성 시점에는 T-06 변경이 아직 커밋 전이다. 호출자가 곧 커밋·push할 예정(호출자 전달)이며, push 뒤 `git log -1`로 최신 해시를 확인할 것.
-- Branch: main (커밋되지 않은 변경: 수정 10개, 신규 3개 경로. 수정: .claude/workflows/task-loop.js, COMPOUND.md, DECISION.md, PROGRESS.md, QUALITY.md, REPORT.md, lib/benefits/search.ts, tasks/README.md, tasks/T-06-income-table.md, tests/benefits/search.test.ts. 신규: lib/income/, tests/income/, tests/review/income-review.test.ts)
-- Test status: 234/234 passing (15개 파일, 직접 실행). `npm run build`는 미확인(이번 세션에서 실행하지 않음. REPORT.md상 Loop 3의 unit-tester는 build 통과 보고).
-- Lint: passing (`npm run lint` 출력 오류 없음)
-- Workflow: T-06 in-progress 유지, Loop 3/3에서 중단(D-44), 마지막 Verifier 판정 "미완료". F01 fail, F02~F06 pass (tasks/T-06-income-table.md, REPORT.md)
+- Latest commit: JiyeonIm (docs: T-06 중단 기록과 집 컴퓨터 인수인계(PROGRESS), D-49, task-loop context 인자), 3bce3bd. T-06 Loop 4의 변경은 아직 커밋 전이다.
+- Branch: main (커밋되지 않은 변경: 수정 16개, 신규 1개, 이 PROGRESS.md를 포함하면 18개 파일. 수정: COMPOUND.md, DECISION.md, REPORT.md, SPEC.md, lib/income/convert.ts, lib/income/median-income.ts, lib/profile/constants.ts, lib/profile/schema.ts, tasks/README.md, tasks/T-03-profile-schema.md, tasks/T-06-income-table.md, tasks/T-11-profile-form-income-traits.md, tests/income/income.test.ts, tests/profile/schema.test.ts, tests/review/income-review.test.ts, tests/review/profile-schema.review.test.ts. 신규: tests/review/t06-loop4.review.test.ts)
+- Test status: 322/322 passing (16개 파일, 직접 실행, 실패 없음). `npm run build`는 미확인(이번에 실행하지 않음. REPORT.md상 Loop 4의 unit-tester와 e2e-tester는 build 통과 보고).
+- Lint: passing (`npm run lint` 종료 코드 0, 오류·경고 출력 없음)
+- Workflow: in-progress task 없음. T-06은 Loop 4에서 종료(D-44의 3회를 넘겼으나 사용자가 상한을 다시 허용, 이번 재개의 상한은 Loop 6: tasks/T-06-income-table.md, REPORT.md). 마지막 Verifier 판정 "완료(done)", 기능 pass 6/6, 완성 기준 10/10, Reviewer 3종 PASS.
 
 ## 완성
 - [x] T-01 수집 스크립트 (tasks/README.md done)
 - [x] T-02 데이터 접근 모듈 (done)
-- [x] T-03 프로필 스키마와 코드 상수 (done)
+- [x] T-03 프로필 스키마와 코드 상수 (done. U-6은 D-50으로 변경됐고 변경분은 T-06 U-7로 재검증됨)
 - [x] T-04 판정 로직 (done)
-- [x] T-05 지역 목록, 지역 필터, 정렬, 페이지 검색 서비스 (done, REPORT.md Loop 3 판정 완료)
+- [x] T-05 지역 목록, 지역 필터, 정렬, 페이지 검색 서비스 (done, REPORT.md Loop 3. D-49 변경(커밋 15d994f)은 T-06 Loop 4에서 재검증 통과)
+- [x] T-06 기준 중위소득 데이터(2026, 2027)와 소득 환산 함수 (done, REPORT.md Loop 4. 14개 값을 고시 원문 PDF 제2025-135호, 제2026-157호와 대조, D-50 "8인 이상" 처리 포함)
 
 ## 진행중
-- [ ] T-06 기준 중위소득 데이터와 소득 환산 함수 (in-progress, Loop 3 중단). 코드·테스트는 구현됨(lib/income/, tests/income/). 수치 14개는 MOHW 페이지와 일치(Reviewer 확인). 막힌 지점은 출처 메타데이터: S-2 FAIL(lib/income/median-income.ts:23, :31의 noticeYear가 추정값, 고시 명칭·번호·일자·checkedAt 근거 없음), S-3 NOT_VERIFIED(2027년 값 확정 고시 여부 불명, 해당 페이지 최종수정일 2025-09-30).
+- [ ] 없음. 다음 순서는 T-07(todo)이며 아직 `in-progress`로 설정되지 않았다(설정은 메인 세션이 한다).
+- [ ] T-06 산출물과 문서 변경이 커밋 전이다(위 18개 파일). 커밋 여부와 시점은 사용자 지시에 따른다.
 
 ## 알려진 이슈
-- [사용자 결정 대기 1] S-2: 2026, 2027 각 표의 고시 명칭, 번호, 일자, noticeYear, 확인 일자를 사용자가 제공해야 한다. (REPORT.md T-06, COMPOUND.md "기준 중위소득 표의 출처·확인 일자·고시 정보가 미확인 상태로 기록됨")
-- [사용자 결정 대기 2] S-3: 2027년 값의 두 번째 출처(확정 고시 확인)를 사용자가 제공해야 한다. 확인 못 하면 T-06은 PASS가 아니라 보류(blocked 전환 여부는 사용자와 결정).
-- [사용자 결정 대기 3] 7인과 8인 이상 문구 구분 정책: 7인 선택에도 "8인 이상" 안내가 붙는다(lib/income/convert.ts:72-73, :83). COMPOUND.md "7인 선택 시에도 8인 이상 안내 문구가 붙어..." 참고(minor).
-- [후속 검증 필요 4] 교육청 필터: 사용자가 "시도명으로 시작"으로 결정해 DECISION D-49로 기록했고, 호출자가 lib/benefits/search.ts와 tests/benefits/search.test.ts를 고쳤다(호출자 전달). 이 변경은 Reviewer 검증을 거치지 않았다. T-05의 done 판정(Loop 3)은 "정확히 일치" 구현 기준이었다. 해당 파일 재검증 필요(syntax-reviewer, unit-tester).
-- [정리 불필요 5] SPEC과 DECISION 정리는 필요 없다고 사용자가 확인함(호출자 전달).
-- 참고 minor: 표가 비었을 때 status가 needs-household로 반환됨(COMPOUND.md T-06 항목). tests/benefits/real-data.test.ts는 실제 data/를 읽고 없으면 skipIf로 건너뜀.
-- 워크플로 실행(Workflow 도구)은 사용자가 명시적으로 요청해야만 할 수 있다. 임의로 시작하지 말 것.
-- T-15는 D-32 실험 전까지 blocked. ANTHROPIC_API_KEY는 T-15 전에는 불필요.
+- [사용자 결정 필요 1] 표가 비었을 때 `convertIncome`이 `needs-household`를 반환한다(재현: `convertIncome(1, 2026, [])`, lib/income/convert.ts). 표 없음을 별도 상태로 구분할지 미정. 제품 경로에서는 도달하지 않음. T-11 연결 전 결정(COMPOUND.md, REPORT.md T-06).
+- [사용자 결정 필요 2] 가구원 수 9 이상 입력에 "가구원 수를 선택하면 월소득 기준을 보여 드려요" 안내가 반환된다. 8로 취급, 산식 계산, 별도 문구 중 미정. 스키마가 1~8만 허용해 정상 흐름에서는 도달하지 않음. T-11 연결 전 결정(COMPOUND.md).
+- [사용자 결정 필요 3] SPEC.md:61 "교육청 유형은 '시도명 + 교육청'이다"가 D-49 규칙(SPEC.md:137, 시작 일치)과 설명이 어긋난다. SPEC 수정은 사용자 승인 필요. 판정에는 영향 없음(COMPOUND.md).
+- minor 미해결(T-11 구현 시 주의): `formatWonAsManwon`이 NaN, Infinity, 음수에서 "약 NaN만 원" 등을 만든다. 7개 미만 표를 주입하면 `convertIncome`도 NaN 문구를 낸다. 유한한 양수만 넘길 것(COMPOUND.md).
+- minor 미해결(T-11 구현 시 주의): `bands` 마지막 항목("200% 초과")의 `percent`가 앞 항목과 같은 200이다. `percent`를 key로 쓰지 말 것(COMPOUND.md).
+- minor 미해결: 2027년 `noticeTitle`(lib/income/median-income.ts:43)은 고시 PDF 표지 명칭이라 보건복지부 페이지 제목과 다르다. task "출처 확인 기록"과는 일치. 기록을 남길지 미정.
+- minor 미해결: 빌드 전 `npx tsc --noEmit`이 `app/layout.tsx(20,50) TS2304 LayoutProps` 오류를 냈다는 generator 보고. `npm run build` 뒤에는 통과. Reviewer는 재현 못 함, 원인 미확인.
+- 미확인: 보도자료 URL 2건은 Reviewer가 열지 않았다(수치와 시행일은 고시 원문 PDF로 확인, REPORT.md).
+- 미확인: 이번 실행에 전달된 사용자 요청 "1은 (a)로 하고, 2는 그렇게 진행해"의 1, 2, (a)가 가리키는 선택지는 저장소 파일에서 확인되지 않는다(호출자 전달, 원문만 기록).
+- 루프 상한: 기본은 3회(D-44)다. T-06의 상한 Loop 6은 이번 재개에만 적용된 사용자 허용이며 DECISION.md에는 별도 결정으로 기록되어 있지 않다. 다른 task에 적용할지는 사용자 확인이 필요하다.
+- 워크플로 실행(Workflow 도구)은 사용자가 명시적으로 요청해야만 한다. 임의로 시작하지 말 것.
+- T-15는 D-32 실험 전까지 blocked. `ANTHROPIC_API_KEY`는 T-15 전에는 불필요. `DATA_GO_KR_SERVICE_KEY`는 `.env.local`에 사용자가 직접 넣는다(값을 문서에 쓰지 않는다).
+- 참고: tests/benefits/real-data.test.ts는 실제 `data/`를 읽고 없으면 skipIf로 건너뛴다. `data/`는 git에 없다(D-36).
 
 ## 다음 step
-0. 집 컴퓨터 준비 (순서대로)
-   1. `git pull`
-   2. `npm install`
-   3. `.env.local` 만들기: `DATA_GO_KR_SERVICE_KEY`는 사용자가 직접 넣는다(값을 문서나 채팅에 쓰지 말 것). `ANTHROPIC_API_KEY`는 T-15 전에는 불필요.
-   4. `npm run collect`로 `data/` 생성 (data/는 git에 없음, D-36)
-   5. `npm test`와 `npm run lint`로 현재 상태 확인 (기준: 테스트 234/234, lint 통과)
-   6. `bash init.sh clock-in`
-1. T-06 결정 대기 항목(위 이슈 1~3)을 사용자에게 묻고 값과 출처를 받는다. 값을 임의로 만들지 않는다. 사용자가 시킨 범위만 진행한다.
-2. 사용자가 Workflow 실행을 명시적으로 요청하면 `.claude/workflows/task-loop.js`를 재개한다. args 예: `{ taskPath: "tasks/T-06-income-table.md", startLoop: <사용자와 정한 회차>, feedback: "<REPORT.md T-06의 미충족 보고 요약>", context: "<사용자가 제공한 고시 명칭·번호·일자·noticeYear·확인 일자, 2027년 두 번째 출처, 7인/8인 이상 문구 정책>" }`. startLoop는 이미 진행한 회차 다음부터 재개하는 값, feedback은 generator에 전달할 미충족 보고, context는 모든 generator 호출에 덧붙는 호출자 제공 정보다(task-loop.js:26-29, :80). 루프 상한(3회, D-44)을 다시 허용할지는 사용자에게 확인한다(maxLoops 인자 있음).
-3. T-06 재검증 때 lib/benefits/search.ts의 D-49 변경(교육청 "시도명으로 시작")과 tests/benefits/search.test.ts도 Reviewer 검증 범위에 포함한다(호출 시 context에 명시).
-4. T-06이 Verifier에서 done이 되면 tasks/README.md 갱신 뒤 다음 task T-07(todo)을 사용자 지시에 따라 시작한다(WIP = 1).
+1. 사용자에게 확인한다: (a) T-06 변경(18개 파일)을 커밋할지, (b) 위 "사용자 결정 필요 1~3"을 지금 정할지 T-11 전으로 미룰지, (c) T-07을 시작할지. 사용자가 시키지 않은 것은 진행하지 않는다.
+2. 사용자가 T-07 시작을 지시하면 `tasks/T-07-api-search.md`(POST /api/benefits/search, 의존 T-06, 열린 질문 없음)를 읽고, 메인 세션이 task 파일과 `tasks/README.md`의 상태를 `in-progress`로 설정한다(WIP = 1).
+3. 사용자가 Workflow 실행을 명시적으로 요청하면 `.claude/workflows/task-loop.js`를 실행한다. args: `{ taskPath: "tasks/T-07-api-search.md" }` (기본 maxLoops 3, D-44. 필요하면 `context`로 사용자 결정 사항 전달). 순서는 generator → syntax-reviewer → unit-tester → e2e-tester → compound → verifier → progress-tracker → cleaner. T-07은 UI 없는 API 단계라 E2E 해당 없음(tasks/README.md).
+4. T-07이 Verifier에서 done이 되면 다음은 T-08(todo)이며 같은 방식으로 사용자 지시에 따라 진행한다.
+5. 세션을 끝낼 때 `bash init.sh clock-out` 후 cleaner의 Session Exit Checklist("종료 가능")를 확인한다. 이때 `npm run build`를 실행해 미확인 항목을 채운다.

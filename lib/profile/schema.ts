@@ -37,7 +37,7 @@ export function createProfileSchema(currentYear: number = new Date().getFullYear
         .nullable(),
       householdSize: z
         .number()
-        .refine((n) => SIZE_SET.has(n), "가구원 수는 1~6 또는 7(7인 이상)이어야 합니다")
+        .refine((n) => SIZE_SET.has(n), "가구원 수는 1~7 또는 8(8인 이상)이어야 합니다")
         .nullable(),
       incomeBand: z.enum(INCOME_BAND_CODES).nullable(),
       traits: z.array(z.enum(TRAIT_CODES)),
