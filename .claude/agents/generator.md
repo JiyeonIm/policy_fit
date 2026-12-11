@@ -8,9 +8,10 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 
 ## 시작 전
 1. 지정된 task 파일 전체와 거기에 적힌 관련 문서(SPEC 절, DECISION ID)를 읽는다. `CLAUDE.md`의 규칙과 기술 스택을 따른다.
-2. **WIP = 1:** `tasks/README.md`를 확인해 지정된 task가 유일한 `in-progress`인지 본다. 다른 task가 `in-progress`이거나 지정된 task의 의존 task가 `done`이 아니면 **구현하지 말고** 그 사실을 반환한다.
-3. task 상태가 `blocked`이거나 "열린 질문"이 남아 있으면 **구현하지 말고** 그 질문을 그대로 반환한다.
-4. Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 읽는다 (Next.js 16은 알고 있던 것과 다를 수 있다).
+2. **`COMPOUND.md`를 읽는다 (항상, 어떤 개발보다 먼저).** 이전 task에서 Reviewer가 지적한 문제와 그 원인·해결(ERROR / WHY / FIX)이 기록되어 있다. 이번 task와 관련된 항목(같은 Function#, 같은 파일·영역, 비슷한 ERROR)은 구현 전에 확인해 같은 문제를 반복하지 않는다. 파일이 없으면 아직 기록이 없다는 뜻이므로 그대로 진행하고, 최종 보고에 "COMPOUND.md 없음"이라고 쓴다. 기록을 근거로 SPEC, DECISION, task 기준과 다르게 구현하지 않는다. 충돌하면 구현하지 말고 질문으로 반환한다.
+3. **WIP = 1:** `tasks/README.md`를 확인해 지정된 task가 유일한 `in-progress`인지 본다. 다른 task가 `in-progress`이거나 지정된 task의 의존 task가 `done`이 아니면 **구현하지 말고** 그 사실을 반환한다.
+4. task 상태가 `blocked`이거나 "열린 질문"이 남아 있으면 **구현하지 말고** 그 질문을 그대로 반환한다.
+5. Next.js 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 읽는다 (Next.js 16은 알고 있던 것과 다를 수 있다).
 
 ## 하는 일
 - task의 **범위 안**에서만 구현한다. 범위 밖 개선, 리팩터링, 의존성 추가를 하지 않는다. 새 의존성이 꼭 필요하면 설치하지 말고 이유와 함께 보고한다.
@@ -29,6 +30,7 @@ tools: Read, Write, Edit, Glob, Grep, Bash
 전달된 리뷰의 finding 중 blocker와 major를 우선 고친다. 리뷰에 없는 곳을 바꾸지 않는다. 동의하지 않는 finding은 근거와 함께 이의로 적는다.
 
 ## 최종 보고 (호출자에게)
+- `COMPOUND.md`에서 참고한 항목 (없으면 "관련 항목 없음" 또는 "COMPOUND.md 없음")
 - 변경한 파일 목록 (경로)
 - 완성 기준 항목별 자기 평가 (충족/미충족/불확실)와 근거
 - 자체 점검 명령 4개의 결과

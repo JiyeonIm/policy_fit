@@ -21,44 +21,36 @@ AI 맞춤형 정부 혜택 알리미. 사용자의 프로필(연령, 거주지, 
 - 사용자 프로필: 브라우저 localStorage (DB·로그인 없음, 개인정보를 서버에 저장하지 않음)
 - 혜택 데이터: 공공서비스 Open API 호출 후 서버 메모리 또는 JSON 파일에 캐시 (DB 없음)
 - AI 상담: Claude API — 조회된 혜택 데이터만 근거로 답변
-- 추천 판정: 코드 기반 규칙 매칭 (충족 / 미충족 / 추가 확인 필요). LLM은 설명과 추가 질문에만 사용
-- 보조 라이브러리: `zod`(외부 API 응답, API 요청 본문 런타임 검증), `vitest`(판정 로직 등 단위 테스트, 개발 의존성)
-- 수집 등 `.ts` 스크립트는 Node가 직접 실행한다 (`node --env-file=.env.local scripts/xxx.ts`). 별도 실행기(tsx 등)와 dotenv는 쓰지 않는다. 단, 스크립트에서는 `@/*` alias를 쓸 수 없고 상대 경로(확장자 포함)로 import한다.
-- 확장(2단계): 관심 혜택, 알림, 자동 재추천 시 DB·스케줄러 도입. 이를 위해 데이터 접근 코드는 한 모듈로 분리한다.
+- 추천 판정: 코드 기반 규칙 매칭. LLM은 설명과 추가 질문에만 사용
+- 보조 라이브러리: `zod`(외부 API 응답, API 요청 본문 런타임 검증), `vitest`(단위 테스트)
+- `.ts` 스크립트는 Node가 직접 실행한다 (`node --env-file=.env.local scripts/xxx.ts`). tsx, dotenv는 쓰지 않고, `@/*` alias 대신 상대 경로(확장자 포함)로 import한다.
+- 2단계 확장(DB·스케줄러)을 위해 데이터 접근 코드는 한 모듈로 분리한다.
 
 # 실행 커맨드
-2026-12-11 Node v26.14.0 / npm 11.21.3 / Next.js 16.5.1 에서 모두 동작 확인:
+Node v26.14.0 / npm 11.21.3 / Next.js 16.5.1 에서 동작 확인 (2026-12-11):
 
-- `npm install` : 의존성 설치
-- `npm run dev` : 개발 서버 (http://localhost:3000)
-- `npm run build` : 프로덕션 빌드 (타입 검사 포함)
-- `npm start` : 빌드 결과 실행
+- `npm install` / `npm run dev` (http://localhost:3000) / `npm run build` (타입 검사 포함) / `npm start`
 - `npm run lint` : 린트
 - `npm test` : 단위 테스트 (Vitest, `tests/` 폴더, `*.test.ts`)
 
-환경변수는 `.env.local`에 둔다 (`DATA_GO_KR_SERVICE_KEY`, Claude 호출용 `ANTHROPIC_API_KEY`). 초기 검증 페이지(`app/page.tsx`, `app/api/health/route.ts`)는 임시이며 실제 화면 구현 시 교체한다.
+환경변수는 `.env.local`에 둔다 (`DATA_GO_KR_SERVICE_KEY`, `ANTHROPIC_API_KEY`). 초기 검증 페이지(`app/page.tsx`, `app/api/health/route.ts`)는 임시이며 실제 화면 구현 시 교체한다.
 Next.js 16은 학습 데이터와 다를 수 있으므로 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 확인한다 (`AGENTS.md`).
 
+# 문서 (위치와 역할은 `ARCHITECTURE.md`)
+- `PRD.md` 요구사항 · `SPEC.md` 기능 명세 · `GOV24_CODES.md` 지원조건 코드표 · `DECISION.md` 결정 기록
+- `WORKFLOW.md` 에이전트 워크플로와 세션 루틴 · `tasks/` task 목록(`tasks/README.md`)
+- `COMPOUND.md` 오답 노트 · `REPORT.md` task 완료 보고 · `PROGRESS.md` 다음 세션 인수인계 · `QUALITY.md` 기능별 품질 문서
 
-# 아키텍쳐(docs)
-- 제품 요구사항 문서 : `PRD.md`
-- 기능 명세 문서 : `SPEC.md`
-- 지원조건 코드표 및 검증 결과 : `GOV24_CODES.md`
-- 결정 기록 : `DECISION.md`
-- 개발 단계별 task : `tasks/` (Planner가 생성, 목록은 `tasks/README.md`)
+# 에이전트 워크플로 (상세: `WORKFLOW.md`, DECISION D-33)
+- 순서: planner → generator → Reviewer 3종(syntax-reviewer, unit-tester, e2e-tester) → compound → verifier → progress-tracker → cleaner. 정의는 `.claude/agents/`, 자동 실행은 `.claude/workflows/task-loop.js`.
+- Reviewer 3종이 모두 PASS여야 task가 `done` 후보가 된다. **`done` 선언과 task.md의 기능별 state 변경은 verifier만 한다.**
+- 루프는 task당 첫 시도 포함 총 3회(D-44). 3회째에도 PASS가 아니면 중단하고 `REPORT.md`에 사유를 적는다.
+- WIP = 1 (D-43): `in-progress` task는 한 번에 하나. 현재 task가 `done`이 되기 전에는 다음 task를 시작하지 않는다. `in-progress` 설정은 메인 세션이 한다.
+- generator는 시작 전에 `COMPOUND.md`를 읽는다.
 
-# 에이전트 워크플로 (DECISION D-33)
-에이전트 정의는 `.claude/agents/`에 있다. 순서와 종료 조건:
-
-1. `planner` : PRD, SPEC, DECISION을 읽고 `tasks/T-NN-*.md`(완성 기준 [S]/[U]/[E] 포함)를 만든다. SPEC은 수정하지 않고 보완 제안만 한다.
-2. `generator` : task 하나를 완성 기준까지 구현한다. task 파일 경로를 함께 넘겨 호출한다.
-3. Reviewer 3종 (코드를 수정하지 않고, 객관적이고 의심 많게 PASS/FAIL과 근거를 구조화해 반환):
-   - `syntax-reviewer` : lint, tsc, 맞춤법, 프로젝트 지침 (haiku)
-   - `unit-tester` : 테스트, 빌드, 경계값 검증 (`tests/review/`에 검증 테스트 추가 가능)
-   - `e2e-tester` : Playwright MCP로 사용자 시나리오를 처음부터 끝까지 수행
-4. 세 Reviewer가 **모두 PASS**여야 task를 `done`으로 한다. 하나라도 FAIL이면 리뷰를 generator에 전달해 고친 뒤 다시 검증한다. 재작업은 task당 최대 3회이며, 그래도 PASS가 아니면 중단하고 사용자에게 보고한다 (DECISION D-44).
-
-**WIP = 1 (DECISION D-43):** `in-progress` task는 한 번에 **하나**다. 현재 task가 `done`이 되기 전에는 다음 task를 시작하지 않는다. task 상태(`todo` / `blocked` / `in-progress` / `done`)는 `tasks/README.md`와 각 task 파일에 기록하고, `in-progress`와 `done` 설정은 메인 세션(호출자)이 한다. generator를 여러 개 동시에 돌리지 않는다.
+# 세션 루틴 (`init.sh`, 상세: `WORKFLOW.md`)
+- 시작: `bash init.sh clock-in` → `PROGRESS.md`와 `DECISION.md`를 읽고, `PROGRESS.md`의 "다음 step"부터 시작한다.
+- 종료: `bash init.sh clock-out` → `PROGRESS.md`를 업데이트하고(progress-tracker), 모든 상태가 맞는지 다시 검수한다. cleaner가 Session Exit Checklist를 확인하고 "종료 가능"을 반환하면 세션을 종료한다.
 
 # 규칙
 - 내가 시킨 것 외에 네가 임의로 결정해서 진행하지 않는다.

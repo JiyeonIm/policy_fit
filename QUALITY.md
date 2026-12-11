@@ -1,0 +1,16 @@
+# Quality Document
+최종 갱신: 2026-12-11
+
+## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
+- Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치, build/test/lint/tsc 통과)
+- Agent understandable: Yes (로직은 collect-core.ts 467줄 한 파일 + schema.ts 78줄 + 진입점 14줄. 크지만 한 곳에 모여 있음)
+- Test stability: Stable (npm test 2회 연속 4 files / 76 tests 통과)
+- Architecture boundaries: Compliant (scripts, lib/benefits에 `@/` alias 없음, grep 확인. 키는 서버/스크립트에서만 사용)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. scripts/collect.ts의 console.log는 집계 보고용 의도된 출력)
+
+## 초기 검증 페이지 (app/page.tsx, app/api/health/route.ts) (Quality: B)
+- Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치, build/test/lint/tsc 통과)(임시 페이지라 task 대상 아님. build 통과, dev 서버에서 /api/health 응답 확인, 별도 검증 기록 없음)
+- Agent understandable: Yes
+- Test stability: Unknown (이 모듈 전용 테스트 없음)
+- Architecture boundaries: Compliant (API 키는 서버 route에서만 읽고 값 비노출)
+- Code conventions: Followed (lint, tsc 통과)
