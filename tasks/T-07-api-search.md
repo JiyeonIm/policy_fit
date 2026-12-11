@@ -1,5 +1,5 @@
 # T-07 API: POST /api/benefits/search
-- 상태: todo
+- 상태: in-progress
 - 의존: T-06
 - 관련 문서: SPEC.md §6.2, §7.2(데이터 파일 없음), §8, DECISION.md D-36, D-39, FR-03
 
