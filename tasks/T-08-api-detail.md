@@ -1,5 +1,5 @@
 # T-08 API: POST /api/benefits/[id]
-- 상태: todo
+- 상태: in-progress
 - 의존: T-07
 - 관련 문서: SPEC.md §6.2, §7.1(필드), §7.2, DECISION.md D-17, D-39, FR-05
 
