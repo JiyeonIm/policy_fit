@@ -27,3 +27,17 @@ F03 | pass | 3 | 문제 없음
 F04 | pass | 3 | minor: real-data.test.ts가 실제 data/ 사용. COMPOUND.md의 "T-02 · generator 보고에서 real-data.test.ts 누락" 참고
 
 E2E는 task에 해당 없음으로 명시되어 NOT_VERIFIED 대상이 아니다.
+
+## T-03 · 프로필 스키마와 코드 상수
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 4/4, 완성 기준 PASS 9/9 (S-1, S-2, U-1~U-7), Reviewer 3종 PASS 3/3
+- 참고: e2e-tester의 PRD 5장 사용자 시나리오는 NOT_VERIFIED이나 task에 [E-*] 기준이 없고 UI 없음으로 명시되어 판정 대상이 아니다(T-10, T-11 이후 확인). 열린 질문은 D-46으로 해소됨.
+- minor 2건(blocker, major 없음): (1) JA0322, JA0410 라벨이 "해당없음"으로 GOV24_CODES.md의 "해당사항없음"과 다르나 SPEC 용어를 따름. (2) 중복 코드를 검증 실패로 처리하는 규칙은 task, SPEC에 없는 Generator의 추가 가정이며 DECISION.md에 기록이 없음. 후속에서 DECISION 기록 권장.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | minor: 중복 코드 거부는 추가 가정(DECISION 미기록)
+F02 | pass | 1 | minor: "해당없음" 라벨이 GOV24_CODES.md와 문구 차이(SPEC 용어)
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | 문제 없음
+
+재작업과 compound 호출은 없었다.

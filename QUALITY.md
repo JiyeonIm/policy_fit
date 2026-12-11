@@ -15,6 +15,13 @@
 - Architecture boundaries: Compliant (lib, scripts에 `@/` alias 없음, grep 확인. data/benefits.json 접근은 lib/benefits에 한정)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
 
+## 프로필 스키마와 코드 상수 (T-03: lib/profile/schema.ts, constants.ts, index.ts) (Quality: A)
+- Verification passing: Yes (REPORT.md T-03: 기능 pass 4/4, 완성 기준 PASS 9/9, Loop 1, task 파일 state와 일치. 이번 build, npm test 120/120, lint, tsc 통과)
+- Agent understandable: Yes (schema.ts 100줄 + constants.ts 82줄 + index.ts 2줄. minor: "해당없음" 라벨이 GOV24_CODES.md와 문구 차이, 중복 코드 거부 규칙이 DECISION 미기록)
+- Test stability: Stable (npm test 2회 연속 120/120 통과)
+- Architecture boundaries: Compliant (lib에 `@/` alias 없음, grep 확인. 서버 저장 없음)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
+
 ## 초기 검증 페이지 (app/page.tsx, app/api/health/route.ts) (Quality: B)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치, build/test/lint/tsc 통과)(임시 페이지라 task 대상 아님. build 통과, dev 서버에서 /api/health 응답 확인, 별도 검증 기록 없음)
 - Agent understandable: Yes
