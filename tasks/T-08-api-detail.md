@@ -1,5 +1,5 @@
 # T-08 API: POST /api/benefits/[id]
-- 상태: in-progress
+- 상태: done
 - 의존: T-07
 - 관련 문서: SPEC.md §6.2, §7.1(필드), §7.2, DECISION.md D-17, D-39, FR-05
 
@@ -34,3 +34,11 @@
 
 ## 열린 질문
 없음
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 동적 라우트와 응답 구성(목록 필드, detail 원본 키, status, reasons) | S-3, U-1, U-2 | pass | 1
+F02 | profile null 처리(status, reasons 모두 추가 확인 필요) | U-3 | pass | 1
+F03 | 404와 오류 본문, 요청 검증 400, GET 405 | U-4, U-6 | pass | 1
+F04 | detail null 응답, 지역 필터 미적용 | U-5, U-7 | pass | 1
+F05 | 정적 검사, 빌드, 로그 금지 | S-1, S-2 | pass | 1

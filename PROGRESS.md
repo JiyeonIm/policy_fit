@@ -1,35 +1,28 @@
 # Project Progress
-(작성: 2026-12-11, T-07 done 선언 직후)
-
 ## 현재 상태
-- Latest commit: JiyeonIm (docs: T-07 in-progress 설정)
-- Branch: main (커밋되지 않은 변경: 6개 항목 = 수정 3개 REPORT.md, tasks/README.md, tasks/T-07-api-search.md + 신규 app/api/benefits/, tests/api/, tests/review/t07-api.review.test.ts. T-07 구현과 done 표시가 아직 커밋되지 않음)
-- Test status: 341/341 passing (18 파일)
-- Lint: passing (`npm run lint` 출력 오류 없음). build, tsc는 이번 세션에서 직접 실행하지 않음(미확인). REPORT.md에는 Verifier 단계에서 통과로 기록됨
-- Workflow: in-progress task 없음(WIP 0). T-07 Loop 1/3에서 done, Verifier 판정 완료(REPORT.md 기준 Reviewer 3종 PASS 3/3)
-
+- Latest commit: JiyeonIm (docs: T-08 in-progress 설정)
+- Branch: main (커밋되지 않은 변경: 8개 파일 — 수정 5: REPORT.md, lib/benefits/index.ts, lib/benefits/search.ts, tasks/README.md, tasks/T-08-api-detail.md / 신규 3: app/api/benefits/[id]/, tests/api/detail.test.ts, tests/review/detail-review.test.ts)
+- Test status: 355/355 passing (20 파일). 직접 실행 결과이며 Verifier 보고는 349건(19 파일)이었다. 차이는 Verifier 이후 추가된 tests/review/detail-review.test.ts로 추정(미확인).
+- Lint: failing (직접 실행: 1 error, 1 warning. 둘 다 tests/review/detail-review.test.ts — 37:33 no-explicit-any error, 10:7 'cond' 미사용 warning). Verifier는 lint 통과로 보고했으므로 이 파일은 이후 추가된 것으로 보인다(미확인).
+- Build: 이번 세션에서 실행하지 않음(미확인). Verifier는 통과로 보고.
+- Workflow: T-08 done 선언(tasks/README.md, task 파일 모두 done), Loop 1/3, 마지막 Verifier 판정 완료(done). 현재 in-progress task 없음.
 ## 완성
-- [x] T-01 수집 스크립트 (REPORT.md, tasks/README.md done, Loop 1)
-- [x] T-02 데이터 접근 모듈 lib/benefits (Loop 3)
-- [x] T-03 프로필 스키마와 코드 상수 (Loop 1)
-- [x] T-04 판정 로직 (Loop 1)
-- [x] T-05 지역 목록, 필터, 정렬, 페이지 검색 서비스 (Loop 3)
-- [x] T-06 기준 중위소득 데이터와 소득 환산 함수 (Loop 4, 사용자가 상한 재허용)
-- [x] T-07 POST /api/benefits/search (Loop 1, 기능 pass 4/4, 완성 기준 PASS 10/10)
-
+- [x] T-01 ~ T-07 (tasks/README.md done, REPORT.md 기록)
+- [x] T-08 API: POST /api/benefits/[id] (Loop 1, 기능 pass 5/5, 완성 기준 PASS 10/10, Reviewer 3종 PASS, REPORT.md 근거). 단, 구현 파일이 아직 커밋되지 않았다.
 ## 진행중
-- 없음. T-08(todo)이 다음 순서이며 아직 in-progress로 바꾸지 않았다.
-
+- [ ] 없음. T-08은 검증 완료이나 커밋 전이다. 다음 task T-09는 todo.
 ## 알려진 이슈
-- T-07 minor 3건(REPORT.md에만 있고 COMPOUND.md에는 기록되지 않음): (1) app/api/benefits/search/route.ts:11 주석이 D-39를 로그 금지 근거로 인용하나 근거는 SPEC 6.2. (2) route.ts:58의 503 메시지가 SPEC 7.2 문구와 다름("npm run collect"는 포함). (3) route.ts:32 요청 스키마를 요청마다 생성.
-- T-07 미확인: 데이터 파일 없음 상태의 서버 직접 호출(실제 data/ 보존을 위해 생략, U-6은 단위 테스트 근거).
-- T-06 minor 미해결(COMPOUND.md): 표 없음 상태 구분, 9 이상 입력 안내, NaN 금액 표시, bands percent 중복(T-11 연결 전 사용자 결정 필요: 표 없음 구분, 9 이상 안내), 2027 noticeTitle 명칭 차이, 빌드 전 tsc LayoutProps 오류.
-- T-05 minor(COMPOUND.md): 코드 스타일 4건, 교육청 필터 관련. T-02: real-data.test.ts가 실제 data/ 사용(없으면 skip).
-- T-03, T-04 minor: 중복 코드 거부 규칙 DECISION 미기록, 한쪽만 null인 연령 범위를 "추가 확인 필요"로 처리하는 가정, evaluate.ts:57 stale 주석.
-- 사용자 결정 대기: 위 T-06 두 항목(T-11 전까지), T-15의 D-32 실험과 SPEC 9장 8개 항목. COMPOUND.md 파일에 T-07 항목은 없음.
-- 호출자 전달 외 열린 task 질문: T-07 "없음".
-
+- lint error: tests/review/detail-review.test.ts:37 `any` 사용(error), :10 `cond` 미사용(warning). T-08 S-1(`npm run lint` 통과) 기준과 어긋나므로 커밋 전에 정리가 필요하다. 이 파일을 커밋에 포함할지도 결정이 필요하다(tests/review/는 Reviewer가 만든 임시 테스트일 가능성, 미확인).
+- T-08 minor: app/api/benefits/[id]/route.ts:66 503 메시지에 마침표 없음. COMPOUND.md 미기록(REPORT.md 기준).
+- T-08 미확인: 실제 data/benefits.json에 유효한 프로필을 넣은 서버 직접 호출, detail null, 타 지역 서비스(단위 테스트 근거만).
+- T-07 minor(COMPOUND.md 미기록): route.ts:11 D-39 주석 인용, 503 문구가 SPEC 7.2와 다름, 스키마 요청마다 생성. (커밋 8aae59d "T-07 route.ts 주석 근거, 503 문구, 스키마 생성 사유 정리"로 처리된 것으로 보이나 재확인 안 함)
+- T-06 minor 미해결(COMPOUND.md): 표 없음 상태 구분, 9 이상 가구원 수 안내 문구, "약 NaN만 원", bands 마지막 percent 중복, 2027 noticeTitle 명칭, 빌드 전 tsc LayoutProps 오류. 앞의 두 가지와 SPEC.md:61 교육청 설명은 T-11 연결 전 사용자 결정 필요(사용자 승인 필요).
+- T-05 미해결: SPEC 4.4 교육청 문구와 U-3 구현 불일치(SPEC 수정은 사용자 결정 대기).
+- T-04 minor: 한쪽만 null인 연령 범위는 추가 확인 필요로 처리(SPEC에 없는 가정). T-03 minor: 중복 코드 거부 규칙 DECISION 미기록.
+- DECISION.md 3장 "프로젝트 초기 세팅 중 Claude가 고른 옵션"은 사용자 확인 대기 항목으로 남아 있다(내용 미검토).
+- T-15는 D-32 실험과 SPEC 5장 개정 전까지 blocked.
 ## 다음 step
-1. 사용자에게 T-07 구현(app/api/benefits/, tests/api/, tests/review/t07-api.review.test.ts)과 문서 변경(REPORT.md, tasks/README.md, tasks/T-07-api-search.md)의 커밋 여부를 확인한다. 사용자가 요청할 때만 커밋한다.
-2. 사용자 승인 뒤 tasks/T-08-api-detail.md를 읽고 메인 세션이 T-08을 in-progress로 설정(WIP = 1)한 다음 task-loop를 시작한다(generator 호출 → reviewer 3종 → verifier, 루프 최대 3회, D-44).
-3. T-08 착수 전 선택: 위 T-07 minor 3건을 처리할지 사용자에게 묻는다.
+1. 사용자 확인 필요: T-08 결과 반영 커밋 여부와 tests/review/detail-review.test.ts 처리(lint error 수정 후 포함 또는 제외). 사용자가 커밋을 요청하기 전에는 커밋하지 않는다.
+2. lint 정리 후 `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`를 다시 실행해 통과를 확인한다.
+3. 사용자가 진행을 지시하면 메인 세션이 tasks/T-09-app-shell.md를 in-progress로 설정하고(WIP = 1) Planner 산출물 확인 후 Generator를 호출한다. 이때 첫 UI 검증이므로 E2E 기준이 포함된다.
+4. T-11 착수 전에 T-06 minor(표 없음 상태, 9 이상 입력 문구)와 SPEC.md:61 교육청 설명에 대한 사용자 결정을 받는다.

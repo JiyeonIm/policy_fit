@@ -11,7 +11,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-05](T-05-region-sort-search.md) | 지역 목록, 지역 필터, 정렬, 페이지 검색 서비스 | T-04 | done |
 | [T-06](T-06-income-table.md) | 기준 중위소득 데이터(2026, 2027)와 소득 환산 함수 | T-05 | done |
 | [T-07](T-07-api-search.md) | API: POST /api/benefits/search | T-06 | done |
-| [T-08](T-08-api-detail.md) | API: POST /api/benefits/[id] | T-07 | in-progress |
+| [T-08](T-08-api-detail.md) | API: POST /api/benefits/[id] | T-07 | done |
 | [T-09](T-09-app-shell.md) | 앱 셸 (레이아웃, 고정 문구, 데이터 없음 화면, 공용 상태 컴포넌트) | T-08 | todo |
 | [T-10](T-10-profile-form-basic.md) | 프로필 저장소와 기본 폼 (출생연도, 성별, 거주지) | T-09 | todo |
 | [T-11](T-11-profile-form-income-traits.md) | 프로필 폼 확장 (가구원 수, 소득 환산표, 대상 특성, 가구 상황) | T-10 | todo |

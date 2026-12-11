@@ -62,7 +62,7 @@ export function matchesResidence(
 
 const ORDER: Record<Verdict, number> = { met: 0, check: 1, unmet: 2 };
 
-function toItem(it: BenefitListItem, status: Verdict): SearchItem {
+export function toItem(it: BenefitListItem, status: Verdict): SearchItem {
   const l = it.list;
   return {
     id: it.id,

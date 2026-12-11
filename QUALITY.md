@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-11 (T-07 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 341/341(18 파일), npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
+최종 갱신: 2026-12-11 (T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -56,3 +56,10 @@
 - Test stability: Stable (npm test 2회 연속 341/341 통과)
 - Architecture boundaries: Compliant (route.ts에 console, `data/` 문자열, `@/` 없음, grep 확인. 데이터 접근은 lib/benefits 경유)
 - Code conventions: Partially followed (lint, tsc 통과. minor 미해결 3건, REPORT.md T-07, COMPOUND.md에는 미기록: route.ts:11 주석의 D-39 인용 오류(근거는 SPEC 6.2), route.ts:58 503 메시지가 SPEC 7.2 문구와 다름, route.ts:32 요청 스키마를 요청마다 생성)
+
+## 상세 API (T-08: app/api/benefits/[id]/route.ts, lib/benefits/index.ts·search.ts 소폭 변경) (Quality: B)
+- Verification passing: Yes (REPORT.md T-08: 완료(done), Loop 1, 기능 pass 5/5, 완성 기준 PASS 10/10, Reviewer 3종 PASS. tasks/T-08-api-detail.md와 tasks/README.md 상태 done과 일치. 이번 build 통과(/api/benefits/[id] 라우트 확인), npm test 355/355. 단 완성 기준 S-1(npm run lint 통과)은 이번 lint error로 현재 충족되지 않음. 미확인: 실제 data/benefits.json으로 서버 직접 호출, detail null, 타 지역 서비스는 단위 테스트 근거만)
+- Agent understandable: Yes (route.ts 83줄 한 파일, 테스트 tests/api/detail.test.ts, tests/review/detail-review.test.ts. wc -l 확인)
+- Test stability: Stable (npm test 2회 연속 355/355 통과)
+- Architecture boundaries: Compliant (route.ts에 console, `data/`, `@/`, process.env 없음, grep 확인. 데이터 접근은 lib/benefits 경유)
+- Code conventions: Partially followed (tsc 통과, npm run lint 실패: tests/review/detail-review.test.ts:37 no-explicit-any error, :10 미사용 변수 warning. 미해결 minor: route.ts:66 503 메시지 마침표 없음, REPORT.md T-08. 이 테스트 파일을 커밋에 포함할지는 PROGRESS.md에서 사용자 결정 대기)

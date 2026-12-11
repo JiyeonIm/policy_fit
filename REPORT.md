@@ -101,3 +101,19 @@ F03 | pass | 1 | minor: 503 메시지 문구가 SPEC 7.2와 다름. 서버 직�
 F04 | pass | 1 | minor: route.ts:11 주석의 D-39 인용 오류
 
 재작업과 compound 호출은 없었다.
+
+## T-08 · API: POST /api/benefits/[id]
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 10/10 (S-1~S-3, U-1~U-7, E2E 해당 없음), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build 통과와 route.ts의 console 없음, lib/benefits 경유 접근을 확인했다. unit-tester는 npm test 19 파일 349건 통과와 U-1~U-7 PASS를 확인했다(U-5, U-7 포함). e2e-tester는 build+start 후 curl로 U-1~U-4, U-6을 확인했다. e2e-tester의 U-5, U-7 NOT_VERIFIED는 Unit_tester 소관으로 넘긴 것이며 unit-tester가 증거와 함께 PASS로 판정했다.
+- 남은 minor(blocker, major 없음): route.ts:66 503 메시지가 마침표 없이 끝나 같은 파일의 다른 메시지와 다름. COMPOUND.md에는 기록되지 않았다.
+- 확인하지 못한 것: 실제 data/benefits.json에 유효한 프로필을 넣은 판정, detail null, 타 지역 서비스의 서버 직접 호출(단위 테스트 근거).
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | 문제 없음
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | 서버 직접 호출 없이 단위 테스트 근거
+F05 | pass | 1 | minor: route.ts:66 503 메시지 마침표 누락
+
+재작업과 compound 호출은 없었다.

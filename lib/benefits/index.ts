@@ -12,6 +12,7 @@ export { buildRegions, type Region } from "./regions";
 export {
   searchBenefits,
   searchItems,
+  toItem as toSearchItem,
   listRegions,
   matchesResidence,
   DEFAULT_PAGE_SIZE,
