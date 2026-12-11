@@ -56,7 +56,7 @@ export async function POST(request: Request) {
       return errorResponse(
         503,
         "BENEFITS_DATA_MISSING",
-        "데이터 파일이 없습니다. `npm run collect`를 실행하세요",
+        "데이터 파일이 없습니다. `npm run collect`를 실행하세요.",
       );
     }
     if (e instanceof BenefitsDataInvalidError) {
