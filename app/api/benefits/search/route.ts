@@ -8,7 +8,7 @@ import {
 } from "../../../../lib/benefits";
 import { createProfileSchema } from "../../../../lib/profile";
 
-// POST /api/benefits/search (SPEC 6.2). 프로필은 본문으로만 받고 로그에 남기지 않는다 (D-39).
+// POST /api/benefits/search (SPEC 6.2). 프로필은 본문으로만 받고 로그에 남기지 않는다.
 // 오류 본문에는 프로필 값을 되풀이하지 않고 필드 경로만 담는다.
 
 function errorResponse(
@@ -29,6 +29,7 @@ export async function POST(request: Request) {
     return errorResponse(400, "INVALID_JSON", "요청 본문이 올바른 JSON이 아닙니다.");
   }
 
+  // 출생연도 허용 범위가 현재 연도에 따라 달라 오래 떠 있는 서버에서 연도가 바뀌어도 맞도록 요청마다 만든다.
   const bodySchema = z.strictObject({
     profile: createProfileSchema().nullable().optional(),
     page: z.number().int().min(1).optional(),
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
       return errorResponse(
         503,
         "BENEFITS_DATA_MISSING",
-        "혜택 데이터 파일이 없습니다. `npm run collect`를 실행해 데이터를 수집하세요.",
+        "데이터 파일이 없습니다. `npm run collect`를 실행하세요",
       );
     }
     if (e instanceof BenefitsDataInvalidError) {
