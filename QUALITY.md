@@ -22,6 +22,13 @@
 - Architecture boundaries: Compliant (lib에 `@/` alias 없음, grep 확인. 서버 저장 없음)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
 
+## 판정 로직 (T-04: lib/eligibility/evaluate.ts, index.ts) (Quality: A)
+- Verification passing: Yes (REPORT.md T-04: 기능 pass 5/5, 완성 기준 PASS 15/15, Loop 1, task 파일 state와 일치. 이번 build, npm test 177/177, lint, tsc 통과)
+- Agent understandable: Yes (evaluate.ts 192줄 한 파일 + index.ts 1줄, 테스트 tests/eligibility/evaluate.test.ts 163줄)
+- Test stability: Stable (npm test 2회 연속 177/177 통과)
+- Architecture boundaries: Compliant (lib/eligibility에 `@/` alias 없음, grep 확인. 외부 호출 없음은 REPORT.md S-1, S-2 PASS)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
+
 ## 초기 검증 페이지 (app/page.tsx, app/api/health/route.ts) (Quality: B)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치, build/test/lint/tsc 통과)(임시 페이지라 task 대상 아님. build 통과, dev 서버에서 /api/health 응답 확인, 별도 검증 기록 없음)
 - Agent understandable: Yes

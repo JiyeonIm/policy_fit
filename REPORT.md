@@ -41,3 +41,18 @@ F03 | pass | 1 | 문제 없음
 F04 | pass | 1 | 문제 없음
 
 재작업과 compound 호출은 없었다.
+
+## T-04 · 판정 로직 (구분별 판정, 합치기, reasons)
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 15/15 (S-1~S-3, U-1~U-12), Reviewer 3종 PASS 3/3
+- 참고: e2e-tester는 시나리오 NOT_VERIFIED이나 task에 [E-*] 기준이 없고 UI 없음으로 명시되어 판정 대상이 아니다. 열린 질문 절은 성별 입력 범위를 정한 결정 문구이며 미해결 질문이 아니다.
+- minor 3건(blocker, major 없음): (1) lib/eligibility/evaluate.ts:57 주석이 없는 noneCode 인자를 설명함(stale comment). (2) evaluate.ts:85 연령 시작·종료 중 한쪽만 null이면 추가 확인 필요로 처리하는 것은 SPEC에 없는 Generator의 가정. 규칙 확정은 사용자나 Planner 판단. (3) 실제 data/benefits.json 일괄 판정(선택 항목)은 실행하지 않음.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | minor: 한쪽만 null인 연령 범위는 추가 확인 필요(SPEC에 없는 가정)
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | minor: evaluate.ts:57 주석이 실제 로직과 불일치
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | 문제 없음
+
+재작업과 compound 호출은 없었다.
