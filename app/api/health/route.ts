@@ -1,5 +1,6 @@
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { serviceListResponseSchema } from "@/lib/schemas";
 
 type CheckStatus = "ok" | "fail" | "skipped";
 
@@ -43,17 +44,20 @@ async function checkOpenApi(): Promise<Check> {
     if (!res.ok) {
       return { id: "openapi", label, status: "fail", detail: `HTTP ${res.status}` };
     }
-    const body = (await res.json()) as {
-      totalCount?: number;
-      data?: Record<string, unknown>[];
-    };
-    const first = body.data?.[0];
-    const name = first ? String(first["서비스명"] ?? "") : "";
+    const parsed = serviceListResponseSchema.safeParse(await res.json());
+    if (!parsed.success) {
+      return {
+        id: "openapi",
+        label,
+        status: "fail",
+        detail: `zod 검증 실패: ${parsed.error.issues[0]?.message ?? "알 수 없음"}`,
+      };
+    }
     return {
       id: "openapi",
       label,
-      status: typeof body.totalCount === "number" ? "ok" : "fail",
-      detail: `전체 ${body.totalCount ?? "?"}건, 첫 서비스: ${name}`,
+      status: "ok",
+      detail: `zod 검증 통과. 전체 ${parsed.data.totalCount}건, 첫 서비스: ${parsed.data.data[0]?.서비스명 ?? "-"}`,
     };
   } catch (error) {
     return { id: "openapi", label, status: "fail", detail: message(error) };

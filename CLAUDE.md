@@ -22,6 +22,8 @@ AI 맞춤형 정부 혜택 알리미. 사용자의 프로필(연령, 거주지, 
 - 혜택 데이터: 공공서비스 Open API 호출 후 서버 메모리 또는 JSON 파일에 캐시 (DB 없음)
 - AI 상담: Claude API — 조회된 혜택 데이터만 근거로 답변
 - 추천 판정: 코드 기반 규칙 매칭 (충족 / 미충족 / 추가 확인 필요). LLM은 설명과 추가 질문에만 사용
+- 보조 라이브러리: `zod`(외부 API 응답, API 요청 본문 런타임 검증), `vitest`(판정 로직 등 단위 테스트, 개발 의존성)
+- 수집 등 `.ts` 스크립트는 Node가 직접 실행한다 (`node --env-file=.env.local scripts/xxx.ts`). 별도 실행기(tsx 등)와 dotenv는 쓰지 않는다. 단, 스크립트에서는 `@/*` alias를 쓸 수 없고 상대 경로(확장자 포함)로 import한다.
 - 확장(2단계): 관심 혜택, 알림, 자동 재추천 시 DB·스케줄러 도입. 이를 위해 데이터 접근 코드는 한 모듈로 분리한다.
 
 # 실행 커맨드
@@ -32,7 +34,7 @@ AI 맞춤형 정부 혜택 알리미. 사용자의 프로필(연령, 거주지, 
 - `npm run build` : 프로덕션 빌드 (타입 검사 포함)
 - `npm start` : 빌드 결과 실행
 - `npm run lint` : 린트
-- `npm test` : 없음 (테스트 프레임워크 미정)
+- `npm test` : 단위 테스트 (Vitest, `tests/` 폴더, `*.test.ts`)
 
 환경변수는 `.env.local`에 둔다 (`DATA_GO_KR_SERVICE_KEY`, Claude 호출용 `ANTHROPIC_API_KEY`). 초기 검증 페이지(`app/page.tsx`, `app/api/health/route.ts`)는 임시이며 실제 화면 구현 시 교체한다.
 Next.js 16은 학습 데이터와 다를 수 있으므로 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 확인한다 (`AGENTS.md`).
