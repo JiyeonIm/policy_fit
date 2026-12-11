@@ -1,5 +1,5 @@
 # T-07 API: POST /api/benefits/search
-- 상태: in-progress
+- 상태: done
 - 의존: T-06
 - 관련 문서: SPEC.md §6.2, §7.2(데이터 파일 없음), §8, DECISION.md D-36, D-39, FR-03
 
@@ -35,3 +35,10 @@
 
 ## 열린 질문
 없음
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 응답 형태, 페이지, profile null, includeUnmet 기본값, 빌드 | S-1, U-1, U-2, U-3 | pass | 1
+F02 | 요청 검증 오류(400 스키마, JSON 아님)와 GET 405 | U-4, U-5, U-7 | pass | 1
+F03 | 데이터 파일 없음/손상 오류 구분과 npm run collect 안내 | U-6 | pass | 1
+F04 | 프로필 로그 금지, lib/benefits 경유 접근 | S-2, S-3 | pass | 1

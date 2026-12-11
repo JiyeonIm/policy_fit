@@ -86,3 +86,18 @@ F05 | pass | 3 | Loop 4 재확인. 문제 없음
 F06 | pass | 3 | Loop 4 재확인. COMPOUND.md의 "T-06 · 금액 표시와 환산 함수가 유한하지 않은 값에서 "약 NaN만 원"을 만든다" 참고 (minor, 미해결)
 
 범위 밖 변경(lib/benefits/search.ts, tests/benefits/search.test.ts)은 커밋 15d994f로 분리됐고 Loop 4에서 검증됐다. COMPOUND.md의 "T-06 · T-06 범위 밖 파일(lib/benefits/search.ts) 변경이 uncommitted로 남음" 참고 (해결).
+
+## T-07 · API: POST /api/benefits/search
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 4/4, 완성 기준 PASS 10/10 (S-1~S-3, U-1~U-7, E2E 해당 없음), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build 통과와 route.ts의 console 없음, data/ 문자열 없음을 확인했다. unit-tester는 npm test 18 파일 341건 통과와 U-1~U-7 PASS를 확인했다. e2e-tester는 build+start 후 실제 data/benefits.json으로 curl 시나리오를 확인했다(U-6은 서버 직접 확인 대신 단위 테스트 근거). e2e-tester의 S-2, S-3 NOT_VERIFIED는 소스 미정독 때문이며 syntax-reviewer가 증거와 함께 PASS로 판정했다.
+- 남은 minor(blocker, major 없음): (1) route.ts:11 주석이 D-39를 로그 금지 근거로 인용하나 근거는 SPEC 6.2. (2) route.ts:58 503 메시지가 SPEC 7.2 문구와 다름("npm run collect"는 포함). (3) route.ts:32 요청 스키마를 요청마다 생성. 모두 COMPOUND.md에는 기록되지 않았다.
+- 확인하지 못한 것: 데이터 파일 없음 상태의 서버 직접 호출(실제 data/ 보존을 위해 생략), 서버에서의 Allow 헤더 외 라우팅 세부.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | 문제 없음
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | minor: 503 메시지 문구가 SPEC 7.2와 다름. 서버 직접 확인 없이 단위 테스트 근거
+F04 | pass | 1 | minor: route.ts:11 주석의 D-39 인용 오류
+
+재작업과 compound 호출은 없었다.
