@@ -9,7 +9,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-03](T-03-profile-schema.md) | 프로필 스키마와 코드 상수 | T-02 | done |
 | [T-04](T-04-eligibility.md) | 판정 로직 (구분별 판정, 합치기, reasons) | T-03 | done |
 | [T-05](T-05-region-sort-search.md) | 지역 목록, 지역 필터, 정렬, 페이지 검색 서비스 | T-04 | done |
-| [T-06](T-06-income-table.md) | 기준 중위소득 데이터(2026, 2027)와 소득 환산 함수 | T-05 | todo |
+| [T-06](T-06-income-table.md) | 기준 중위소득 데이터(2026, 2027)와 소득 환산 함수 | T-05 | in-progress |
 | [T-07](T-07-api-search.md) | API: POST /api/benefits/search | T-06 | todo |
 | [T-08](T-08-api-detail.md) | API: POST /api/benefits/[id] | T-07 | todo |
 | [T-09](T-09-app-shell.md) | 앱 셸 (레이아웃, 고정 문구, 데이터 없음 화면, 공용 상태 컴포넌트) | T-08 | todo |
