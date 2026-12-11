@@ -1,5 +1,5 @@
 # T-02 데이터 접근 모듈 (lib/benefits)
-- 상태: todo
+- 상태: done
 - 의존: T-01
 - 관련 문서: SPEC.md §2.2(저장·데이터 파일 없음), §6.1, DECISION.md D-11, D-36, FR-02
 
@@ -32,3 +32,10 @@
 
 ## 열린 질문
 없음
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 목록 요약(detail 제외)과 ID별 전체 레코드 조회 | U-1, U-2 | pass | 3
+F02 | 메모리 캐시와 수정 시각 기반 재로딩 | U-3, U-4 | pass | 3
+F03 | 데이터 파일 없음과 스키마 불일치 오류 구분 | U-5, U-6 | pass | 3
+F04 | lint, tsc 통과와 benefits.json 접근의 lib/benefits 내 한정 | S-1, S-2 | pass | 3
