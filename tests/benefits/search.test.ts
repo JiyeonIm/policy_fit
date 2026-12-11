@@ -97,12 +97,13 @@ describe("지역 필터 (U-3, U-4, U-5)", () => {
     const got = ids(REGION_ITEMS, prof({ residence: { sido: "서울특별시" } })).sort();
     expect(got).toEqual(["c", "e1", "g1", "p"]);
   });
-  it("교육청은 시도+교육청 이름만 포함(접두만 같은 이름 제외)", () => {
+  it("교육청은 소관기관명이 시도명으로 시작하면 포함(SPEC 4.4, D-49)", () => {
     const items = [
       item("e1", "교육청", "서울특별시교육청"),
       item("e3", "교육청", "서울특별시동부교육지원청"),
+      item("e4", "교육청", "부산광역시교육청"),
     ];
-    expect(ids(items, prof({ residence: { sido: "서울특별시" } }))).toEqual(["e1"]);
+    expect(ids(items, prof({ residence: { sido: "서울특별시" } }))).toEqual(["e1", "e3"]);
   });
   it("유형이 null이면 제외", () => {
     expect(ids([item("x", null, "서울특별시")], prof({ residence: { sido: "서울특별시" } }))).toEqual([]);

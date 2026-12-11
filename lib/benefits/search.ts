@@ -52,7 +52,7 @@ export function matchesResidence(
     case "광역시도":
       return name === sido;
     case "교육청":
-      return name === `${sido}교육청`;
+      return name.startsWith(sido);
     case "시군구":
       return !!sigungu && name === `${sido} ${sigungu}`;
     default:
