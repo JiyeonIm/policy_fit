@@ -1,5 +1,5 @@
 # T-13 상세 화면 (/benefits/[id])
-- 상태: todo
+- 상태: in-progress
 - 의존: T-12
 - 관련 문서: SPEC.md §4.2(원문 병기), §6.2, §7, §7.1, §7.2, §7.3, §7.4, DECISION.md D-17, D-21, D-39, D-41, FR-05
 
