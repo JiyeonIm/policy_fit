@@ -1,5 +1,5 @@
 # T-14 뒤로 가기 상태 유지와 접근성 종합 점검
-- 상태: todo
+- 상태: in-progress
 - 의존: T-13
 - 관련 문서: SPEC.md §7(마지막 문단), §7.4, DECISION.md D-42, FR-03, FR-05
 
