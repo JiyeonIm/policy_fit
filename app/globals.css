@@ -112,3 +112,83 @@ a.touch-target {
     color-scheme: dark;
   }
 }
+
+/* 프로필 폼 (SPEC 7.4: 입력과 버튼 44px 이상, 본문 16px 이상) */
+.page-title {
+  font-size: 1.25rem;
+  margin-bottom: 16px;
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  border: 0;
+}
+
+.field legend {
+  margin-bottom: 8px;
+}
+
+.control {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--background);
+  color: var(--foreground);
+  font: inherit;
+}
+
+.control[aria-invalid="true"] {
+  border-color: var(--error);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: var(--touch-min);
+}
+
+.choice input {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  margin: 0;
+  flex: none;
+}
+
+.hint {
+  color: var(--muted);
+}
+
+.field-error {
+  color: var(--error);
+}
+
+.notice {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.notice--warn {
+  border-color: var(--error);
+}
+
+.link-inline {
+  display: inline-flex;
+  align-items: center;
+}

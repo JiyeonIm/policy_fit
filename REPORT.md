@@ -133,3 +133,17 @@ F04 | pass | 1 | 문제 없음
 F05 | pass | 1 | minor: CLAUDE.md, PROGRESS.md, QUALITY.md에 삭제된 health 라우트 언급 잔존
 
 재작업과 compound 호출은 없었다.
+
+## T-10 · 프로필 저장소와 기본 입력 폼 (출생연도, 성별, 거주지)
+- 판정: 완료(done)  (Loop 2회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 16/16, Reviewer 3종 PASS 3/3
+- 근거: Loop 1의 S-2 FAIL(라디오 20px)이 `.choice input` 44px 지정으로 해결됐다. syntax-reviewer S-1~S-4 PASS(lint, tsc, build exit 0), unit-tester npm test 407건 통과(U-1~U-4), e2e-tester E-1~E-8 PASS(라디오 44x44, 390/360px 가로 스크롤 없음 실측).
+- 남은 minor(blocker, major 없음, 완료를 막지 않음, 사용자 결정 대기 포함): 저장 불가 경고와 "저장했어요." 동시 표시, 저장 성공 후 손상 안내 잔존, 검증 메시지 messages.ts 밖 하드코딩, "01990" 통과, resetMemoryProfile export 정리 여부, 줄바꿈 경고. 모두 COMPOUND.md에 기록되어 있다.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | 문제 없음
+F02 | pass | 1 | COMPOUND.md의 "T-10 · 출생연도 앞자리 0 입력("01990")이 1990으로 통과" 참고
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | COMPOUND.md의 "T-10 · localStorage 사용 불가 시 경고와 "저장했어요."가 함께 나옴" 참고
+F05 | pass | 2 | COMPOUND.md의 "T-10 · 라디오 입력 자체의 높이가 20px라 S-2 "입력 최소 높이 44px"와 어긋남" 참고 (해결됨)
+F06 | pass | 1 | COMPOUND.md의 "T-10 · 검증 메시지가 components/messages.ts 밖에 하드코딩됨" 참고

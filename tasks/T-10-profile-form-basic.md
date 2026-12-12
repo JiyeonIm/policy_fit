@@ -1,5 +1,5 @@
 # T-10 프로필 저장소와 기본 입력 폼 (출생연도, 성별, 거주지)
-- 상태: in-progress
+- 상태: done
 - 의존: T-09
 - 관련 문서: SPEC.md §3, §3.2, §4.4(지역 안내 문구), §7(프로필 입력 화면), §7.2(localStorage 불가, 손상), §7.4, DECISION.md D-06, D-22, D-37, D-42, FR-01
 
@@ -36,6 +36,15 @@
 1. `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`.
 2. `npm run dev` 후 Playwright MCP로 E-1~E-8 수행. 필요한 데이터: 실제 수집 데이터가 있어야 시도 목록이 나온다(T-01 완료 후 상태).
 3. localStorage 사용 불가 상태는 Playwright에서 `Storage.prototype.setItem`/`getItem`을 예외를 던지도록 덮어쓰는 init script로 재현해 경고 문구를 확인한다(U-3과 별개로 화면에서도 확인).
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 프로필 저장소(읽기·쓰기, 손상 초기화, 저장 불가 메모리 모드) | U-1, U-2, U-3 | pass | 1
+F02 | 출생연도 검증 | U-4, E-4 | pass | 1
+F03 | 입력 폼(성별, 시도→시군구 연쇄, 저장 후 복원, 빈 값 저장, 키보드) | E-1, E-2, E-3, E-5, E-7 | pass | 1
+F04 | 안내 문구와 손상 안내 | S-3, E-6 | pass | 1
+F05 | 접근성과 모바일 레이아웃(label, 44px, 가로 스크롤) | S-2, E-8 | pass | 2
+F06 | 빌드 통과와 서버 저장·외부 요청 없음 | S-1, S-4 | pass | 1
 
 ## 열린 질문
 - 프로필 화면에서 "저장" 방식(버튼 제출 vs 입력 즉시 저장)은 SPEC에 없다. 이 task는 저장 버튼으로 해석했다. Generator가 정하고 보고에 기록한다.

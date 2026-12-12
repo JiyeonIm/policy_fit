@@ -6,3 +6,7 @@ export const LOADING_TEXT = "불러오는 중…";
 export const ERROR_TEXT = "잠시 후 다시 시도해 주세요.";
 export const RETRY_LABEL = "다시 시도";
 export const DATA_MISSING_TEXT = "데이터 파일이 없습니다. `npm run collect`를 실행하세요";
+export const STORAGE_UNAVAILABLE_TEXT = "프로필을 저장할 수 없어 새로고침하면 사라져요.";
+export const PROFILE_CORRUPTED_TEXT = "저장된 프로필을 읽지 못해 새로 입력해야 해요.";
+export const REGION_NOTICE_TEXT =
+  "등록된 서비스가 없는 지역은 목록에 나오지 않으며, 전국 대상 혜택은 그대로 볼 수 있어요";

@@ -136,3 +136,56 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 4 generator 자체 점검에서 빌드 전 첫 실행이 `app/layout.tsx(20,50): error TS2304: Cannot find name 'LayoutProps'` 1건으로 실패했고, `npm run build` 뒤 재실행은 통과했다. syntax-reviewer와 unit-tester는 빌드 산출물이 있는 작업 트리에서 실행해 재현하지 못했다(S-1은 PASS).
 - WHY: 원인 미확인. generator는 `LayoutProps`가 Next가 빌드 때 만드는 전역 타입으로 보인다고 적었으나 확인된 것은 아니다. `app/layout.tsx`는 이번 변경과 무관하다.
 - FIX: 미해결. 코드를 바꾸지 않았다. 깨끗한 체크아웃에서 빌드나 typegen 전에 tsc가 실패하는지 확인되지 않았다. 확인된 사실은 `npm run build` 뒤에는 `npx tsc --noEmit`이 통과한다는 것이다.
+
+## T-10 · 라디오 입력 자체의 높이가 20px라 S-2 "입력 최소 높이 44px"와 어긋남
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer가 S-2를 FAIL(major)로 판정했다. app/globals.css:164-168 `.choice input { width: 20px; height: 20px; }`로 라디오 입력이 20px로 고정되어 있다. 라벨 행(`.choice`, globals.css:158-162)은 min-height 44px이고, e2e-tester 실측에서도 입력, select, 저장 버튼, 성별 label 줄이 모두 44px였다(e2e-tester는 PASS, finding 없음). 두 reviewer의 판정이 갈렸다.
+- WHY: generator는 "라디오 입력 자체는 20px이지만 감싼 label 줄이 44px"라서 S-2를 충족으로 자체 평가했다. 기준 문구("입력과 버튼의 최소 높이 44px 이상")와 구현이 직접 맞지 않는다. 일반화한 교훈: 기준 문구가 요소 단위("입력")로 쓰여 있으면 감싼 요소로 충족했다고 보지 말고 보고에 그 해석을 적어 판정을 받는다.
+- FIX: 미해결. Loop 1에서 코드를 바꾸지 않았다. syntax-reviewer 기대 상태는 라디오 입력에도 min-width/min-height 44px을 주거나, 터치 영역을 라벨 행으로 본다는 근거를 보고에 적어 orchestrator가 확인하는 것이다. 판정은 orchestrator 확인 대기다.
+- FIX 갱신(Loop 2): 해결. generator가 app/globals.css 한 파일에서 `.choice input`의 width/height 20px을 `var(--touch-min)`(44px)으로 바꾸고 min-width/min-height 44px을 지정했다(margin 0, flex none). Loop 2에서 syntax-reviewer가 S-2 PASS(`.choice input` 네 속성이 모두 `var(--touch-min)`)를, e2e-tester가 390px에서 라디오 3개 44x44, text 입력, select, 저장 버튼 358x44를 실측으로 확인했다. 가로 스크롤은 generator가 CSS만 읽고 불확실로 보고했으나 e2e-tester가 390px, 360px 모두 scrollWidth와 clientWidth가 같음을 실측했다. 일반화한 교훈: 기준이 요소 단위("입력")이면 요소 자체에 크기를 지정한다. 크기를 키운 뒤에는 가로 스크롤을 CSS 추론에 맡기지 말고 실측으로 확인한다.
+
+## T-10 · 검증 메시지가 components/messages.ts 밖에 하드코딩됨
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor. app/profile/ProfileForm.tsx:97 "입력한 값을 확인해 주세요."와 lib/profile/birth-year.ts:15 "출생연도는 ... 입력해 주세요."가 "화면 고정 문구" 파일인 components/messages.ts 밖에 있다.
+- WHY: 원인 미확인. 검증 메시지를 어디에 둘지 기준이 명시되어 있지 않다.
+- FIX: 미해결. Loop 1에서 수정하지 않았다. 기대 상태는 문구를 messages.ts로 옮기거나 "검증 메시지는 모듈 안에 둔다"는 기준을 한 곳에 적는 것이다. Loop 2에서도 generator는 범위 밖이라 고치지 않았고(minor 4건 미수정 보고) Loop 2 reviewer 결과에는 이 항목이 다시 나오지 않았다. 여전히 미해결이다.
+
+## T-10 · localStorage 사용 불가 시 경고와 "저장했어요."가 함께 나옴
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor(ProfileForm.tsx:101-102, 112-116, 224-231)와 e2e-tester 시나리오 9가 같은 동작을 확인했다. localStorage가 예외를 던지는 상태에서 저장하면 "프로필을 저장할 수 없어 새로고침하면 사라져요." 경고가 유지된 채 "저장했어요."도 표시된다. e2e-tester는 SPEC 7.2의 "메모리에서만 동작" 의미로 보고 PASS 처리했다.
+- WHY: 저장 성공 문구가 `result.saved`와 무관하게 나온다고 syntax-reviewer가 지적했다. 두 문구를 함께 보이는 것이 의도인지는 확정되지 않았다.
+- FIX: 미해결. Loop 1에서 수정하지 않았다. 기대 상태는 `result.saved`일 때만 성공 문구를 보이거나 문구를 구분하는 것이고, 판단이 필요하면 사용자에게 묻는다. 사용자 결정 대기.
+- Loop 2 결과: 세 reviewer가 모두 같은 동작을 minor로 다시 언급했다(syntax-reviewer ProfileForm.tsx:101-102, 224-226 / unit-tester / e2e-tester 시나리오 10). generator는 사용자 결정이 필요해 고치지 않았다. 여전히 미해결, 사용자 결정 대기다.
+- FIX 갱신(사용자 결정 후, 2026-12-12): 해결. 사용자 승인으로 `app/profile/ProfileForm.tsx`에서 메모리 모드(`memoryOnly`)일 때는 "저장했어요." 문구를 숨기고 경고와 "메인으로" 링크만 보이게 했다. dev 서버에서 `Storage.prototype.setItem`이 예외를 던지게 한 뒤 저장해 확인했다(표시: 경고와 "메인으로").
+
+## T-10 · 수정 파일 3개에서 git "LF will be replaced by CRLF" 경고
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor. app/globals.css, components/messages.ts, lib/profile/index.ts가 "LF will be replaced by CRLF" 경고를 낸다.
+- WHY: 원인 미확인. 파일마다 줄바꿈 정책이 다를 수 있다고만 reviewer가 적었다.
+- FIX: 미해결. 기존 파일과 줄바꿈이 같은지 확인되지 않았다.
+
+## T-10 · 출생연도 앞자리 0 입력("01990")이 1990으로 통과
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 1 unit-tester minor. lib/profile/birth-year.ts:16 정규식 `\d{1,5}`가 `01990`을 통과시켜 1990으로 해석한다. 직접 실행한 테스트가 아니라 코드를 읽고 판단한 것이다. SPEC 위반은 아니고 허용 범위 안의 값이다.
+- WHY: 숫자 1~5자리를 받는 정규식 설계. 앞자리 0 처리 의도는 원인 미확인.
+- FIX: 미해결. Loop 1에서 수정하지 않았다. Loop 2에서도 generator는 고치지 않았고 reviewer가 다시 지적하지 않았다. 여전히 미해결이다.
+
+## T-10 · 저장 성공 후에도 손상 안내가 계속 보임
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 2 syntax-reviewer minor. app/profile/ProfileForm.tsx:107-111에서 `initial.corrupted` 안내가 저장에 성공한 뒤에도 남아, 저장 직후 "저장했어요."와 "저장된 프로필을 읽지 못해 새로 입력해야 해요."가 함께 보인다. SPEC.md:235는 초기화 후 안내만 정의하고 저장 후 해제를 정하지 않아 위반은 아니다.
+- WHY: 손상 안내가 초기 로드 값(`initial.corrupted`)에만 의존하고 저장 성공 상태와 연결되지 않는다(syntax-reviewer 지적). 해제 여부는 SPEC에 정해져 있지 않다.
+- FIX: 미해결. 코드를 바꾸지 않았다. 저장 성공 시 숨길지 유지할지는 사용자 결정이 필요하다. 일반화한 교훈: 상태 안내 문구는 저장 성공 같은 후속 상태에서 해제되는지 SPEC에 함께 정한다.
+- FIX 갱신(사용자 결정 후, 2026-12-12): 해결. 사용자 승인으로 `showCorrupted` 상태를 두고 저장에 성공(`result.saved`)하면 손상 안내를 지운다. dev 서버에서 깨진 값을 넣은 뒤 저장해 확인했다(저장 전 손상 안내, 저장 후 "저장했어요."만 표시).
+
+## T-10 · 테스트 전용으로 보이는 resetMemoryProfile export 정리 여부 미확인
+- Task#: T-10
+- Function#: FR-01
+- ERROR: Loop 2 syntax-reviewer minor. lib/profile/storage.ts:27-31의 `resetMemoryProfile`이 export되어 있다. 테스트에서만 쓰이는지 이번 검사에서 확인하지 않았다.
+- WHY: 원인 미확인. 사용처를 확인하지 못했다.
+- FIX: 미해결. 코드를 바꾸지 않았다. 사용하지 않는 export라면 정리 대상이다.

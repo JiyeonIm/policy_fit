@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-12 (T-09 Loop 1 완료 후 session-end 점검: build 통과, npm test 2회 358/358(21 파일), lint 출력 없음, tsc 오류 없음. 앱 셸 블록을 새로 작성했고 T-01~T-08 블록의 수치(341/341, 355/355)는 이전 점검 기준이며 이번에 다시 계산하지 않았다. T-08 블록의 lint 실패 서술은 현재 lint가 통과하므로 낡았다.) 이전 갱신 2026-12-11 (재점검: build 통과, npm test 2회 355/355, lint 출력 없음(통과, 이전 error 1건 해소), tsc 오류 없음, dev 기동 Ready와 search API 응답 확인. 아래 모듈 블록의 lint 관련 사유와 등급은 이번 재점검에서 다시 계산하지 않았다. 이전 기록: T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
+최종 갱신: 2026-12-12 (T-10 Loop 2 완료 후 session-end 점검: build 통과, npm test 2회 407/407(23 파일), lint 출력 없음, tsc 오류 없음. 프로필 저장소·폼 블록을 추가했다. 다른 블록의 수치는 이전 점검 기준이며 다시 계산하지 않았다.) 이전 갱신 2026-12-12 (T-09 Loop 1 완료 후 session-end 점검: build 통과, npm test 2회 358/358(21 파일), lint 출력 없음, tsc 오류 없음. 앱 셸 블록을 새로 작성했고 T-01~T-08 블록의 수치(341/341, 355/355)는 이전 점검 기준이며 이번에 다시 계산하지 않았다. T-08 블록의 lint 실패 서술은 현재 lint가 통과하므로 낡았다.) 이전 갱신 2026-12-11 (재점검: build 통과, npm test 2회 355/355, lint 출력 없음(통과, 이전 error 1건 해소), tsc 오류 없음, dev 기동 Ready와 search API 응답 확인. 아래 모듈 블록의 lint 관련 사유와 등급은 이번 재점검에서 다시 계산하지 않았다. 이전 기록: T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -35,6 +35,13 @@
 - Test stability: Stable (npm test 2회 연속 358/358 통과. 렌더 테스트 환경은 없고 tests/review/t09-messages.test.ts가 문구 상수만 검증)
 - Architecture boundaries: Compliant (app, components에 `@/`, process.env 없음, grep 확인. 사용자 노출 문구에 "추천" 없음)
 - Code conventions: Partially followed (lint, tsc 통과. minor 미해결, REPORT.md T-09: globals.css:66-69 `.touch-target` 미사용, Geist 폰트 제거는 DECISION 미기록으로 사용자 확인 대기. 참고: 빌드 전 tsc LayoutProps 오류 보고는 재현되지 않음, COMPOUND.md "T-06")
+
+## 프로필 저장소와 기본 폼 (T-10: lib/profile/storage.ts, birth-year.ts, app/profile/) (Quality: B) (Unknown 있음)
+- Verification passing: Yes (REPORT.md T-10: 완료(done), Loop 2, 기능 pass 6/6, 완성 기준 16/16, Reviewer 3종 PASS. tasks/T-10-profile-form-basic.md, tasks/README.md(done)와 일치. 이번 build 통과(/profile 라우트 확인), npm test 407/407. 미확인: 이번 세션에서 dev 서버와 브라우저 동작은 직접 재확인하지 않음)
+- Agent understandable: Yes (ProfileForm.tsx 234줄 + page.tsx 31줄, storage.ts 88줄, birth-year.ts 20줄. wc -l 확인. minor: 검증 메시지 일부가 components/messages.ts 밖에 있음)
+- Test stability: Stable (npm test 2회 연속 407/407 통과. 렌더 테스트 환경은 없어 폼 동작은 E2E 근거)
+- Architecture boundaries: Compliant (app/profile, lib/profile에 `@/` 없음, grep 확인. 프로필은 localStorage만 사용하고 서버 저장 없음)
+- Code conventions: Partially followed (lint, tsc 통과. minor 미해결, PROGRESS.md와 COMPOUND.md T-10: 검증 메시지 하드코딩(ProfileForm.tsx:97, birth-year.ts:15), 출생연도 "01990"이 1990으로 통과(birth-year.ts:16), localStorage 불가 시 경고와 "저장했어요." 동시 표시, 저장 후 손상 안내 잔존. 사용자 결정 대기 2건)
 
 ## 지역 목록, 필터, 정렬, 페이지 검색 (T-05: lib/benefits/search.ts, regions.ts) (Quality: B)
 - Verification passing: Yes (REPORT.md T-05: 기능 pass 5/5, 완성 기준 PASS 12/12, Loop 3. D-49 변경(커밋 15d994f, 교육청 시작 일치)은 T-06 Loop 4에서 syntax-reviewer와 unit-tester가 재검증해 문제 없음, REPORT.md T-06. 이번 build, npm test 341/341, lint, tsc 통과)
