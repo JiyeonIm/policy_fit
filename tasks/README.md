@@ -17,7 +17,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-11](T-11-profile-form-income-traits.md) | 프로필 폼 확장 (가구원 수, 소득 환산표, 대상 특성, 가구 상황) | T-10 | done |
 | [T-12](T-12-main-list.md) | 메인 화면: 맞춤 혜택 목록 | T-11 | done |
 | [T-13](T-13-benefit-detail.md) | 상세 화면 (/benefits/[id]) | T-12 | done |
-| [T-14](T-14-navigation-a11y.md) | 뒤로 가기 상태 유지와 접근성 종합 점검 | T-13 | in-progress |
+| [T-14](T-14-navigation-a11y.md) | 뒤로 가기 상태 유지와 접근성 종합 점검 | T-13 | done |
 | [T-15](T-15-ai-consult.md) | AI 상담 (D-32 실험 후 세분화) | T-14, D-32 | blocked |
 
 ## 권장 진행 순서

@@ -340,3 +340,24 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 4 e2e-tester minor. 목록 항목 링크의 프리페치가 404를 내 콘솔 error와 네트워크 404가 나온다.
 - WHY: 상세 화면(`/benefits/[id]`)이 T-13 범위라 아직 구현되지 않았다(e2e-tester).
 - FIX: 미해결. T-12에서는 고치지 않는다. T-13 이후 재확인이 필요하다.
+
+## T-14 · 상세 화면의 로딩, 데이터 없음, 오류, 404 상태에 h1이 없음
+- Task#: T-14
+- Function#: FR-05
+- ERROR: T-14 verifier minor. app/benefits/[id]/BenefitDetail.tsx의 상세 로딩, 데이터 없음, 오류, 404 화면에 h1이 없다. SPEC에 이 화면용 제목 문구가 없다.
+- WHY: 정상 화면은 서비스명이 h1인데 이 상태들은 서비스명을 모르거나 못 불러온 상태라 제목이 될 값이 없다.
+- FIX: 해결(2026-12-12, 사용자 지시 "문구 없이 해결"). 새 문구를 만들지 않고 각 상태의 기존 안내 문구를 h1로 올렸다. `Loading`, `DataMissing`, `ErrorNotice`에 `heading` 속성을 추가하고(role은 바깥 div에 두어 제목 역할을 유지), 404는 `<p>`를 `<h1 className="status-heading">`로 바꿨다. `.status-heading`은 글자 크기와 굵기를 상속해 모양은 그대로다. dev 서버에서 없는 ID(`/benefits/NOT-A-REAL-ID`)로 확인했다(제목: 로딩 시 "불러오는 중…", 이후 "해당 혜택을 찾을 수 없어요."). 일반화한 교훈: 제목으로 쓸 값이 없는 상태는 새 문구 대신 그 상태의 기존 안내 문구를 제목 요소로 쓰고, role="status"는 제목 요소가 아니라 바깥 요소에 둔다.
+
+## T-14 · 더 보기를 키보드로 누르면 포커스가 body로 이동함
+- Task#: T-14
+- Function#: FR-03, FR-05
+- ERROR: T-14 verifier minor. app/MainList.tsx의 "더 보기" 버튼이 로딩 중 `disabled`가 되어 키보드 포커스를 잃고 body로 이동한다.
+- WHY: disabled 버튼은 포커스를 받을 수 없어 로딩이 시작되면 브라우저가 포커스를 해제한다.
+- FIX: 해결(2026-12-12). `disabled` 대신 `aria-disabled`를 쓰고 클릭 처리에서 `moreLoading`이면 아무것도 하지 않게 했다. `.btn[aria-disabled="true"]`에 기존 `.btn:disabled`와 같은 모양을 준다. dev 서버에서 응답을 1.5초 늦추고 확인했다(로딩 중 포커스 유지 true, 로딩 중 추가 클릭 2회에 추가 요청 0건, 완료 후 목록 40건, 포커스 BUTTON). 일반화한 교훈: 누르면 곧바로 로딩 상태가 되는 버튼은 disabled로 막지 말고 aria-disabled로 두어 포커스를 지킨다.
+
+## T-14 · 목록 상태 복원이 라우트 3개까지만 보존됨
+- Task#: T-14
+- Function#: FR-03
+- ERROR: T-14 verifier minor. 목록 상태(더 보기로 불러온 페이지 수, 미충족 토글, 스크롤)는 Next.js Activity 보존으로 유지해서 라우트 3개까지만 보존된다. 상세에서 새로고침한 뒤 뒤로 가거나 상세를 여러 개 연 뒤 돌아오면 목록이 20건으로 초기화될 수 있다.
+- WHY: 보존 방식의 한계다. T-14 기준(상세 한 번 열었다 뒤로 가기)은 충족한다.
+- FIX: 미해결, 기록만 한다(사용자 결정 2026-12-12). MVP에서는 이 한계를 받아들인다. 문제가 되면 sessionStorage에 페이지 수와 토글을 저장하는 방식으로 바꾼다.

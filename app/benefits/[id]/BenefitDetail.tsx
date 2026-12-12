@@ -78,12 +78,22 @@ export function BenefitDetail({ id }: { id: string }) {
     () => true,
     () => false,
   );
-  if (!hydrated) return <Loading />;
+  if (!hydrated) return <Loading heading />;
   return <LoadedDetail id={safeDecode(id)} />;
 }
 
 function LoadedDetail({ id }: { id: string }) {
-  const [initial] = useState(readProfile);
+  const [initial, setInitial] = useState(readProfile);
+  useEffect(() => {
+    // 숨겨 둔 상세 화면이 다시 보일 때도 실행된다. 그 사이 프로필이 바뀌었으면 새 프로필로 판정을 다시 받는다.
+    const fresh = readProfile();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 저장된 프로필이 바뀐 경우에만 갱신한다
+    setInitial((prev) =>
+      JSON.stringify(prev.profile) === JSON.stringify(fresh.profile)
+        ? prev
+        : fresh,
+    );
+  }, []);
   const profile = initial.profile;
   const [state, setState] = useState<LoadState>({ kind: "loading" });
   const reqId = useRef(0);
@@ -135,12 +145,12 @@ function LoadedDetail({ id }: { id: string }) {
 
   return (
     <>
-      {state.kind === "loading" && <Loading />}
-      {state.kind === "missing" && <DataMissing />}
-      {state.kind === "error" && <ErrorNotice onRetry={() => void load(profile)} />}
+      {state.kind === "loading" && <Loading heading />}
+      {state.kind === "missing" && <DataMissing heading />}
+      {state.kind === "error" && <ErrorNotice heading onRetry={() => void load(profile)} />}
       {state.kind === "notfound" && (
         <div className="status-box">
-          <p>{NOT_FOUND_TEXT}</p>
+          <h1 className="status-heading">{NOT_FOUND_TEXT}</h1>
           <Link href="/" className="touch-target link-inline">
             {BACK_TO_LIST_LABEL}
           </Link>

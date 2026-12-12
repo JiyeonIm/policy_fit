@@ -194,3 +194,20 @@ F05 | pass | 1 | minor: 404 "목록으로"가 프로필 없으면 /profile로 �
 F06 | pass | 1 | minor: 상세 API 응답의 list 키 추가(SPEC 6.2 미반영)
 
 재작업과 compound 호출은 없었다.
+
+## T-14 · 뒤로 가기 상태 유지와 접근성 종합 점검
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 12/12 (S-1~S-4, E-1~E-8), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build exit 0, label 연결, img 없음, outline 제거 CSS 없음, URL 쿼리에 프로필 미사용을 확인했다. unit-tester는 npm test 30 files 457건 통과와 추가 정적 테스트 5건 통과를 확인했다. e2e-tester는 build+start 후 headless Chrome(CDP)으로 40건 복원(scrollY 9074 동일), 토글 유지, 새로고침 초기화, 390/360/195px에서 44px 미만 요소와 16px 미만 텍스트 0건, 가로 스크롤 없음, 키보드 전 흐름, 색 제거 상태 배지 구분을 확인했다. blocker, major 없음.
+- 남은 minor(완료를 막지 않음, COMPOUND.md에는 기록되지 않음): (1) 상세의 로딩, 404, 오류 화면에 h1이 없음(SPEC에 문구가 없어 사용자 결정 필요). (2) "더 보기" 키보드 조작 시 로딩 중 버튼이 disabled가 되며 포커스가 body로 이동함(WCAG 2.4.3). (3) Activity 보존은 라우트 3개까지라 상세에서 새로고침 후 뒤로 가기, 상세를 여러 개 연 뒤 복귀하면 20건으로 초기화될 수 있음.
+- 확인하지 못한 것: 실제 브라우저 줌 200%와 Alt+Left, 데스크톱 폭, 스크린 리더 음성 출력, 컴포넌트 렌더링 단위 테스트(jsdom 없음).
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | 문제 없음
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | minor: Activity 보존 한계(라우트 3개)
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | minor: 더 보기 후 포커스 소실
+F06 | pass | 1 | 문제 없음
+
+재작업과 compound 호출은 없었다.

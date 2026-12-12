@@ -68,13 +68,25 @@ function loadInitial(): ReadResult {
 
 const subscribeNothing = () => () => {};
 
+// 로딩, 이동 중, 손상 안내 화면에도 제목이 있게 한다. 문구는 정상 목록의 제목(D-56)을 그대로 쓰고 눈에는 보이지 않는다.
+function HiddenTitle() {
+  return <h1 className="sr-only">{MAIN_TITLE}</h1>;
+}
+
 export function MainList() {
   const hydrated = useSyncExternalStore(
     subscribeNothing,
     () => true,
     () => false,
   );
-  if (!hydrated) return <Loading />;
+  if (!hydrated) {
+    return (
+      <>
+        <HiddenTitle />
+        <Loading />
+      </>
+    );
+  }
   return <LoadedMain />;
 }
 
@@ -82,8 +94,17 @@ type LoadState = "loading" | "ok" | "error" | "missing";
 
 function LoadedMain() {
   const router = useRouter();
-  const [initial] = useState(loadInitial);
+  const [initial, setInitial] = useState(loadInitial);
   useEffect(() => {
+    // 다른 화면에서 돌아올 때(Activity가 다시 보여 줄 때)도 실행된다. 그 사이 프로필이 바뀌었으면 새로 읽는다.
+    // 프로필이 같으면 기존 값을 그대로 둬서 손상 안내와 목록 상태를 유지한다.
+    const fresh = readProfile();
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 저장된 프로필이 바뀐 경우에만 갱신한다
+    setInitial((prev) =>
+      JSON.stringify(prev.profile) === JSON.stringify(fresh.profile)
+        ? prev
+        : fresh,
+    );
     return () => {
       initialRead = null;
     };
@@ -94,16 +115,26 @@ function LoadedMain() {
     if (redirect) router.replace("/profile");
   }, [redirect, router]);
 
-  if (redirect) return <Loading />;
+  if (redirect) {
+    return (
+      <>
+        <HiddenTitle />
+        <Loading />
+      </>
+    );
+  }
   if (profile === null) {
     return (
-      <Link
-        href="/profile"
-        className="notice notice--warn touch-target"
-        role="status"
-      >
-        {PROFILE_CORRUPTED_TEXT}
-      </Link>
+      <>
+        <HiddenTitle />
+        <Link
+          href="/profile"
+          className="notice notice--warn touch-target"
+          role="status"
+        >
+          {PROFILE_CORRUPTED_TEXT}
+        </Link>
+      </>
     );
   }
   return <List profile={profile} unavailable={initial.unavailable} />;
@@ -123,6 +154,8 @@ function List({
   const [moreLoading, setMoreLoading] = useState(false);
   const reqId = useRef(0);
   const nextPage = useRef(1);
+  // 마지막으로 불러온 조건. 뒤로 가기로 화면이 다시 보일 때 같은 조건이면 목록을 다시 불러오지 않는다.
+  const loadedKey = useRef<string | null>(null);
 
   // page 1이면 목록을 새로 채우고, 아니면 이어 붙인다. 이전 요청의 응답은 버린다.
   const load = useCallback(
@@ -178,10 +211,14 @@ function List({
   );
 
   useEffect(() => {
+    // 상세에서 뒤로 가면 Next.js(Cache Components)가 숨겨 둔 이 화면을 그대로 다시 보여 주며 효과가 다시 실행된다.
+    // 프로필과 토글이 그대로면 더 보기로 불러온 목록과 스크롤을 지키려고 다시 불러오지 않는다.
+    const key = `${JSON.stringify(profile)}|${includeUnmet}`;
+    if (loadedKey.current === key) return;
+    loadedKey.current = key;
     nextPage.current = 1;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- 토글이 바뀌면 목록을 새로 불러온다
     void load(1, includeUnmet);
-  }, [load, includeUnmet]);
+  }, [load, profile, includeUnmet]);
 
   const hasMore = items.length < total;
 
@@ -225,29 +262,52 @@ function List({
         <ul className="benefit-list">
           {items.map((it) => {
             const deadline = deadlineLine(it.deadlineText);
+            // 링크 이름은 판정 배지와 서비스명만 쓰고 나머지는 설명으로 돌려, 스크린리더가 한 항목을 짧게 읽게 한다.
+            const base = `bf-${it.id}`;
+            const describedBy = [
+              it.summary ? `${base}-s` : null,
+              it.supportType ? `${base}-t` : null,
+              deadline ? `${base}-d` : null,
+              it.agency ? `${base}-a` : null,
+            ]
+              .filter(Boolean)
+              .join(" ");
             return (
               <li key={it.id}>
                 <Link
                   href={`/benefits/${encodeURIComponent(it.id)}`}
                   className="benefit-link"
+                  aria-labelledby={`${base}-b ${base}-n`}
+                  aria-describedby={describedBy || undefined}
                 >
-                  <span className={statusBadgeClass(it.status)}>
+                  <span
+                    id={`${base}-b`}
+                    className={statusBadgeClass(it.status)}
+                  >
                     {statusLabel(it.status)}
                   </span>
-                  <span className="benefit-name">{it.name}</span>
+                  <span id={`${base}-n`} className="benefit-name">
+                    {it.name}
+                  </span>
                   {it.summary && (
-                    <span className="benefit-summary">{it.summary}</span>
+                    <span id={`${base}-s`} className="benefit-summary">
+                      {it.summary}
+                    </span>
                   )}
                   {it.supportType && (
-                    <span className="benefit-meta">{it.supportType}</span>
+                    <span id={`${base}-t`} className="benefit-meta">
+                      {it.supportType}
+                    </span>
                   )}
                   {deadline && (
-                    <span className="benefit-deadline">
+                    <span id={`${base}-d`} className="benefit-deadline">
                       {DEADLINE_LABEL} {deadline}
                     </span>
                   )}
                   {it.agency && (
-                    <span className="benefit-meta">{it.agency}</span>
+                    <span id={`${base}-a`} className="benefit-meta">
+                      {it.agency}
+                    </span>
                   )}
                 </Link>
               </li>
@@ -259,8 +319,12 @@ function List({
         <button
           type="button"
           className="btn btn--block"
-          disabled={moreLoading}
-          onClick={() => void load(nextPage.current, includeUnmet)}
+          aria-disabled={moreLoading}
+          onClick={() => {
+            // disabled로 막으면 키보드 포커스가 body로 빠지므로 aria-disabled로 두고 여기서 막는다.
+            if (moreLoading) return;
+            void load(nextPage.current, includeUnmet);
+          }}
         >
           {moreLoading ? LOADING_TEXT : LOAD_MORE_LABEL}
         </button>
