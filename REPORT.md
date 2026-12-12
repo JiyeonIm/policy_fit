@@ -117,3 +117,19 @@ F04 | pass | 1 | 서버 직접 호출 없이 단위 테스트 근거
 F05 | pass | 1 | minor: route.ts:66 503 메시지 마침표 누락
 
 재작업과 compound 호출은 없었다.
+
+## T-09 · 앱 셸 (레이아웃, 고정 문구, 데이터 없음 화면, 공용 상태 컴포넌트)
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 11/11 (S-1~S-4, U-1, U-2, E-1~E-5), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build 통과와 SPEC 문구 5개 일치, lang="ko", 16px, health 라우트 삭제를 확인했다. unit-tester는 npm test 355건 통과와 데이터 파일 있음/없음 두 상태의 build 통과를 확인했다(U-2는 렌더 환경 없이 문구 상수 테스트로 대체). e2e-tester는 390, 360, 1280, 195px 뷰포트에서 가로 스크롤 없음, 600px 가운데 정렬, 데이터 파일 없을 때 HTTP 200과 안내 문구를 확인했다.
+- 남은 minor(blocker, major 없음, 완료를 막지 않음): (1) app/globals.css:66-69 `.touch-target` 미사용. (2) Geist 폰트 제거는 task에 없는 Generator 판단이며 DECISION 기록이 없음(사용자 확인 권장). (3) 새 app/page.tsx가 untracked(generator 보고의 staged 표현과 다름). (4) CLAUDE.md:36, PROGRESS.md:7, QUALITY.md:32-33이 삭제된 app/api/health/route.ts를 아직 언급(progress-tracker 단계에서 갱신). 모두 COMPOUND.md에는 기록되지 않았다.
+- 확인하지 못한 것: 오류 경계(app/error.tsx)와 "다시 시도" 버튼의 실제 동작(오류를 일으키지 못함, 완성 기준 대상 아님), 콘텐츠가 길 때의 하단 문구 위치(T-12 이후).
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | minor: Geist 폰트 제거는 DECISION 미기록 판단
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | minor: .touch-target 미사용. 오류 경계 실제 동작은 미확인
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | minor: CLAUDE.md, PROGRESS.md, QUALITY.md에 삭제된 health 라우트 언급 잔존
+
+재작업과 compound 호출은 없었다.

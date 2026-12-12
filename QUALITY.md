@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-11 (재점검: build 통과, npm test 2회 355/355, lint 출력 없음(통과, 이전 error 1건 해소), tsc 오류 없음, dev 기동 Ready와 search API 응답 확인. 아래 모듈 블록의 lint 관련 사유와 등급은 이번 재점검에서 다시 계산하지 않았다. 이전 기록: T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
+최종 갱신: 2026-12-12 (T-09 Loop 1 완료 후 session-end 점검: build 통과, npm test 2회 358/358(21 파일), lint 출력 없음, tsc 오류 없음. 앱 셸 블록을 새로 작성했고 T-01~T-08 블록의 수치(341/341, 355/355)는 이전 점검 기준이며 이번에 다시 계산하지 않았다. T-08 블록의 lint 실패 서술은 현재 lint가 통과하므로 낡았다.) 이전 갱신 2026-12-11 (재점검: build 통과, npm test 2회 355/355, lint 출력 없음(통과, 이전 error 1건 해소), tsc 오류 없음, dev 기동 Ready와 search API 응답 확인. 아래 모듈 블록의 lint 관련 사유와 등급은 이번 재점검에서 다시 계산하지 않았다. 이전 기록: T-08 Loop 1 완료 후 session-end 점검. 이번 실행: npm run build 통과, npm test 2회 연속 355/355(20 파일), npx tsc --noEmit 오류 없음, npm run lint는 error 1건 + warning 1건(tests/review/detail-review.test.ts:37 any, :10 cond 미사용). 아래 T-01~T-07 블록의 "341/341, lint 통과" 수치는 이전 점검 기준이며, 이번 실행에서 테스트는 355/355로 통과, lint 실패는 T-08 테스트 파일 한 곳에 한정됨)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -29,12 +29,12 @@
 - Architecture boundaries: Compliant (lib/eligibility에 `@/` alias 없음, grep 확인. 외부 호출 없음은 REPORT.md S-1, S-2 PASS)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
 
-## 초기 검증 페이지 (app/page.tsx, app/api/health/route.ts) (Quality: B) (Unknown 있음)
-- Verification passing: Yes (임시 페이지라 task 대상 아님. 이번 npm run build 통과, 이번에 dev 서버를 3111 포트로 띄워 `/` 200, `/api/health` 200 확인 후 종료. REPORT.md T-06 Loop 4 e2e-tester도 회귀 확인)
-- Agent understandable: Yes
-- Test stability: Unknown (이 모듈 전용 테스트 없음)
-- Architecture boundaries: Compliant (API 키는 서버 route에서만 읽고 값 비노출)
-- Code conventions: Followed (lint, tsc 통과. 참고: 빌드 전 `npx tsc --noEmit`이 app/layout.tsx(20,50) TS2304 LayoutProps 오류를 냈다는 generator 보고가 있으나 Reviewer와 이번 점검 모두 재현하지 못함. 이번 tsc는 build 뒤에 실행해 통과. 깨끗한 체크아웃에서는 미확인, COMPOUND.md "T-06 · 빌드 전 npx tsc --noEmit이 LayoutProps 오류를 냄")
+## 앱 셸 (T-09: app/layout.tsx, page.tsx, error.tsx, globals.css, components/) (Quality: B) (Unknown 있음)
+- Verification passing: Yes (REPORT.md T-09: 완료(done), Loop 1, 기능 pass 5/5, 완성 기준 PASS 11/11, Reviewer 3종 PASS. tasks/T-09-app-shell.md, tasks/README.md(done)와 일치. 이번 build 통과, npm test 358/358. 임시 health 라우트와 초기 검증 페이지는 삭제·교체됨. 미확인: app/error.tsx 오류 경계와 "다시 시도" 실제 동작, 콘텐츠가 길 때 하단 문구 위치)
+- Agent understandable: Yes (app 3개 파일 63줄 + components 5개 파일 53줄, 문구는 components/messages.ts 한 곳. wc -l 확인)
+- Test stability: Stable (npm test 2회 연속 358/358 통과. 렌더 테스트 환경은 없고 tests/review/t09-messages.test.ts가 문구 상수만 검증)
+- Architecture boundaries: Compliant (app, components에 `@/`, process.env 없음, grep 확인. 사용자 노출 문구에 "추천" 없음)
+- Code conventions: Partially followed (lint, tsc 통과. minor 미해결, REPORT.md T-09: globals.css:66-69 `.touch-target` 미사용, Geist 폰트 제거는 DECISION 미기록으로 사용자 확인 대기. 참고: 빌드 전 tsc LayoutProps 오류 보고는 재현되지 않음, COMPOUND.md "T-06")
 
 ## 지역 목록, 필터, 정렬, 페이지 검색 (T-05: lib/benefits/search.ts, regions.ts) (Quality: B)
 - Verification passing: Yes (REPORT.md T-05: 기능 pass 5/5, 완성 기준 PASS 12/12, Loop 3. D-49 변경(커밋 15d994f, 교육청 시작 일치)은 T-06 Loop 4에서 syntax-reviewer와 unit-tester가 재검증해 문제 없음, REPORT.md T-06. 이번 build, npm test 341/341, lint, tsc 통과)

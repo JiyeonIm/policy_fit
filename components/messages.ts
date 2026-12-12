@@ -1,0 +1,8 @@
+// 화면 고정 문구 (SPEC 7.2, 7.3). 글자 단위로 SPEC과 같아야 한다.
+export const DISCLAIMER =
+  "이 서비스는 신청 자격을 확정하지 않으며 신청을 대행하지 않습니다. 정확한 조건은 공식 안내에서 확인하세요.";
+export const SOURCE_NOTICE = "출처: 행정안전부 대한민국 공공서비스(혜택) 정보";
+export const LOADING_TEXT = "불러오는 중…";
+export const ERROR_TEXT = "잠시 후 다시 시도해 주세요.";
+export const RETRY_LABEL = "다시 시도";
+export const DATA_MISSING_TEXT = "데이터 파일이 없습니다. `npm run collect`를 실행하세요";

@@ -1,26 +1,21 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import { FixedNotice } from "../components/FixedNotice";
 
 export const metadata: Metadata = {
-  title: "policy_fit",
+  title: "정부 혜택 알리미",
   description: "AI 맞춤형 정부 혜택 알리미",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="ko" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+    <html lang="ko">
+      <body>
+        <div className="app-shell">
+          <main className="app-main">{children}</main>
+          <FixedNotice />
+        </div>
+      </body>
     </html>
   );
 }
