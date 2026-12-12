@@ -1,5 +1,5 @@
 # T-11 프로필 폼 확장 (가구원 수, 소득 구간 환산표, 대상 특성, 가구 상황)
-- 상태: in-progress
+- 상태: done
 - 의존: T-10
 - 관련 문서: SPEC.md §3, §3.1, §7.4, DECISION.md D-15, D-26, D-27, D-28, D-42, D-50, FR-01
 
@@ -34,6 +34,14 @@
 1. `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`.
 2. `npm run dev` 후 Playwright MCP로 E-1~E-9 수행. `/profile`에서 진행.
 3. 코드표 대조: 화면 항목 수와 라벨을 GOV24_CODES.md 표와 비교한다.
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 가구원 수 선택과 소득 구간 환산 금액·안내 문구 표시 | S-3, E-1, E-2, E-3, E-4 | pass | 4
+F02 | 대상 특성 17개·가구 상황 9개 복수 선택과 "해당없음" 배타 동작 | S-4, U-1, E-6, E-7 | pass | 4
+F03 | 선택값 저장·복원(스키마 통과, 새로고침 복원) | U-2, E-5, E-6 | pass | 4
+F04 | 입력 label, 터치 영역, 키보드 조작, 가로 스크롤 없음 | S-2, E-8, E-9 | pass | 4
+F05 | lint, tsc, build 통과 | S-1 | pass | 4
 
 ## 열린 질문
 없음

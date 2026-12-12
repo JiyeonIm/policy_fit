@@ -101,6 +101,7 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 4 e2e-tester minor. `convertIncome`에 가구원 수 9를 넣으면 `needs-household`와 "가구원 수를 선택하면 월소득 기준을 보여 드려요"가 반환된다. 값을 이미 넣은 상태와 문구가 맞지 않는다. 프로필 스키마가 1~8만 허용해 정상 흐름에서는 도달하지 않고, task가 9인 이상 금액을 범위에서 제외했으므로 기준 위반은 아니다.
 - WHY: generator 가정 1이다. 프로필 스키마가 1~8만 허용하고 task가 9인 이상 개별 금액을 제외했기 때문에 9 이상을 `needs-household`로 처리했다. 산식의 `(가구원 수 − 7)` 항은 코드에 있지만 실제로는 8에서만 쓰인다. unit-tester는 사용자 결정으로 확정된 항목이 아니라고 적었다.
 - FIX: 미해결. 9 이상을 8로 취급할지, 산식으로 계산할지, 별도 문구를 낼지는 T-11에서 화면에 연결할 때 결정이 필요하다. 일반화한 교훈: 하나의 안내 상태를 원인이 다른 입력(값 없음, 범위 밖 값, 표 없음)에 함께 쓰면 문구가 원인과 어긋난다.
+- FIX 갱신(T-11 Loop 1): T-11 화면에서는 도달하지 않는다. 가구원 수 선택지가 1~8뿐이라 9 이상이 들어갈 수 없다(generator 보고). `convertIncome`의 9 이상 처리는 바꾸지 않았다. 함수 단위의 문구 불일치는 그대로 남아 있다.
 
 ## T-06 · 금액 표시와 환산 함수가 유한하지 않은 값에서 "약 NaN만 원"을 만든다
 - Task#: T-06
@@ -108,6 +109,7 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 4 unit-tester minor 2건. (1) lib/income/convert.ts:13-16 `formatWonAsManwon(NaN)`, `(undefined)`, `("abc")`는 "약 NaN만 원", `(Infinity)`는 "약 Infinity만 원", `(-15000)`은 "약 -1만 원"을 반환한다. (2) convert.ts:80-87 `convertIncome(8, 2030, [{ year: 2030, amounts: [1, 2, 3] }])`(타입을 어긴 7개 미만 표 주입)는 status "ok", medianWon NaN, notice "1인 늘 때마다 약 NaN만 원 추가", 라벨 "약 NaN만 원 이하"를 반환한다. 둘 다 예외는 없고 기준 위반은 아니다.
 - WHY: U-6은 유한한 원 단위 값만 규정하고 `convertIncome` 경로로는 이런 값이 들어오지 않는다. 실제 데이터 파일은 튜플 타입으로 7개가 강제되어 제품 경로에서는 일어나지 않는다(unit-tester). 입력 방어가 없는 이유는 원인 미확인.
 - FIX: 미해결. 코드를 바꾸지 않았다. T-11에서 `formatWonAsManwon`을 직접 부를 때 유한한 양수만 넘기도록 주의가 필요하다(unit-tester).
+- FIX 갱신(T-11 Loop 1): T-11 화면은 `formatWonAsManwon`을 직접 호출하지 않고 `convertIncome`의 `bands[].label`과 `notice`만 쓴다(generator 보고, syntax-reviewer가 ProfileForm.tsx:90, 276, 291에서 convertIncome 결과만 쓰는 것을 확인). 함수 자체의 입력 방어는 추가하지 않았다.
 
 ## T-06 · bands 마지막 항목("200% 초과")의 percent가 앞 항목과 같은 200
 - Task#: T-06
@@ -115,6 +117,7 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 4 e2e-tester minor. `convertIncome` 반환값 `bands`에서 마지막 "200% 초과" 항목의 `percent`가 앞 항목과 같은 200이다. 화면에서 `percent`를 key나 구분값으로 쓰면 중복된다. 이번 task 기준 위반은 아니다.
 - WHY: 원인 미확인.
 - FIX: 미해결. 코드를 바꾸지 않았다. T-11에서 환산표를 그릴 때 `percent`를 key로 쓰지 않아야 한다.
+- FIX 갱신(T-11 Loop 1): T-11에서 회피했다. 환산표 key는 `b.code`를 쓰고 금액은 배열 순서 `bands[i]`로 얻어 `percent`를 쓰지 않았다(generator 보고). `convertIncome`의 `percent` 값은 바꾸지 않았다.
 
 ## T-06 · SPEC.md:61 교육청 설명이 D-49 규칙과 어긋남
 - Task#: T-06
@@ -183,9 +186,81 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - FIX: 미해결. 코드를 바꾸지 않았다. 저장 성공 시 숨길지 유지할지는 사용자 결정이 필요하다. 일반화한 교훈: 상태 안내 문구는 저장 성공 같은 후속 상태에서 해제되는지 SPEC에 함께 정한다.
 - FIX 갱신(사용자 결정 후, 2026-12-12): 해결. 사용자 승인으로 `showCorrupted` 상태를 두고 저장에 성공(`result.saved`)하면 손상 안내를 지운다. dev 서버에서 깨진 값을 넣은 뒤 저장해 확인했다(저장 전 손상 안내, 저장 후 "저장했어요."만 표시).
 
+## T-11 · 브라우저 도구가 없어 e2e E-2~E-9 검증 불가
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 1 e2e-tester가 FAIL 판정했다. [E-2]~[E-9]가 NOT_VERIFIED다. 가구원 수 선택 후 금액 표시, 4인과 8인 이상 전환, "모르겠음" 저장과 새로고침 복원, 근로자/직장인과 1인가구 복원, "해당없음" 상호 배타, 키보드 조작, 360px와 200% 확대 가로 스크롤, 콘솔 오류와 네트워크 로그를 확인하지 못했다. [E-1]은 헤드리스 DOM 정적 확인만 PASS(부분)다. 코드 결함은 발견되지 않았다.
+- WHY: 이 에이전트 세션에 Playwright MCP 같은 브라우저 조작 도구가 없었다(e2e-tester). generator도 dev 서버를 띄우지 않아 E-1~E-9를 확인하지 못했다고 보고했다. 일반화한 교훈: e2e 기준이 클릭, 입력, 새로고침을 요구하면 실행 전에 브라우저 도구가 있는지 확인한다.
+- FIX: 미해결. 코드는 바꾸지 않았다. 브라우저 도구가 있는 환경에서 E-2~E-9를 다시 수행해야 한다.
+- Loop 2 결과: e2e-tester가 다시 FAIL(major)을 냈다. 브라우저 조작 도구가 없고 Playwright, Puppeteer, jsdom도 node_modules에 없어 [E-1]~[E-9] 9개 모두 NOT_VERIFIED다(서버도 띄우지 않았다). syntax-reviewer PASS(S-1~S-4), unit-tester PASS(U-1, U-2, npm test 419 passed / 0 failed)로 코드 결함은 발견되지 않았다. generator는 코드를 수정하지 않았다(넘겨받은 코드 수정 항목이 없었고 미충족 사유가 검증 공백이라서).
+- FIX 갱신(Loop 2): 여전히 미해결이다. 이 공백은 Loop 1부터 이어졌다. e2e-tester가 요청한 조치는 (1) Playwright MCP 등 브라우저 도구가 연결된 환경에서 e2e-tester를 재실행(Loop 3 전에), 또는 (2) 사용자가 수동 검증을 맡거나 E-* 검증 방식을 바꾸는 결정이다. 일반화한 교훈: 같은 검증 공백은 코드를 다시 돌려도 해소되지 않는다. 루프를 반복하기 전에 환경을 먼저 고치거나 검증 방식을 정한다.
+- FIX 갱신(Loop 4): 해결. 코드는 바꾸지 않았다(generator 보고). e2e-tester가 Playwright MCP 대신 설치된 Chrome을 headless로 띄우고 DevTools Protocol(Node 내장 WebSocket, 키 입력은 `Input.dispatchKeyEvent`)로 직접 조작했다. `npm run build` 후 `npm start`(포트 3000)로 390, 360, 195px 뷰포트에서 E-1~E-9를 모두 PASS로 판정했다. 콘솔 error·warning 0건, 4xx·5xx 요청 없음(존재하지 않는 `/profile/zzz`의 404 제외). 한계: 실기기 터치와 데스크톱 폭은 확인하지 못했다. 일반화한 교훈: 브라우저 MCP가 없어도 설치된 Chrome과 CDP로 e2e를 수행할 수 있으니, NOT_VERIFIED가 반복되면 루프를 돌리기 전에 이 방법을 e2e-tester에게 지시한다.
+
+## T-11 · 소득 구간 미선택 상태에서 "모르겠음"이 선택된 것으로 보임
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor. app/profile/ProfileForm.tsx:81, :307 `checked={incomeBand === null}` 때문에 아무것도 고르지 않은 처음 상태에서도 "모르겠음"이 선택되어 보인다. SPEC.md:74는 "구간 또는 '모르겠음' 직접 선택"이라고만 한다. unit-tester도 같은 동작을 minor로 적었으나 D-46에서 미입력과 모르겠음을 같은 null로 저장하기로 해 기대값과 어긋나지 않는다고 봤다. e2e-tester는 초기 DOM에서 "모르겠음"이 기본 선택임을 확인했다.
+- WHY: generator가 가정으로 적었다. 모르겠음을 미입력과 같은 null로 저장(D-46)하므로 null일 때 모르겠음을 선택 표시로 했다. 이 표시 결정은 사용자가 승인하지 않았다(syntax-reviewer).
+- FIX: 미해결. 코드는 바꾸지 않았다. 처음에는 아무 라디오도 선택하지 않게 할지, 현재 동작을 사용자 승인 후 DECISION.md에 기록할지는 사용자 결정 대기다. 저장값(null)은 두 경우가 같다.
+- Loop 2 결과: syntax-reviewer(ProfileForm.tsx:81, :301)와 unit-tester가 minor로 다시 지적했다. generator는 코드를 바꾸지 않고 미해결 질문 1번으로 보고했다. 여전히 사용자 결정 대기다.
+- Loop 4 결과: syntax-reviewer(ProfileForm.tsx:81, :301)가 minor로 다시 지적했고 e2e-tester도 저장된 프로필이 없을 때 "모르겠음"이 처음부터 선택된 상태임을 확인했다. Verdict에는 반영되지 않았다. 코드는 바꾸지 않았다. 여전히 사용자 결정 대기다.
+
+## T-11 · SPEC에 없는 "N인 가구 기준" 문구 추가
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor. app/profile/ProfileForm.tsx:270에서 1~7인 선택 시 "N인 가구 기준" 한 줄을 추가로 보여 준다. SPEC.md:83-88과 task 범위에 이 문구가 없다. 7인 이하는 해당 금액만 보여 준다는 조항과 충돌하지는 않는다.
+- WHY: generator가 가정으로 적었다(8인 이상이 아닌 경우 "○인 가구 기준" 한 줄을 추가). 사용자 승인은 없었다.
+- FIX: 미해결. 코드는 바꾸지 않았다. 문구를 빼거나 사용자 승인 후 SPEC에 반영해야 한다. 일반화한 교훈: SPEC에 없는 화면 문구는 추가하지 말고, 필요하면 사용자에게 묻고 SPEC에 먼저 반영한다.
+- Loop 2 결과: syntax-reviewer(ProfileForm.tsx:270)와 unit-tester가 minor로 다시 지적했다. generator는 코드를 바꾸지 않고 미해결 질문 2번으로 보고했다. 여전히 사용자 결정 대기다.
+- Loop 4 결과: syntax-reviewer(ProfileForm.tsx:270)가 minor로 다시 지적했다. e2e-tester는 1인 선택 시 "1인 가구 기준" 문구가 화면에 보임을 확인했다. 코드는 바꾸지 않았다. 여전히 사용자 결정 대기다.
+- FIX 갱신(사용자 결정 후, 2026-12-12): 해결. D-54로 문구를 유지하고 SPEC.md 3.1에 반영했다.
+
+## T-11 · "정확한 기준은 공식 안내에서 확인" 문구가 가구원 수 선택 전에는 나오지 않음
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor. app/profile/ProfileForm.tsx:265-273에서 이 문구가 환산표가 있을 때만 나오고 needs-household 분기(가구원 수 선택 전)에서는 나오지 않는다. S-3은 문구가 화면에 있어야 한다고 하고 SPEC.md:88은 환산표와 함께 이 문구를 둔다고 한다. S-3은 PASS로 판정되었다.
+- WHY: 문구를 환산표 옆에 두는 구현과 소득 구간 영역에 항상 두는 해석이 갈린다(syntax-reviewer). 어느 쪽이 맞는지는 확정되지 않았다.
+- FIX: 미해결. 코드는 바꾸지 않았다. 해석을 사용자에게 확인하거나 소득 구간 영역 상단에 항상 두는 방안을 정해야 한다.
+- Loop 2 결과: syntax-reviewer(ProfileForm.tsx:265-273, 문구는 components/messages.ts:13-14 INCOME_OFFICIAL_NOTICE_TEXT)와 unit-tester가 minor로 다시 지적했다. S-3은 PASS다. generator는 코드를 바꾸지 않고 미해결 질문 3번으로 보고했다. 여전히 사용자 결정 대기다.
+- Loop 4 결과: syntax-reviewer(ProfileForm.tsx:265-273)가 minor로 다시 지적했다. S-3은 PASS다. e2e-tester는 가구원 수 1인 선택 상태에서 이 문구가 보이고 미선택 상태에서는 "가구원 수를 선택하면 월소득 기준을 보여 드려요"만 보이는 것을 확인했다. 코드는 바꾸지 않았다. 여전히 사용자 결정 대기다.
+- FIX 갱신(사용자 결정 후, 2026-12-12): 해결. D-54로 현재 동작(환산표가 보일 때만)을 유지한다.
+
+## T-11 · toggle.ts의 `as unknown as T` 이중 캐스트
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 1 syntax-reviewer minor. lib/profile/toggle.ts:13, :17에서 `as unknown as T` 이중 캐스트를 썼다. 타입 안전성을 낮춘다.
+- WHY: 원인 미확인. 특성과 가구 상황 두 상수에 같은 함수를 쓰려고 제네릭으로 만든 구조로 보이나 reviewer가 밝힌 것은 아니다.
+- FIX: 미해결. 코드는 바꾸지 않았다. 기대 상태는 상수 타입을 제네릭 인자로 받아 캐스트를 줄이는 것이다(선택 사항).
+- Loop 2 결과: syntax-reviewer와 unit-tester가 toggle.ts:13, :17을 minor로 다시 지적했다. 동작에는 영향이 없고 테스트, tsc, build는 통과했다. generator는 코드를 바꾸지 않고 미해결 질문 4번(정리 여부는 사용자 결정)으로 보고했다. 여전히 미해결이다.
+- Loop 4 결과: syntax-reviewer와 unit-tester가 toggle.ts:13, :17을 minor로 다시 지적했다. 동작에는 영향이 없다(unit-tester). 코드는 바꾸지 않았다. 여전히 사용자 결정 대기다.
+- FIX 갱신(사용자 결정 후, 2026-12-12): 보류. D-54로 T-12 이후에 정리한다. 동작에 영향 없음.
+
+## T-11 · REPORT.md의 npm test 건수와 Loop 표기가 실제와 어긋남
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 2 syntax-reviewer minor. REPORT.md의 T-11 Loop 1 항목은 "npm test 414건"인데 generator 최종 보고와 unit-tester 실행은 419건(25개 파일, 419 passed / 0 failed)이다. 또한 REPORT 항목이 "Loop 1회차"로 적혀 있어 이번 Loop 2와 맞지 않는다.
+- WHY: 두 수치가 같은 시점 실행인지 확인되지 않았다(syntax-reviewer). 원인 미확인.
+- FIX: 미해결. 이번 Loop에서 REPORT.md는 수정하지 않았다. 기대 상태는 unit-tester 실행값(419건) 하나로 통일하고 Loop 표기를 맞추는 것이다. 일반화한 교훈: REPORT의 테스트 건수는 Reviewer가 실행한 값으로 기록한다.
+- Loop 4 결과: 여전히 미해결이다. Loop 4 unit-tester와 generator의 npm test 실측은 25 files, 419 passed / 0 failed다. syntax-reviewer는 REPORT.md 본문을 직접 대조하지 못했다. REPORT.md에는 "Loop 3/3 도달 후 중단"이 이미 적혀 있다. REPORT.md는 수정하지 않았다.
+
 ## T-10 · 테스트 전용으로 보이는 resetMemoryProfile export 정리 여부 미확인
 - Task#: T-10
 - Function#: FR-01
 - ERROR: Loop 2 syntax-reviewer minor. lib/profile/storage.ts:27-31의 `resetMemoryProfile`이 export되어 있다. 테스트에서만 쓰이는지 이번 검사에서 확인하지 않았다.
 - WHY: 원인 미확인. 사용처를 확인하지 못했다.
 - FIX: 미해결. 코드를 바꾸지 않았다. 사용하지 않는 export라면 정리 대상이다.
+
+## T-11 · Loop 4회차 실행이 D-44의 총 3회 한도를 넘음
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 4 syntax-reviewer minor. CLAUDE.md "루프는 task당 첫 시도 포함 총 3회(D-44). 3회째에도 PASS가 아니면 중단하고 REPORT.md에 사유를 적는다"인데 REPORT.md에 이미 "Loop 3/3 도달 후 중단"이 적혀 있고 이번 실행은 4회차다.
+- WHY: Loop 1~3의 e2e-tester가 브라우저 도구 부재로 E-1~E-9를 NOT_VERIFIED 처리해 3회째에도 PASS가 되지 못했고, 사용자가 재실행을 직접 요청했다(syntax-reviewer: 진행은 허용되나 예외 사유를 기록해야 한다).
+- FIX: Loop 4에서 코드 변경 없이 e2e-tester를 CDP 방식으로 다시 실행해 세 Reviewer가 모두 PASS했다. REPORT.md의 4회차 예외 사유 기록은 이 Compound 단계에서 하지 않았다(수정 대상이 COMPOUND.md뿐이므로). REPORT.md 기록은 미해결이다. 일반화한 교훈: D-44 한도를 넘겨 재실행할 때는 사용자 요청이라는 예외 사유를 REPORT.md에 함께 적는다.
+
+## T-11 · INCOME_OFFICIAL_NOTICE_TEXT 문장에서 "기준"이 두 번 겹침
+- Task#: T-11
+- Function#: FR-01
+- ERROR: Loop 4 syntax-reviewer minor. components/messages.ts:14 "월소득 금액은 기준 중위소득 기준의 안내용 환산이에요."에서 "기준"이 겹쳐 문장이 어색하다.
+- WHY: 원인 미확인.
+- FIX: 미해결. 코드를 바꾸지 않았다. syntax-reviewer 제안 예: "월소득 금액은 기준 중위소득을 바탕으로 한 안내용 환산이에요." 화면 문구 변경이므로 사용자 확인 후 반영한다.
+- FIX 갱신(사용자 결정 후, 2026-12-12): 해결. components/messages.ts를 "월소득 금액은 기준 중위소득을 바탕으로 한 안내용 환산이에요."로 고쳤다.

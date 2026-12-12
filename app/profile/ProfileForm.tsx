@@ -3,20 +3,31 @@
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
 import type { Region } from "../../lib/benefits/index.ts";
+import { convertIncome } from "../../lib/income/index.ts";
 import {
   GENDERS,
+  HOUSEHOLD_SITUATIONS,
+  HOUSEHOLD_SIZES,
+  INCOME_BANDS,
+  TRAITS,
   birthYearRange,
   createProfileSchema,
   emptyProfile,
   readProfile,
+  toggleHousehold,
+  toggleTrait,
   validateBirthYear,
   writeProfile,
   type GenderCode,
+  type HouseholdCode,
+  type IncomeBandCode,
   type Profile,
   type ReadResult,
+  type TraitCode,
 } from "../../lib/profile/index.ts";
 import { Loading } from "../../components/Loading";
 import {
+  INCOME_OFFICIAL_NOTICE_TEXT,
   PROFILE_CORRUPTED_TEXT,
   REGION_NOTICE_TEXT,
   STORAGE_UNAVAILABLE_TEXT,
@@ -64,12 +75,19 @@ function LoadedForm({ regions, currentYear }: Props) {
       ? stored.residence.sigungu
       : "",
   );
+  const [householdSize, setHouseholdSize] = useState(
+    stored?.householdSize == null ? "" : String(stored.householdSize),
+  );
+  const [incomeBand, setIncomeBand] = useState<IncomeBandCode | null>(stored?.incomeBand ?? null);
+  const [traits, setTraits] = useState<TraitCode[]>(stored?.traits ?? []);
+  const [household, setHousehold] = useState<HouseholdCode[]>(stored?.household ?? []);
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [memoryOnly, setMemoryOnly] = useState(initial.unavailable);
   const [showCorrupted, setShowCorrupted] = useState(initial.corrupted);
 
   const { min, max } = birthYearRange(currentYear);
+  const conversion = convertIncome(householdSize === "" ? null : Number(householdSize), currentYear);
   const sigungus = regions.find((r) => r.sido === sido)?.sigungus ?? [];
 
   function onSidoChange(next: string) {
@@ -92,6 +110,10 @@ function LoadedForm({ regions, currentYear }: Props) {
       birthYear: checked.value,
       gender: gender === "" ? null : gender,
       residence: sido === "" ? null : sigungu === "" ? { sido } : { sido, sigungu },
+      householdSize: householdSize === "" ? null : Number(householdSize),
+      incomeBand,
+      traits,
+      household,
     };
     const parsed = createProfileSchema(currentYear).safeParse(next);
     if (!parsed.success) {
@@ -217,6 +239,111 @@ function LoadedForm({ regions, currentYear }: Props) {
             </select>
           </>
         )}
+      </fieldset>
+
+      <fieldset className="field">
+        <legend>소득 수준 (선택)</legend>
+        <label htmlFor="householdSize">가구원 수</label>
+        <select
+          id="householdSize"
+          name="householdSize"
+          className="control"
+          value={householdSize}
+          aria-describedby="income-hint"
+          onChange={(e) => {
+            setHouseholdSize(e.target.value);
+            setSaved(false);
+          }}
+        >
+          <option value="">선택 안 함</option>
+          {HOUSEHOLD_SIZES.map((h) => (
+            <option key={h.value} value={String(h.value)}>
+              {h.label}
+            </option>
+          ))}
+        </select>
+        <div id="income-hint">
+          {conversion.status === "needs-household" ? (
+            <p className="hint">{conversion.message}</p>
+          ) : (
+            <>
+              <p className="hint">{conversion.notice ?? `${conversion.householdSize}인 가구 기준`}</p>
+              <p className="hint">{INCOME_OFFICIAL_NOTICE_TEXT}</p>
+            </>
+          )}
+        </div>
+        {INCOME_BANDS.map((b, i) => {
+          const limit = conversion.status === "ok" ? conversion.bands[i] : undefined;
+          return (
+            <label className="choice" htmlFor={`income-${b.code}`} key={b.code}>
+              <input
+                id={`income-${b.code}`}
+                type="radio"
+                name="incomeBand"
+                checked={incomeBand === b.code}
+                onChange={() => {
+                  setIncomeBand(b.code);
+                  setSaved(false);
+                }}
+              />
+              <span className="choice-label">
+                {b.label}
+                {limit && <span className="choice-sub">{limit.label}</span>}
+              </span>
+            </label>
+          );
+        })}
+        <label className="choice" htmlFor="income-unknown">
+          <input
+            id="income-unknown"
+            type="radio"
+            name="incomeBand"
+            checked={incomeBand === null}
+            onChange={() => {
+              setIncomeBand(null);
+              setSaved(false);
+            }}
+          />
+          모르겠음
+        </label>
+      </fieldset>
+
+      <fieldset className="field">
+        <legend>대상 특성 (선택, 여러 개 가능)</legend>
+        {TRAITS.map((t) => (
+          <label className="choice" htmlFor={`trait-${t.code}`} key={t.code}>
+            <input
+              id={`trait-${t.code}`}
+              type="checkbox"
+              name="traits"
+              checked={traits.includes(t.code)}
+              onChange={() => {
+                setTraits(toggleTrait<TraitCode>(traits, t.code));
+                setSaved(false);
+              }}
+            />
+            {t.label}
+          </label>
+        ))}
+      </fieldset>
+
+      <fieldset className="field">
+        <legend>가구 상황 (선택, 여러 개 가능)</legend>
+        {HOUSEHOLD_SITUATIONS.map((h) => (
+          <label className="choice" htmlFor={`household-${h.code}`} key={h.code}>
+            <input
+              id={`household-${h.code}`}
+              type="checkbox"
+              name="household"
+              checked={household.includes(h.code)}
+              onChange={() => {
+                setHousehold(toggleHousehold<HouseholdCode>(household, h.code));
+                setSaved(false);
+              }}
+            />
+            {h.label}
+          </label>
+        ))}
       </fieldset>
 
       <button type="submit" className="btn">

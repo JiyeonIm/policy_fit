@@ -192,3 +192,14 @@ a.touch-target {
   display: inline-flex;
   align-items: center;
 }
+
+.choice-label {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.choice-sub {
+  color: var(--muted);
+}

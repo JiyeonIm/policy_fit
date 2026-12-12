@@ -147,3 +147,19 @@ F03 | pass | 1 | 문제 없음
 F04 | pass | 1 | COMPOUND.md의 "T-10 · localStorage 사용 불가 시 경고와 "저장했어요."가 함께 나옴" 참고
 F05 | pass | 2 | COMPOUND.md의 "T-10 · 라디오 입력 자체의 높이가 20px라 S-2 "입력 최소 높이 44px"와 어긋남" 참고 (해결됨)
 F06 | pass | 1 | COMPOUND.md의 "T-10 · 검증 메시지가 components/messages.ts 밖에 하드코딩됨" 참고
+
+## T-11 · 프로필 폼 확장 (가구원 수, 소득 구간 환산표, 대상 특성, 가구 상황)
+- 판정: 완료(done)  (Loop 4회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 15/15 (S-1~S-4, U-1, U-2, E-1~E-9), Reviewer 3종 PASS 3/3
+- 근거(Loop 4): syntax-reviewer PASS(lint, tsc, build exit 0), unit-tester PASS(npm test 25 files 419건, 추가 왕복 테스트 4건), e2e-tester PASS(headless Chrome을 DevTools Protocol로 조작, 390/360/195px, E-1~E-9 전부 PASS, 콘솔 error 0건). blocker, major 없음.
+- Loop 예외: D-44의 총 3회 한도를 넘은 4회차는 사용자가 재실행을 직접 요청해 진행했다. (COMPOUND.md의 "T-11 · Loop 4회차 실행이 D-44의 총 3회 한도를 넘음" 참고)
+- 이전 근거(Loop 2~3): E-* 전부 NOT_VERIFIED였던 원인은 브라우저 조작 도구 공백이었고 Loop 4에서 해소되었다. (Loop 1 보고의 414건은 실측 419건이 맞다. COMPOUND.md의 "T-11 · REPORT.md의 npm test 건수와 Loop 표기가 실제와 어긋남" 참고)
+- (이력) 중단 사유(Loop 3, 해소됨): 최대 Loop(3회)에 도달했으나 미완료. 미충족 완성 기준은 E-1~E-9 전부 NOT_VERIFIED(F01~F04 not_verified)이다. Loop 1부터 반복된 문제는 e2e-tester에 브라우저 조작 도구(Playwright MCP 등)가 없어 E-*를 수행하지 못한 검증 환경 공백이다. 코드 결함(blocker, major)은 없고 Loop 3 generator는 코드를 바꾸지 않았다(lint, tsc, build 통과, npm test 25개 파일 419건 통과). 사람이 결정할 것: (1) E-1~E-9 검증 방식(브라우저 도구가 연결된 환경에서 e2e-tester 재실행, 수동 검증, 또는 E-* 검증 방식 변경), (2) minor 4건의 SPEC 해석("모르겠음" 초기 선택 표시 ProfileForm.tsx:81,301 / "N인 가구 기준" 문구 :270 / 공식 안내 문구 노출 시점 :265-273 / toggle.ts:13,17 이중 캐스트), (3) D-53 준수 재확인(Reviewer 위임). COMPOUND.md의 "T-11 · ..." 항목들 참고. 상태는 in-progress 유지, done 선언 없음.
+- 남은 minor(blocker, major 없음, 완료를 막지 않음, 사용자 결정 대기): "모르겠음" 기본 선택 표시(ProfileForm.tsx:81,301), "N인 가구 기준" 추가 문구(:270), 공식 안내 문구가 가구원 수 선택 전에는 없음(:265-273), toggle.ts 이중 캐스트(:13,17), INCOME_OFFICIAL_NOTICE_TEXT의 "기준" 중복(components/messages.ts:14). COMPOUND.md의 "T-11 · ..." 항목 참고.
+
+기능 | State | Loop | 비고
+F01 | pass | 4 | COMPOUND.md의 "T-11 · "정확한 기준은 공식 안내에서 확인" 문구가 가구원 수 선택 전에는 나오지 않음" 참고
+F02 | pass | 4 | COMPOUND.md의 "T-11 · toggle.ts의 `as unknown as T` 이중 캐스트" 참고
+F03 | pass | 4 | COMPOUND.md의 "T-11 · 소득 구간 미선택 상태에서 "모르겠음"이 선택된 것으로 보임" 참고
+F04 | pass | 4 | 문제 없음
+F05 | pass | 4 | 문제 없음

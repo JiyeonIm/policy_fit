@@ -10,3 +10,5 @@ export const STORAGE_UNAVAILABLE_TEXT = "프로필을 저장할 수 없어 새�
 export const PROFILE_CORRUPTED_TEXT = "저장된 프로필을 읽지 못해 새로 입력해야 해요.";
 export const REGION_NOTICE_TEXT =
   "등록된 서비스가 없는 지역은 목록에 나오지 않으며, 전국 대상 혜택은 그대로 볼 수 있어요";
+export const INCOME_OFFICIAL_NOTICE_TEXT =
+  "월소득 금액은 기준 중위소득을 바탕으로 한 안내용 환산이에요. 정확한 기준은 공식 안내에서 확인하세요.";
