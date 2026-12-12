@@ -33,7 +33,7 @@ Node v26.14.0 / npm 11.21.3 / Next.js 16.5.1 에서 동작 확인 (2026-12-11):
 - `npm run lint` : 린트
 - `npm test` : 단위 테스트 (Vitest, `tests/` 폴더, `*.test.ts`)
 
-환경변수는 `.env.local`에 둔다 (`DATA_GO_KR_SERVICE_KEY`, `ANTHROPIC_API_KEY`). 초기 검증 페이지(`app/page.tsx`, `app/api/health/route.ts`)는 임시이며 실제 화면 구현 시 교체한다.
+환경변수는 `.env.local`에 둔다 (`DATA_GO_KR_SERVICE_KEY`, `ANTHROPIC_API_KEY`).
 Next.js 16은 학습 데이터와 다를 수 있으므로 코드를 쓰기 전에 `node_modules/next/dist/docs/`의 관련 문서를 먼저 확인한다 (`AGENTS.md`).
 
 # 문서 (위치와 역할은 `ARCHITECTURE.md`)
