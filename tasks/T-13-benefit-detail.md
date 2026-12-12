@@ -1,5 +1,5 @@
 # T-13 상세 화면 (/benefits/[id])
-- 상태: in-progress
+- 상태: done
 - 의존: T-12
 - 관련 문서: SPEC.md §4.2(원문 병기), §6.2, §7, §7.1, §7.2, §7.3, §7.4, DECISION.md D-17, D-21, D-39, D-41, FR-05
 
@@ -39,6 +39,15 @@
 ## 검증 방법
 1. `npm run lint`, `npx tsc --noEmit`, `npm test`, `npm run build`.
 2. `npm run dev` 후 Playwright MCP로 E-1~E-11 수행. 실제 서비스 ID는 목록 화면에서 하나를 눌러 얻는다. `detail` null과 오류는 `page.route('**/api/benefits/*', ...)` 모킹. 온라인 신청 URL이 있는 서비스와 없는 서비스를 각 하나 확인한다(없는 서비스를 찾으려면 API로 여러 건 조회).
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 필드 매핑, 폴백, 빈 값·"해당없음" 숨김, 필요서류·근거 법령 | U-1, U-2, U-3 | pass | 1
+F02 | 공식 안내 보기·온라인 신청하기 링크 | U-4, S-3, E-5 | pass | 1
+F03 | 상세 본문 표시(원문 텍스트 렌더, 신청기한 고정 문구, 빈 항목 제목째 숨김) | S-4, S-5, E-1, E-3, E-4 | pass | 1
+F04 | 판정 배지와 판정 근거(5개 구분), 프로필 없음 처리 | E-2, E-6 | pass | 1
+F05 | 404, detail null, 500 오류와 재시도 상태 | E-7, E-8, E-9 | pass | 1
+F06 | 빌드·문구·반응형·키보드 접근 | S-1, S-2, E-10, E-11 | pass | 1
 
 ## 열린 질문
 - 줄바꿈이 포함된 `detail` 텍스트(예: 지원대상, 구비서류)의 표시 방식(줄바꿈 보존 여부)과 "해당없음" 판단 시 공백·표기 차이는 SPEC에 없다. Generator가 `white-space: pre-line` 등으로 처리하고 보고에 기록한다.

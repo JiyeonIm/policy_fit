@@ -20,3 +20,21 @@ export const LOAD_MORE_LABEL = "더 보기";
 export const MAIN_TITLE = "맞춤 혜택";
 export const PROFILE_LINK_LABEL = "프로필 입력";
 export const DEADLINE_LABEL = "신청기한";
+
+// 상세 화면 (T-13). 앞 여섯 개는 SPEC 7.1, 7.2, 7.3의 문구다.
+export const NOT_FOUND_TEXT = "해당 혜택을 찾을 수 없어요.";
+export const DETAIL_NULL_TEXT = "상세 정보를 불러오지 못했어요. 공식 안내에서 확인하세요.";
+export const DEADLINE_CONFIRM_TEXT = "신청기한은 공식 안내에서 반드시 확인하세요.";
+export const OFFICIAL_LINK_LABEL = "공식 안내 보기";
+export const APPLY_LINK_LABEL = "온라인 신청하기";
+// 아래는 SPEC에 문구가 없어 task 문서와 7.1 항목명에서 가져온 임시 라벨이다(사용자 결정 대기).
+export const BACK_TO_LIST_LABEL = "목록으로";
+export const REASONS_TITLE = "판정 근거";
+export const REASON_SERVICE_LABEL = "서비스 조건";
+export const REASON_USER_LABEL = "내 입력";
+export const REASON_RESULT_LABEL = "결과";
+export const REASON_RESULT_TEXT = {
+  met: "충족",
+  unmet: "미충족",
+  check: "추가 확인 필요",
+} as const;

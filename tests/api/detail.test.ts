@@ -61,7 +61,7 @@ describe("POST /api/benefits/[id]", () => {
     expect(res.status).toBe(200);
     const json = await res.json();
     expect(Object.keys(json).sort()).toEqual(
-      ["agency", "deadlineText", "detail", "id", "name", "reasons", "status", "summary", "supportType"],
+      ["agency", "deadlineText", "detail", "id", "list", "name", "reasons", "status", "summary", "supportType"],
     );
     expect(json.id).toBe("S1");
     expect(json.detail).toEqual({ 서비스ID: "S1", 지원내용: "상세 내용" });

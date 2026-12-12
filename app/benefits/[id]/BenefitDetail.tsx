@@ -1,0 +1,281 @@
+"use client";
+
+import Link from "next/link";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
+import { z } from "zod";
+import { readProfile, type Profile } from "../../../lib/profile";
+import { buildDetailView } from "../../../lib/benefits/detail-view";
+import { DataMissing } from "../../../components/DataMissing";
+import { ErrorNotice } from "../../../components/ErrorNotice";
+import { Loading } from "../../../components/Loading";
+import { statusBadgeClass, statusLabel } from "../../../components/benefit-status";
+import {
+  APPLY_LINK_LABEL,
+  BACK_TO_LIST_LABEL,
+  DEADLINE_CONFIRM_TEXT,
+  DETAIL_NULL_TEXT,
+  NOT_FOUND_TEXT,
+  OFFICIAL_LINK_LABEL,
+  PROFILE_CORRUPTED_TEXT,
+  PROFILE_LINK_LABEL,
+  REASONS_TITLE,
+  REASON_RESULT_LABEL,
+  REASON_RESULT_TEXT,
+  REASON_SERVICE_LABEL,
+  REASON_USER_LABEL,
+  STORAGE_UNAVAILABLE_TEXT,
+} from "../../../components/messages";
+
+// 상세 (SPEC 7, 7.1, 7.2). 프로필은 localStorage에서 읽어 POST 본문으로만 보내고 URL, 로그에 남기지 않는다.
+// 원문은 텍스트로만 렌더링한다(HTML 삽입 없음). 신청기한은 원문 그대로 보여 주고 날짜로 해석하지 않는다 (D-41).
+
+const verdict = z.enum(["met", "unmet", "check"]);
+const rawFields = z.record(z.string(), z.unknown());
+const responseSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  summary: z.string().nullable(),
+  status: verdict,
+  list: rawFields.optional(),
+  detail: rawFields.nullable(),
+  reasons: z.array(
+    z.object({
+      category: z.string(),
+      serviceCondition: z.string(),
+      userValue: z.string(),
+      result: verdict,
+    }),
+  ),
+});
+type Detail = z.infer<typeof responseSchema>;
+
+type LoadState =
+  | { kind: "loading" }
+  | { kind: "ok"; data: Detail }
+  | { kind: "notfound" }
+  | { kind: "missing" }
+  | { kind: "error" };
+
+const subscribeNothing = () => () => {};
+
+function safeDecode(id: string): string {
+  try {
+    return decodeURIComponent(id);
+  } catch {
+    return id;
+  }
+}
+
+export function BenefitDetail({ id }: { id: string }) {
+  const hydrated = useSyncExternalStore(
+    subscribeNothing,
+    () => true,
+    () => false,
+  );
+  if (!hydrated) return <Loading />;
+  return <LoadedDetail id={safeDecode(id)} />;
+}
+
+function LoadedDetail({ id }: { id: string }) {
+  const [initial] = useState(readProfile);
+  const profile = initial.profile;
+  const [state, setState] = useState<LoadState>({ kind: "loading" });
+  const reqId = useRef(0);
+
+  const load = useCallback(
+    async (p: Profile | null) => {
+      const n = ++reqId.current;
+      setState({ kind: "loading" });
+      try {
+        const res = await fetch(`/api/benefits/${encodeURIComponent(id)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ profile: p }),
+        });
+        if (n !== reqId.current) return;
+        if (res.status === 404) {
+          setState({ kind: "notfound" });
+          return;
+        }
+        if (!res.ok) {
+          let code = "";
+          try {
+            const body: unknown = await res.json();
+            code = z
+              .object({ error: z.object({ code: z.string() }) })
+              .parse(body).error.code;
+          } catch {
+            // 본문을 읽지 못하면 일반 오류로 처리한다
+          }
+          if (n !== reqId.current) return;
+          setState({ kind: code === "BENEFITS_DATA_MISSING" ? "missing" : "error" });
+          return;
+        }
+        const data = responseSchema.parse(await res.json());
+        if (n !== reqId.current) return;
+        setState({ kind: "ok", data });
+      } catch {
+        if (n !== reqId.current) return;
+        setState({ kind: "error" });
+      }
+    },
+    [id],
+  );
+
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- 화면이 열리면 상세를 불러온다
+    void load(profile);
+  }, [load, profile]);
+
+  return (
+    <>
+      {state.kind === "loading" && <Loading />}
+      {state.kind === "missing" && <DataMissing />}
+      {state.kind === "error" && <ErrorNotice onRetry={() => void load(profile)} />}
+      {state.kind === "notfound" && (
+        <div className="status-box">
+          <p>{NOT_FOUND_TEXT}</p>
+          <Link href="/" className="touch-target link-inline">
+            {BACK_TO_LIST_LABEL}
+          </Link>
+        </div>
+      )}
+      {state.kind === "ok" && (
+        <Content
+          data={state.data}
+          hasProfile={profile !== null}
+          corrupted={initial.corrupted}
+          unavailable={initial.unavailable}
+        />
+      )}
+    </>
+  );
+}
+
+function Section({ title, text }: { title: string; text: string | null }) {
+  if (text === null) return null;
+  return (
+    <section className="detail-section">
+      <h2>{title}</h2>
+      <p className="detail-text">{text}</p>
+    </section>
+  );
+}
+
+function Group({
+  title,
+  items,
+}: {
+  title: string;
+  items: { label: string; text: string }[];
+}) {
+  if (items.length === 0) return null;
+  return (
+    <section className="detail-section">
+      <h2>{title}</h2>
+      {items.map((it) => (
+        <div key={it.label}>
+          <h3>{it.label}</h3>
+          <p className="detail-text">{it.text}</p>
+        </div>
+      ))}
+    </section>
+  );
+}
+
+function Content({
+  data,
+  hasProfile,
+  corrupted,
+  unavailable,
+}: {
+  data: Detail;
+  hasProfile: boolean;
+  corrupted: boolean;
+  unavailable: boolean;
+}) {
+  const view = buildDetailView(data.list, data.detail);
+  return (
+    <>
+      <div className="detail-head">
+        <Link href="/" className="touch-target link-inline">
+          {BACK_TO_LIST_LABEL}
+        </Link>
+        <h1 className="page-title">{data.name}</h1>
+        <span className={statusBadgeClass(data.status)}>
+          {statusLabel(data.status)}
+        </span>
+        {data.summary && data.summary.trim() !== "" && (
+          <p className="detail-text">{data.summary}</p>
+        )}
+      </div>
+
+      {!hasProfile && (
+        <div className="detail-notice">
+          {corrupted && <p className="notice notice--warn">{PROFILE_CORRUPTED_TEXT}</p>}
+          <Link href="/profile" className="touch-target">
+            {PROFILE_LINK_LABEL}
+          </Link>
+        </div>
+      )}
+      {unavailable && <p className="notice notice--warn">{STORAGE_UNAVAILABLE_TEXT}</p>}
+      {data.detail === null && <p className="notice">{DETAIL_NULL_TEXT}</p>}
+
+      <section className="detail-section">
+        <h2>{REASONS_TITLE}</h2>
+        <ul className="reason-list">
+          {data.reasons.map((r) => (
+            <li key={r.category} className="reason-item">
+              <h3>{r.category}</h3>
+              <dl>
+                <dt>{REASON_SERVICE_LABEL}</dt>
+                <dd>{r.serviceCondition}</dd>
+                <dt>{REASON_USER_LABEL}</dt>
+                <dd>{r.userValue}</dd>
+                <dt>{REASON_RESULT_LABEL}</dt>
+                <dd>{REASON_RESULT_TEXT[r.result]}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Section title="지원내용" text={view.support} />
+      <Section title="지원대상" text={view.target} />
+      <Section title="선정기준" text={view.criteria} />
+      <Section title="신청방법" text={view.method} />
+      {view.deadline !== null && (
+        <section className="detail-section">
+          <h2>신청기한</h2>
+          <p className="detail-text">{view.deadline}</p>
+          <p>{DEADLINE_CONFIRM_TEXT}</p>
+        </section>
+      )}
+      <Group title="필요서류" items={view.documents} />
+      <Section title="접수기관" text={view.agency} />
+      <Section title="문의처" text={view.contact} />
+      <Group title="근거 법령" items={view.laws} />
+
+      {(view.officialUrl || view.applyUrl) && (
+        <div className="detail-links">
+          {view.officialUrl && (
+            <a href={view.officialUrl} target="_blank" rel="noopener noreferrer">
+              {OFFICIAL_LINK_LABEL}
+            </a>
+          )}
+          {view.applyUrl && (
+            <a href={view.applyUrl} target="_blank" rel="noopener noreferrer">
+              {APPLY_LINK_LABEL}
+            </a>
+          )}
+        </div>
+      )}
+    </>
+  );
+}

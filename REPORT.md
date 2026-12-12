@@ -177,3 +177,20 @@ F04 | pass | 4 | 문제 없음
 F05 | pass | 4 | 문제 없음
 F06 | pass | 4 | COMPOUND.md의 "T-12 · e2e-tester가 브라우저 도구 없이 E-1~E-11을 수행하지 못함" 참고
 F07 | pass | 4 | COMPOUND.md의 "T-12 · SPEC에 없는 화면 문구 4종을 사용자 확인 없이 추가" 참고
+
+## T-13 · 상세 화면 (/benefits/[id])
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 20/20 (S-1~S-5, U-1~U-4, E-1~E-11), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build exit 0과 SPEC 7.2/7.3 문구 일치, dangerouslySetInnerHTML 없음, 날짜 파싱 없음을 확인했다. unit-tester는 npm test 29 files 449건 통과와 추가 테스트 8건 통과를 확인했다. e2e-tester는 build+start 후 headless Chrome으로 390/360px에서 E-1~E-11을 수행했고 콘솔 오류는 의도한 모킹 외 없었다. blocker, major 없음. T-12에서 문제였던 /benefits/* 프리페치 404는 사라졌다.
+- 남은 minor(완료를 막지 않음, 사용자 확인 권장, COMPOUND.md에는 기록되지 않음): (1) 신청기한이 list.신청기한으로 폴백함(SPEC 7.1 표는 폴백을 명시하지 않음). (2) 상세 API 응답에 `list` 키를 추가해 SPEC 6.2 계약이 바뀜(SPEC 6.2 반영 또는 DECISION 기록 필요). (3) SPEC에 없는 라벨("목록으로", "판정 근거", "서비스 조건", "내 입력", "결과", "충족", "미충족", "추가 확인 필요")이 D-21 상태 라벨 체계와 다름. (4) 프로필 없이 "목록으로"를 누르면 T-12 동작으로 `/profile`에 도착함(의도된 동작).
+- 확인하지 못한 것: 스크린 리더, 실제 모바일 기기, 데스크톱 폭. "물어보기" 버튼(T-15)과 뒤로 가기 상태 유지(T-14)는 범위 밖.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | minor: 신청기한 list 폴백이 SPEC 7.1에 명시되지 않음
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | minor: SPEC에 없는 라벨 사용(D-21 체계와 다름)
+F05 | pass | 1 | minor: 404 "목록으로"가 프로필 없으면 /profile로 이동(T-12 동작)
+F06 | pass | 1 | minor: 상세 API 응답의 list 키 추가(SPEC 6.2 미반영)
+
+재작업과 compound 호출은 없었다.

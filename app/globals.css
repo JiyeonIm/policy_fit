@@ -319,3 +319,82 @@ a.touch-target {
   display: inline-flex;
   align-items: center;
 }
+
+/* 상세 화면 (SPEC 7, 7.1). 원문 줄바꿈은 보존하고 긴 텍스트는 줄바꿈한다 */
+.detail-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.detail-head .page-title {
+  margin-bottom: 0;
+}
+
+.detail-section {
+  margin-top: 20px;
+  min-width: 0;
+}
+
+.detail-section h2 {
+  font-size: 1.125rem;
+  margin-bottom: 4px;
+}
+
+.detail-section h3 {
+  font-size: 1rem;
+  margin: 8px 0 2px;
+}
+
+.detail-text {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+.detail-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.detail-links a,
+.detail-head a,
+.detail-notice a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--touch-min);
+}
+
+.reason-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.reason-item {
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.reason-item dl {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 2px 12px;
+}
+
+.reason-item dt {
+  color: var(--muted);
+}
+
+.reason-item dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}

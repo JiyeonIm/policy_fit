@@ -186,7 +186,7 @@ AI 상담은 **보조 수단**이다. 기본 흐름은 프로필 폼 → 혜택 
 | 경로 | 요청 | 응답 |
 |---|---|---|
 | `POST /api/benefits/search` | `{ profile, page (1부터), pageSize (기본 20, 최대 50), includeUnmet (기본 false) }`. `profile`은 null 가능 | `{ items: [{ id, name, summary, supportType, deadlineText, agency, status }], page, pageSize, total }`. 지역 필터(4.4)와 정렬(4.3) 적용 후 |
-| `POST /api/benefits/[id]` | `{ profile }` (null 가능). 프로필이 URL에 드러나지 않도록 POST를 쓴다 (D-39) | 목록 필드 + 상세(`detail`) + `status` + `reasons: [{ category, serviceCondition, userValue, result }]`. ID가 없으면 404 |
+| `POST /api/benefits/[id]` | `{ profile }` (null 가능). 프로필이 URL에 드러나지 않도록 POST를 쓴다 (D-39) | 목록 필드 + 목록 원본 필드(`list`) + 상세(`detail`) + `status` + `reasons: [{ category, serviceCondition, userValue, result }]`. `list`는 `detail`이 없을 때 지원내용, 지원대상, 신청기한 등을 보여 주기 위한 것이다 (`DECISION.md` D-57). ID가 없으면 404 |
 | `POST /api/chat` | `{ messages, profile, serviceId? }` | 스트리밍 [D-32 대기] |
 
 목록 화면은 "더 보기" 버튼으로 다음 페이지를 불러온다.
@@ -215,11 +215,13 @@ AI 상담은 **보조 수단**이다. 기본 흐름은 프로필 폼 → 혜택 
 | 지원대상 (원문) | `detail.지원대상` (없으면 `list.지원대상`) |
 | 선정기준 | `detail.선정기준` |
 | 신청방법 | `detail.신청방법` |
-| 신청기한 | `detail.신청기한` 원문 그대로. 날짜 파싱, 마감 판정은 하지 않는다 (D-41) |
+| 신청기한 | `detail.신청기한` 원문 그대로(없으면 `list.신청기한`). 날짜 파싱, 마감 판정은 하지 않는다 (D-41, D-57) |
 | 필요서류 | `detail.구비서류`, `본인확인필요구비서류`, `공무원확인구비서류` |
 | 접수기관, 문의처 | `detail.접수기관명`(없으면 `list.접수기관`), `detail.문의처`(없으면 `list.전화문의`) |
 | 근거 법령 | `detail.법령`, `행정규칙`, `자치법규` |
 | 공식 링크 | `list.상세조회URL` → "공식 안내 보기", `detail.온라인신청사이트URL`이 있으면 "온라인 신청하기" |
+
+상세 화면의 고정 문구 (T-13, `DECISION.md` D-57): 목록으로 돌아가는 링크 "목록으로", 판정 근거 영역 제목 "판정 근거", 근거 항목의 열 이름 "서비스 조건" / "내 입력" / "결과", 조건별 결과 값 "충족" / "미충족" / "추가 확인 필요".
 
 ### 7.2 상태별 화면
 

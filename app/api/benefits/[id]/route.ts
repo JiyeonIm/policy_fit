@@ -55,6 +55,8 @@ export async function POST(request: Request, ctx: { params: Promise<{ id: string
       : result.reasons.map((r) => ({ ...r, result: "check" as const }));
     return Response.json({
       ...toSearchItem(record, status),
+      // 상세 화면의 폴백 필드(지원내용, 지원대상, 상세조회URL 등)를 위해 목록 원본 필드를 함께 내린다 (T-13).
+      list: record.list,
       detail: record.detail ?? null,
       reasons,
     });

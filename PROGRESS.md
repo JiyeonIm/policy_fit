@@ -1,28 +1,29 @@
 # Project Progress
 ## 현재 상태
-- Latest commit: JiyeonIm (docs: T-12 in-progress 설정)
-- Branch: main (커밋되지 않은 변경: 15개 파일. 수정 11개: COMPOUND.md, DECISION.md, PROGRESS.md, QUALITY.md, REPORT.md, SPEC.md, app/globals.css, app/page.tsx, components/messages.ts, tasks/README.md, tasks/T-12-main-list.md / 신규 4개: app/MainList.tsx, components/benefit-status.ts, tests/review/t12-status.test.ts, tests/ui/)
-- Test status: 433/433 passing (28 files, `npm test` 직접 실행)
-- Lint: passing (`npm run lint` 오류 출력 없음). `npm run build`는 이번에 실행하지 않아 미확인 (verifier/Reviewer Loop 4에서 통과했다는 보고는 REPORT.md에 있음)
-- Workflow: T-12 done (verifier가 Loop 4에서 선언, 루프 상한 6회로 상향됨(호출자 전달), 재작업 없음). 마지막 Verifier 판정: done, 기능 pass 7/7, 완성 기준 PASS 16/16, Reviewer 3종 PASS. 현재 in-progress task 없음
+- Latest commit: JiyeonIm (docs: T-13 in-progress 설정)
+- Branch: main (커밋되지 않은 변경: 11개 항목 = 수정 7개 + 신규 4개. 수정: REPORT.md, app/api/benefits/[id]/route.ts, app/globals.css, components/messages.ts, tasks/README.md, tasks/T-13-benefit-detail.md, tests/api/detail.test.ts. 신규: app/benefits/, lib/benefits/detail-view.ts, tests/benefits/detail-view.test.ts, tests/review/t13-detail-view.test.ts)
+- Test status: 457/457 passing (30 files, `npm test` 직접 실행)
+- Lint: passing (`npm run lint` 출력 오류 없음)
+- Workflow: T-13 완료(done), Loop 1/3, 마지막 Verifier 판정 done (REPORT.md: 기능 pass 6/6, 완성 기준 PASS 20/20). 현재 in-progress task 없음. `npm run build`는 이번에 실행하지 않아 미확인(REPORT.md 기준 Reviewer가 exit 0 확인)
+
 ## 완성
-- [x] T-01 ~ T-11 (tasks/README.md 상태 done, REPORT.md에 판정 기록)
-- [x] T-12 메인 화면: 맞춤 혜택 목록 (Loop 4, REPORT.md 기능 F01~F07 pass, tasks/README.md done)
+- [x] T-01 ~ T-12 (tasks/README.md 상태 done, REPORT.md 판정 완료)
+- [x] T-13 상세 화면 /benefits/[id] (tasks/README.md done, REPORT.md Loop 1 완료. S-1~S-5, U-1~U-4, E-1~E-11 PASS)
+
 ## 진행중
-- [ ] 없음 (WIP = 0). T-12 변경분은 아직 커밋되지 않았다(위 15개 파일).
+- [ ] 없음. T-13이 done이고 T-14(todo)는 아직 in-progress로 설정되지 않았다. 변경 11개 항목은 아직 커밋되지 않았다.
+
 ## 알려진 이슈
-- 사용자 결정 대기: T-12 변경 커밋 여부와 시점 (사용자가 시킨 적 없음, 커밋은 사용자 요청 시에만).
-- T-12 미해결 minor (완료를 막지 않음, COMPOUND.md "T-12 · ..." 참고):
-  - 로딩, 리다이렉트 중, 손상 안내 화면에 h1 없음. 신청기한 라벨이 2줄 clamp에 포함됨.
-  - 항목 전체가 하나의 링크라 접근성 이름이 김(app/MainList.tsx, 구조 개선 여부는 사용자 결정).
-  - 목록 항목 링크의 /benefits/* 프리페치가 404 (T-13 구현 후 재확인 필요).
-  - 메인의 AI 상담 진입 버튼은 task 열린 질문대로 T-15로 미룸(tasks/README.md).
-- T-11 이후 보류: lib/profile/toggle.ts:13,17 `as unknown as T` 이중 캐스트 (D-54로 "T-12 이후 정리", 동작 영향 없음).
-- COMPOUND.md 미해결 항목(이전 task): T-11 Loop 4가 D-44 3회 한도를 넘은 예외 사유가 REPORT.md에 기록되지 않음, T-10 검증 메시지 messages.ts 밖 하드코딩, "01990" 입력 통과, resetMemoryProfile export 정리, T-10 줄바꿈 경고, T-06 minor들(표 없음 상태, NaN 금액, percent 중복, SPEC.md:61 교육청 설명, 2027 noticeTitle, 빌드 전 tsc LayoutProps 오류), T-05 코드 스타일 minor, T-02 mtime 한계.
-- T-15는 D-32 실험과 SPEC 5장 개정 전까지 blocked.
-- 실제 data/benefits.json 일괄 판정, 실기기 터치, 스크린리더 실측은 미확인.
+- 해결(T-13 minor 1~3, 2026-12-12, D-57): 신청기한 `list` 폴백, 상세 API 응답의 `list` 키, 상세 화면 라벨을 SPEC 6.2/7.1과 DECISION.md D-57에 반영했다. 4번(프로필이 없을 때 "목록으로"가 `/profile`로 이동)은 T-12의 의도된 동작이다.
+  - (4) 프로필이 없을 때 404의 "목록으로"가 `/profile`로 이동한다(T-12 동작, 의도됨).
+- T-13 미확인: 스크린 리더, 실제 모바일 기기, 데스크톱 폭. "물어보기" 버튼은 T-15, 뒤로 가기 상태 유지는 T-14 범위.
+- T-12 minor(미해결): 로딩·손상 안내 화면에 h1 없음, 신청기한 라벨이 2줄 clamp에 포함, 항목 링크 접근성 이름이 김, 더 보기 실패 경로 미확인, `.btn` 터치 영역 44px 미지정(COMPOUND.md T-12 항목). /benefits/* 프리페치 404는 T-13 Reviewer가 사라졌다고 확인.
+- 이전 task의 미해결 minor는 COMPOUND.md와 REPORT.md에 있다: T-06 소득 환산 함수(표 없음 상태 구분, 9 이상 입력 문구, NaN, bands percent 중복, SPEC.md:61 교육청 설명, 빌드 전 tsc LayoutProps 오류), T-10(검증 메시지 하드코딩, "01990" 통과, CRLF 경고), T-11(toggle.ts 이중 캐스트는 D-54로 T-12 이후 정리하기로 보류, REPORT.md 건수 표기), T-09(Geist 폰트 제거 DECISION 미기록, .touch-target 미사용).
+- T-15는 blocked(D-32 실험과 SPEC 5장 개정, SPEC 9장 8개 항목 필요). 사용자 결정 대기.
+- COMPOUND.md는 343줄 중 앞 246줄과 T-12·T-13 헤더만 확인했다. 247~343줄(T-11 후반~T-12 본문)은 전부 읽지 않았다. T-13 항목은 COMPOUND.md에 없다.
+
 ## 다음 step
-1. (사용자 지시가 있을 때) T-12 변경분 커밋. 사용자가 요청하기 전에는 커밋하지 않는다.
-2. 사용자가 진행을 지시하면 `bash init.sh clock-in` 후 tasks/T-13-benefit-detail.md를 읽는다. 메인 세션이 T-13을 in-progress로 설정한 뒤 planner → generator → Reviewer 3종 → compound → verifier 순으로 호출한다(WIP = 1, 루프 상한은 사용자가 6회로 허용한 값이 T-12에 적용된 것이므로 T-13에도 적용되는지 확인).
-3. T-13 구현 시 SPEC에 없는 화면 문구는 구현 전에 사용자에게 묻고 SPEC/DECISION에 등록한다(COMPOUND.md "T-12 · SPEC에 없는 화면 문구 4종" 교훈). e2e-tester에는 Chrome headless + CDP 방식을 지시한다(COMPOUND.md T-11, T-12 항목).
-4. T-13 완료 후 목록 항목 링크 /benefits/* 프리페치 404가 해소되었는지 재확인한다.
+1. (완료) T-13 커밋과 push, T-13 minor 1~3의 SPEC 반영(D-57). 다음은 T-14(뒤로 가기 상태 유지와 접근성 종합 점검).
+2. 사용자가 진행을 지시하면 T-14(`tasks/T-14-navigation-a11y.md`, 뒤로 가기 상태 유지와 접근성 종합 점검)를 메인 세션이 in-progress로 설정(WIP = 1)한 뒤 task-loop로 planner부터 시작한다. T-13이 done이라 의존은 충족됐다. 루프는 총 3회(D-44).
+3. T-14 착수 시 e2e-tester는 브라우저 MCP가 없으면 설치된 Chrome headless와 CDP로 수행한다(COMPOUND.md "T-11 · 브라우저 도구가 없어" Loop 4 교훈, T-13 Reviewer도 headless Chrome 사용).
+4. T-15는 D-32 실험과 SPEC 5장 개정 후 Planner가 세분화한다. 그 전에는 시작하지 않는다.
