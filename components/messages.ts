@@ -12,3 +12,11 @@ export const REGION_NOTICE_TEXT =
   "등록된 서비스가 없는 지역은 목록에 나오지 않으며, 전국 대상 혜택은 그대로 볼 수 있어요";
 export const INCOME_OFFICIAL_NOTICE_TEXT =
   "월소득 금액은 기준 중위소득을 바탕으로 한 안내용 환산이에요. 정확한 기준은 공식 안내에서 확인하세요.";
+export const EMPTY_RESULT_TEXT =
+  "조건에 맞는 혜택을 찾지 못했어요. 프로필을 수정하거나 '조건에 맞지 않는 혜택도 보기'를 켜 보세요.";
+export const RESIDENCE_HINT_TEXT = "거주지를 선택하면 우리 지역 혜택도 볼 수 있어요";
+export const SHOW_UNMET_LABEL = "조건에 맞지 않는 혜택도 보기";
+export const LOAD_MORE_LABEL = "더 보기";
+export const MAIN_TITLE = "맞춤 혜택";
+export const PROFILE_LINK_LABEL = "프로필 입력";
+export const DEADLINE_LABEL = "신청기한";

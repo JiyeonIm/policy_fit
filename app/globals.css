@@ -75,6 +75,7 @@ a.touch-target {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  min-height: var(--touch-min);
   padding: 8px 16px;
   border: 1px solid var(--accent);
   border-radius: 8px;
@@ -202,4 +203,119 @@ a.touch-target {
 
 .choice-sub {
   color: var(--muted);
+}
+
+/* 메인 목록 (SPEC 7, 7.4) */
+.list-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 12px 0;
+}
+
+.benefit-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.benefit-link {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-height: var(--touch-min);
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--foreground);
+  text-decoration: none;
+  min-width: 0;
+}
+
+.benefit-name {
+  font-weight: 700;
+}
+
+.benefit-meta {
+  color: var(--muted);
+}
+
+.benefit-deadline {
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.badge--met {
+  color: #0b6b2e;
+  background: #e6f4ea;
+}
+
+.badge--check {
+  color: #8a4b00;
+  background: #fff3e0;
+}
+
+.badge--unmet {
+  color: #5f5f5f;
+  background: #eeeeee;
+}
+
+@media (prefers-color-scheme: dark) {
+  .badge--met {
+    color: #8ee3a8;
+    background: #0f2e1a;
+  }
+  .badge--check {
+    color: #ffc27a;
+    background: #38240a;
+  }
+  .badge--unmet {
+    color: #cfcfcf;
+    background: #2a2a2a;
+  }
+}
+
+.btn--block {
+  width: 100%;
+  min-height: var(--touch-min);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.main-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.main-head .page-title {
+  margin-bottom: 0;
+}
+
+.main-head a {
+  display: inline-flex;
+  align-items: center;
 }

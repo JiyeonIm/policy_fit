@@ -163,3 +163,17 @@ F02 | pass | 4 | COMPOUND.md의 "T-11 · toggle.ts의 `as unknown as T` 이중 �
 F03 | pass | 4 | COMPOUND.md의 "T-11 · 소득 구간 미선택 상태에서 "모르겠음"이 선택된 것으로 보임" 참고
 F04 | pass | 4 | 문제 없음
 F05 | pass | 4 | 문제 없음
+
+## T-12 · 메인 화면: 맞춤 혜택 목록
+- 판정: 완료(done)  (Loop 4회차)
+- 완료 지표: 기능 pass 7/7, 완성 기준 PASS 16/16, Reviewer 3종 PASS 3/3
+- 참고: 문구 4종은 사용자가 추천 문구로 진행하기로 결정해 D-56과 SPEC 7.4에 등록됨. 남은 minor: 로딩·손상 안내 화면에 h1 없음, 신청기한 라벨이 2줄 clamp에 포함, 항목 링크 접근성 이름이 김, /benefits/* 프리페치 404(T-13 이후 재확인). AI 상담 진입 버튼은 task의 열린 질문대로 T-15로 미룸(tasks/README.md에 기록).
+
+기능 | State | Loop | 비고
+F01 | pass | 4 | COMPOUND.md의 "T-12 · 더 보기, 다시 시도 버튼(.btn)에 터치 영역 44px 지정이 없음" 참고
+F02 | pass | 4 | COMPOUND.md의 "T-12 · 더 보기 실패 경로를 실행으로 확인하지 못함" 참고
+F03 | pass | 4 | 문제 없음
+F04 | pass | 4 | 문제 없음
+F05 | pass | 4 | 문제 없음
+F06 | pass | 4 | COMPOUND.md의 "T-12 · e2e-tester가 브라우저 도구 없이 E-1~E-11을 수행하지 못함" 참고
+F07 | pass | 4 | COMPOUND.md의 "T-12 · SPEC에 없는 화면 문구 4종을 사용자 확인 없이 추가" 참고

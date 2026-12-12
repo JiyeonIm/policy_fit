@@ -265,3 +265,78 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - WHY: 원인 미확인.
 - FIX: 미해결. 코드를 바꾸지 않았다. syntax-reviewer 제안 예: "월소득 금액은 기준 중위소득을 바탕으로 한 안내용 환산이에요." 화면 문구 변경이므로 사용자 확인 후 반영한다.
 - FIX 갱신(사용자 결정 후, 2026-12-12): 해결. components/messages.ts를 "월소득 금액은 기준 중위소득을 바탕으로 한 안내용 환산이에요."로 고쳤다.
+
+## T-12 · SPEC에 없는 화면 문구 4종을 사용자 확인 없이 추가
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 1 syntax-reviewer major(FAIL 사유). app/MainList.tsx:98 h1 "정부 혜택 알리미", :122와 :186 `EDIT_PROFILE_LABEL` "프로필 수정", :199 `DEADLINE_LABEL` "신청기한"이 SPEC에 없는 문구다. [S-1]~[S-4] 기준과 unit-tester, e2e-tester는 PASS였다.
+- WHY: generator가 COMPOUND.md의 T-11 항목("SPEC에 없는 화면 문구는 추가하지 말고 사용자에게 올린다")을 참고 항목으로 적고도, 구현은 먼저 하고 보고서 "가정" 1번에 4개 문구를 밝히는 방식으로 처리했다. 사용자 확인 전에 구현된 상태다. 일반화한 교훈: SPEC에 없는 문구는 구현 전에 사용자에게 묻는다. 보고서의 "가정"은 승인이 아니다.
+- FIX: 미해결. Loop 1에서 코드를 바꾸지 않았다. syntax-reviewer 기대 상태는 해당 문구를 제거하거나(h1은 제목 없이, 링크 라벨은 SPEC 7의 "프로필 입력 링크"에 맞춘 문구로), 사용자 확정 후 SPEC/messages에 등록하고 DECISION에 근거를 남기는 것이다. 사용자 결정 대기.
+- FIX 갱신(Loop 2): 부분 해결. generator가 app/MainList.tsx에서 h1 "정부 혜택 알리미", "프로필 수정" 링크, "신청기한:" 라벨을 제거하고 components/messages.ts에서 `EDIT_PROFILE_LABEL`, `DEADLINE_LABEL`을 삭제했다. 손상 프로필 안내 문구(SPEC 7.2) 자체를 `/profile` 링크로 바꿨다. lint, tsc, build 통과, npm test 433건 통과. syntax-reviewer는 [S-2]를 PASS로 판정했다. 문구 제거의 부작용은 아래 "프로필 수정 링크 누락" 항목에 있다.
+- FIX 갱신(Loop 4): 해결. 사용자가 추천 문구로 진행하도록 결정했고, 문구를 D-56과 SPEC 7.4에 등록했다. components/messages.ts에 `MAIN_TITLE` "맞춤 혜택", `PROFILE_LINK_LABEL` "프로필 입력", `DEADLINE_LABEL` "신청기한"을 추가했다. syntax-reviewer가 [S-2]를 PASS로 판정했다(문구가 SPEC 7.2, 7.3, 7.4, D-56과 글자 단위로 같음). 일반화한 교훈: SPEC에 없는 문구는 사용자 결정 후 SPEC/DECISION에 먼저 등록하고 구현한다.
+
+## T-12 · 항목 전체가 하나의 링크라 접근성 이름이 길어짐
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 1에서 세 reviewer가 minor로 지적했다. app/MainList.tsx:191-207의 항목 링크 하나에 배지, 서비스명, 요약, 지원유형, 신청기한, 소관기관이 모두 들어간다. 스크린리더 링크 이름이 길고 서비스명이 제목 요소(h2 등)가 아니라 항목 탐색이 어렵다(syntax-reviewer). e2e-tester는 Tab 순서 출력에서 링크 텍스트가 길게 나옴을 확인했다. 상태 라벨이 링크 이름에 포함돼 정보 손실은 없고 SPEC 위반도 아니다.
+- WHY: 항목 하나를 `<Link>` 하나로 감싸는 구조다(generator 보고). generator가 직접 접근성 확인을 요청한 항목이다.
+- FIX: 미해결. 코드를 바꾸지 않았다. syntax-reviewer 기대는 서비스명을 제목 요소로 두거나 `aria-describedby`로 나누는 방안을 검토하는 것이다. 실제 스크린리더 실측은 하지 않았다.
+- FIX 갱신(Loop 3): 여전히 미해결. 세 reviewer가 minor로 다시 기록했고 generator도 미해결로 보고했다. 구조 개선 여부는 사용자 결정이 필요하다.
+- FIX 갱신(Loop 4): 여전히 미해결. e2e-tester가 minor로 다시 기록했고(접근성 이름이 김), generator는 SPEC과 task 범위 밖이라 고치지 않았다.
+
+## T-12 · 더 보기 실패 경로를 실행으로 확인하지 못함
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 1 unit-tester minor와 e2e-tester 미확인 항목. app/MainList.tsx:132 부근에서 더 보기가 실패하면 `items`는 남은 채 `state`가 "error"가 되어 목록은 보이고 "더 보기" 버튼은 숨겨지며 오류 안내와 "다시 시도"가 나온다. 코드 읽기로 확인한 동작이고 실행으로 확인하지 못했다. e2e-tester는 "더 보기" 요청 실패, 503 `BENEFITS_DATA_MISSING`의 `DataMissing` 표시, 손상된 저장 프로필의 메인 화면도 확인하지 않았다. `app/MainList.tsx` 컴포넌트 단위 테스트는 jsdom 설정이 없어 없다.
+- WHY: e2e 모킹은 1페이지 500 오류와 빈 응답만 다뤘고, DOM 테스트 환경이 없다(unit-tester). 기능상 결함은 아니다.
+- FIX: 미해결. 코드와 테스트를 바꾸지 않았다. 다음에 e2e를 돌릴 때 더 보기 실패, 503, 손상 프로필 시나리오를 추가해야 한다.
+- FIX 갱신(Loop 3): 해결. e2e-tester가 시나리오 8과 12에서 실행으로 확인했다. 더 보기가 실패하면 기존 20건이 유지되고 재시도하면 40건이 된다. 503 `BENEFITS_DATA_MISSING`이면 데이터 파일 안내가 나온다. 손상 프로필이면 "저장된 프로필을 읽지 못해 새로 입력해야 해요." 안내가 `/profile` 링크로 나온다. 코드는 바꾸지 않았다.
+
+## T-12 · task 범위의 "프로필 수정 링크"가 목록 화면에 없음
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 2 syntax-reviewer major(FAIL 사유). tasks/T-12-main-list.md:10 범위 "포함"에 "프로필 수정 링크"가 있으나 app/MainList.tsx에는 없다. unit-tester와 e2e-tester도 목록에서 프로필로 가는 진입점이 없다고 기록했다(손상 프로필 안내 링크만 있음).
+- WHY: Loop 1의 S-2(SPEC에 없는 문구) 조치로 generator가 "프로필 수정" 링크를 제거했다. 링크 문구가 SPEC에 없어 사용자 결정 없이 정할 수 없고, 결정이 나지 않았다. 일반화한 교훈: task 범위에 포함된 요소의 문구가 SPEC에 없으면 구현 전에 SPEC/DECISION 등록 여부를 사용자에게 묻는다.
+- FIX: 미해결. 사용자 결정 대기. (a) 진입점 문구를 SPEC/DECISION에 등록해 복원하거나 (b) task 범위에서 링크를 빼는 방안 중 선택이 필요하다.
+- FIX 갱신(Loop 3): 여전히 미해결, 사용자 결정 대기. 세 reviewer 모두 major로 FAIL 판정했다. e2e-tester는 정상 목록 화면의 `a[href="/profile"]`가 0개라고 확인했고(시나리오 14), 빈 결과 문구가 "프로필을 수정하거나…"라고 안내하는데 진입점이 없다고 지적했다. generator는 사용자 확인 전에 임의로 정하지 않아 구현하지 않았다. 이 항목 때문에 3회 루프가 끝나도 PASS가 되지 못했다. 일반화한 교훈: 사용자 결정이 필요한 항목은 루프가 시작되기 전에 결정을 받아야 reviewer FAIL이 반복되지 않는다.
+- FIX 갱신(Loop 4): 해결. 사용자 결정(추천 문구, D-56)에 따라 generator가 app/MainList.tsx 정상 목록 상단에 링크 "프로필 입력"(`/profile`, `touch-target`)을 넣었다. e2e-tester가 링크가 `/profile`로 이어지고 높이 44px임을 확인했고, 세 reviewer가 모두 PASS다.
+
+## T-12 · 제목(h1)과 신청기한 라벨이 없어 화면 이해와 접근성이 떨어짐
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 2 syntax-reviewer minor 2건. (1) 페이지에 h1이 없다(layout metadata title은 탭 제목뿐, app/layout.tsx:5-8). (2) app/MainList.tsx:226-237 신청기한 줄에 라벨이 없어 "상시", "접수기관별상이" 같은 값만 보인다. SPEC 7.1은 두 경우 모두 문구를 요구하지 않아 위반은 아니다.
+- WHY: Loop 1의 S-2 조치로 SPEC 외 문구인 h1과 "신청기한:" 라벨을 제거한 결과다.
+- FIX: 미해결. 사용자 결정 대기. 제목과 라벨이 필요하면 문구를 SPEC/DECISION에 등록해야 한다.
+- FIX 갱신(Loop 3): 여전히 미해결, 사용자 결정 대기. Loop 3에서 syntax-reviewer와 e2e-tester가 minor로 다시 기록했다(e2e: h1 0개). 코드는 바꾸지 않았다.
+- FIX 갱신(Loop 4): 해결(한계 있음). generator가 정상 목록 상단에 h1 "맞춤 혜택"을 넣고 신청기한을 "신청기한 {값}"으로 표시한다(값이 비면 줄 전체 숨김). e2e-tester가 h1과 라벨을 확인했다. 남은 minor 2건: (1) 로딩, 리다이렉트 중, 손상 안내 화면에는 h1이 없다(generator 가정: 정상 목록에만). (2) 라벨과 값이 같은 요소라 2줄 clamp에 라벨도 포함된다. 둘 다 수정하지 않았고 SPEC 위반은 아니다.
+
+## T-12 · e2e-tester가 브라우저 도구 없이 E-1~E-11을 수행하지 못함
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 2 e2e-tester FAIL. 세션에 Playwright MCP 브라우저 도구가 없고 node_modules/.bin에도 playwright가 없어 [E-1]~[E-11]이 모두 NOT_VERIFIED다. build+start 후 GET / 200, 불완전한 profile 본문 POST /api/benefits/search의 400 INVALID_REQUEST만 확인했다. 코드 결함은 찾지 못했다.
+- WHY: 검증 환경에 브라우저 자동화 도구가 없다.
+- FIX: 미해결. 브라우저 도구를 제공한 뒤 재실행해야 한다. 그때 "프로필 수정" 링크와 "신청기한:" 라벨 제거가 E 항목(특히 E-11)과 기존 e2e 단계에 영향을 주는지 함께 확인한다.
+- FIX 갱신(Loop 3): 해결. Playwright MCP는 여전히 없었지만 e2e-tester가 Chrome 158 headless를 DevTools Protocol로 직접 구동하고 CDP Fetch 도메인으로 라우트를 모킹해 E-1~E-11을 모두 PASS로 확인했다. 링크와 라벨 제거는 E-11(Tab, Enter, Space, 하단 문구)에 영향이 없었다. 일반화한 교훈: 브라우저 MCP가 없으면 Chrome headless와 CDP로 대체할 수 있다. 한계로 접근성 트리(browser_snapshot)는 보지 못했다.
+
+## T-12 · MainList.tsx에서 import 확장자 표기가 섞임
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 2 syntax-reviewer minor. app/MainList.tsx:17 `"../lib/profile/index.ts"`만 확장자를 포함하고 :18-34의 나머지 import는 확장자가 없다. lint와 tsc는 통과한다.
+- WHY: 원인 미확인. 스크립트 전용 규칙(상대 경로+확장자)을 앱 코드에 적용했을 가능성을 reviewer가 확인하라고 했다.
+- FIX: 미해결. 코드를 바꾸지 않았다. 앱 코드의 기존 import 스타일(확장자 없음)에 맞추는 것이 기대 상태다.
+- FIX 갱신(Loop 3): 해결. generator가 app/MainList.tsx:17을 `"../lib/profile/index.ts"`에서 `"../lib/profile"`로 바꿨다. lint, tsc, build, npm test(433건) 통과. 일반화한 교훈: 확장자 포함 상대 import는 `node` 직접 실행 스크립트 전용이고, Next.js 앱 코드는 확장자 없이 쓴다.
+
+## T-12 · 더 보기, 다시 시도 버튼(.btn)에 터치 영역 44px 지정이 없음
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 3 syntax-reviewer major([S-3] FAIL). app/globals.css:74-86 `.btn`과 :296-298 `.btn--block`에 min-height가 없다. app/MainList.tsx "더 보기"(`btn btn--block`)와 components/ErrorNotice.tsx "다시 시도"(`btn`)가 이 클래스를 쓰며, padding 8px 16px과 기본 글자 크기로는 44px에 못 미친다. 토글(.choice, :157-161)과 항목 링크(.benefit-link, :224-232)는 min-height 44px이 있어 통과다. e2e-tester는 실제 렌더링에서 더 보기 버튼 44px 이상이라고 측정했으나, syntax-reviewer는 CSS 지정이 없다는 점을 기준 위반으로 보았다.
+- WHY: `.btn`에 `min-height: var(--touch-min)`을 지정하지 않았다. 이전 회차에서는 이 지적이 나오지 않았고 이번 회차에서 새로 나온 이유는 원인 미확인. 일반화한 교훈: 터치 대상 클래스는 렌더링 높이가 우연히 충족되어도 CSS에 최소 높이를 명시한다.
+- FIX: 미해결. Loop 3에서 코드를 바꾸지 않았다. syntax-reviewer 기대 상태는 `.btn` 또는 `.btn--block`에 `min-height: var(--touch-min)` 지정이다.
+- FIX 갱신(Loop 4): 해결. generator가 app/globals.css의 `.btn`과 `.btn--block`에 `min-height: var(--touch-min)`을 넣었다. syntax-reviewer가 [S-3] PASS로 판정했고, e2e-tester가 더 보기와 다시 시도 버튼 44px을 실측했다.
+
+## T-12 · 목록 항목 링크의 /benefits/* 프리페치가 404
+- Task#: T-12
+- Function#: FR-03
+- ERROR: Loop 4 e2e-tester minor. 목록 항목 링크의 프리페치가 404를 내 콘솔 error와 네트워크 404가 나온다.
+- WHY: 상세 화면(`/benefits/[id]`)이 T-13 범위라 아직 구현되지 않았다(e2e-tester).
+- FIX: 미해결. T-12에서는 고치지 않는다. T-13 이후 재확인이 필요하다.
