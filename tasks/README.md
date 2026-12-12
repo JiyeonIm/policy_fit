@@ -14,7 +14,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-08](T-08-api-detail.md) | API: POST /api/benefits/[id] | T-07 | done |
 | [T-09](T-09-app-shell.md) | 앱 셸 (레이아웃, 고정 문구, 데이터 없음 화면, 공용 상태 컴포넌트) | T-08 | done |
 | [T-10](T-10-profile-form-basic.md) | 프로필 저장소와 기본 폼 (출생연도, 성별, 거주지) | T-09 | done |
-| [T-11](T-11-profile-form-income-traits.md) | 프로필 폼 확장 (가구원 수, 소득 환산표, 대상 특성, 가구 상황) | T-10 | todo |
+| [T-11](T-11-profile-form-income-traits.md) | 프로필 폼 확장 (가구원 수, 소득 환산표, 대상 특성, 가구 상황) | T-10 | in-progress |
 | [T-12](T-12-main-list.md) | 메인 화면: 맞춤 혜택 목록 | T-11 | todo |
 | [T-13](T-13-benefit-detail.md) | 상세 화면 (/benefits/[id]) | T-12 | todo |
 | [T-14](T-14-navigation-a11y.md) | 뒤로 가기 상태 유지와 접근성 종합 점검 | T-13 | todo |
