@@ -24,7 +24,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-15c](T-15c-ai-chat-loop.md) | 대화 루프와 Claude 연동 (lib/ai) | T-15b | done |
 | [T-15d](T-15d-api-chat.md) | API: POST /api/chat (스트리밍, 검증, 레이트 리밋) | T-15c | done |
 | [T-15e](T-15e-consent-gate.md) | 동의 화면, 상담 진입 게이트, 동의 철회 | T-15d | done |
-| [T-15f](T-15f-chat-screen.md) | 상담 화면 (전체 화면 대화) | T-15e | blocked |
+| [T-15f](T-15f-chat-screen.md) | 상담 화면 (전체 화면 대화) | T-15e | in-progress |
 | [T-15g](T-15g-chat-entry-e2e.md) | 진입 버튼(상세, 메인)과 AI 상담 통합 점검 | T-15f | blocked |
 | [T-15h](T-15h-ai-eval.md) | 환각 평가 세트와 실행 스크립트 | T-15g | blocked |
 
@@ -45,7 +45,6 @@ T-01 → T-02 → ... → T-14 (번호 순, 모두 done) → T-15a → T-15b →
 - T-01: `benefits.json`에 필터 통과 건(9,877)만 저장한다고 해석함.
 - T-12: 메인의 AI 상담 진입 버튼은 T-15g에서 구현한다(D-44).
 - T-15d: 결정됨(D-60): 분당 10회, 메시지 1,000자, 20개, 본문 20KB.
-- T-15f (blocked): 상담 화면 고정 문구 전부, 429 안내 문구, 답변 마크다운 처리 범위(라이브러리 도입 여부 포함), 상담 화면 하단 고정 문구 표시 여부.
 - T-15g (blocked): 메인 상담 진입 버튼 문구와 위치.
 - T-15h (blocked): 앱용 평가 질문 세트 최종 구성(질문 21개 유지 여부, 추가 질문, 반복 횟수).
 - 비차단 확인 요청: T-15a(판정으로 거르지 않음, 점수 가중치), T-15b(프롬프트 항목 수 제한 값, 도구 5회에 판정 포함), T-15c(1턴 정의, max_tokens·타임아웃).
