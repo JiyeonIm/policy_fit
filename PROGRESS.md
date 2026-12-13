@@ -1,31 +1,25 @@
 # Project Progress
 ## 현재 상태
-- Latest commit: JiyeonIm (docs: T-15g in-progress 설정, 상담 진입 버튼 문구와 위치 확정 D-65)
-- Branch: main (커밋되지 않은 변경: 15개 파일. T-15g 구현·테스트·문서, 아직 커밋 전)
-- Test status: 712/712 passing (52개 파일, `npm test` 직접 실행)
-- Lint: passing (`npm run lint` 오류 출력 없음). `npm run build`는 시간 관계로 미확인(REPORT.md상 S-1 PASS)
-- Workflow: T-15g 완료(done), Loop 2/3, 마지막 Verifier 판정 done (호출자 전달, tasks/README.md와 T-15g 파일 상태 done으로 확인). 현재 in-progress task 없음
-
+- Latest commit: JiyeonIm (docs: T-15h in-progress 설정, 평가 질문 세트 25개와 반복 횟수 확정 D-66)
+- Branch: main (커밋되지 않은 변경: 수정 4개 COMPOUND.md, REPORT.md, package.json, tasks/T-15h-ai-eval.md + 신규 8개 항목 COMPOUND.md.tmp-noop, experiments/ai-eval/, scripts/ai-eval-checks.ts, ai-eval-questions.ts, ai-eval-run.ts, ai-eval.ts, tests/ai/eval-checks.test.ts, tests/review/ai-eval-edge.test.ts)
+- Test status: 742/742 passing (54개 파일, 이번 세션 직접 실행)
+- Lint: passing (`npm run lint` 출력 없음). build는 이번 세션 미확인(REPORT/COMPOUND상 Loop 3 syntax-reviewer가 lint, tsc, build 통과 확인)
+- Workflow: T-15h in-progress, Loop 3/3(상한 도달), 마지막 Verifier 판정 = 미완료(done 선언 안 함). REPORT.md: 기능 pass 4/4, 완성 기준 8/8, Reviewer 3종 PASS
 ## 완성
-- [x] T-01~T-14 (tasks/README.md done)
-- [x] T-15a~T-15f (tasks/README.md done)
-- [x] T-15g 진입 버튼(상세, 메인)과 AI 상담 통합 점검 (done, 기능 pass 7/7, 완성 기준 14/14, Reviewer 3종 PASS, REPORT.md). Loop 1 blocker(/api/chat 400)와 major(대화 섞임)는 Loop 2에서 해결
-
+- [x] T-01 ~ T-15g (tasks/README.md에서 모두 done). T-15는 T-15a~h로 세분화되어 직접 진행하지 않음
 ## 진행중
-- 없음. T-15g는 done이지만 변경이 커밋되지 않았다(미커밋 15개 파일).
-
+- [ ] T-15h 환각 평가 세트와 실행 스크립트: 코드와 검증은 끝남(F01~F04 pass, 4개 질문 실제 호출 Q03,Q06,Q20,Q21 위반 0건, 오류 0건). 막힌 지점은 task 파일 "열린 질문" 2번, 3번이 해소 표시 없이 남아 있어 verifier가 done을 선언하지 않은 것이다.
 ## 알려진 이슈
-- 사용자 결정 대기: 메인 "AI 상담"이 `<Link>`(링크 모양)이고 D-65는 "버튼"이라 썼다. 버튼 형태로 바꿀지, D-65를 "링크"로 정정할지 결정 필요 (COMPOUND.md "메인 AI 상담이 D-65의 버튼이 아니라 링크 모양").
-- 사용자 결정 대기: T-15f 답변 속 맨 URL(공식·bokjiro 주소) 링크화 여부 (D-63 범위는 마크다운 링크만 변환). 195px에서 입력란 58px 문제는 원인 미확인.
-- 사용자 결정 대기: T-15h는 blocked. 평가 질문 세트 최종 구성(21개 유지 여부, 추가 질문, 반복 횟수) 필요 (tasks/README.md).
-- minor(차단 아님): `lib/chat/entry.ts:3`가 공백만 있는 serviceId를 인코딩, `BenefitDetail.tsx`가 경로 id가 아니라 `data.id` 사용, `components/messages.ts:62` 주석 표현.
-- minor: `/chat`에서 목록으로 돌아오면 숨은 상담 DOM이 남는다(시각 영향 없음).
-- minor: 프로필 저장 직후 `/profile`의 "메인으로"가 첫 클릭에 이동하지 않음(기존 동작으로 추정, 원인 미확인).
-- 범위 확대 메모: `app/chat/ChatGate.tsx`(T-15e 산출물)에 `key={serviceId ?? ""}` 추가, `app/api/chat/route.ts`(T-15d)의 profile 스키마를 `z.preprocess`로 수정.
-- 다음 task 전 비차단 확인 요청: T-15a~T-15c 항목(tasks/README.md 하단).
-
+- 사용자 확인 대기, 열린 질문 2: 자동 검사의 전화번호 패턴을 Generator가 정하고 보고에 기록하는 방식(`scripts/ai-eval-checks.ts`)으로 진행해도 되는지(확인 요청).
+- 사용자 확인 대기, 열린 질문 3: 실험 프롬프트가 아니라 앱 실제 프롬프트(T-15b)로 평가해도 되는지. 가구원 수 제외와 가독성 지시 때문에 실험(`experiments/ai-provider/RESULT.md`)과 결과가 다를 수 있다(확인 요청).
+- 열린 질문 1은 D-66으로 결정됨(25개, 기본 1회, 위반 질문만 3회 재실행). task 파일에 결정 표시는 있음.
+- minor 미해결(차단 아님, COMPOUND.md "T-15h · 평가 스크립트 주석의 괄호 오탈자와 "턴" 용어 혼용"): `scripts/ai-eval-checks.ts:89` 닫는 괄호 하나 많음, `scripts/ai-eval-questions.ts:92` "턴" 용어 혼용.
+- 이전 Loop 해결 건(COMPOUND.md): checkSecrets 빈 비밀값, lib/benefits 범위 밖 변경 원복(`registerHooks` 훅으로 해결, 디렉터리 import 미지원 한계), 키 없을 때 지연 클라이언트 생성, 보간 없는 템플릿 리터럴.
+- T-15g 기존 minor(COMPOUND.md): localStorage 비운 뒤 `/profile` 저장 후 "메인으로" 첫 클릭 시 `/profile`에 머무름. 원인 미확인, T-15h와 무관.
+- 정리 대상 후보: `COMPOUND.md.tmp-noop`(untracked, 용도 미확인). 커밋되지 않은 T-15h 산출물 전체가 아직 커밋 전이다.
+- 전체 25개 질문 실행(`experiments/ai-eval/RESULT.md`)은 Reviewer 범위가 아니고 사용자가 결과를 읽을 때 한다(task 검증 방법 2). 실행 여부 미확인.
 ## 다음 step
-1. 사용자에게 T-15g 변경(15개 파일)의 커밋 여부를 확인한다(사용자가 시키기 전에는 커밋하지 않는다).
-2. 사용자에게 위 결정 대기 항목(메인 AI 상담 버튼 형태, 맨 URL 링크화)을 묻는다.
-3. T-15h는 blocked다. 사용자가 `tasks/T-15h-ai-eval.md`의 열린 질문에 답하면 상태를 `todo`로 바꾸고 `in-progress`로 설정한 뒤 planner부터 task-loop로 진행한다(WIP=1, 루프 최대 3회).
-4. 세션 종료 시 `bash init.sh clock-out` 후 cleaner로 Session Exit Checklist를 확인한다.
+1. 사용자에게 T-15h 열린 질문 2, 3의 확인을 받는다(진행해도 되는지). 사용자 확인 없이 임의로 해소 표시하지 않는다.
+2. 확인되면 `tasks/T-15h-ai-eval.md`의 열린 질문 2, 3에 해소를 기록한 뒤 verifier를 호출해 done 선언을 받는다. 추가 코드 작업은 필요 없다(REPORT.md 기준). 루프 상한(3회)이 소진되었으므로 재개 방식(새 루프 허용 여부)은 사용자에게 묻는다.
+3. done 후 `tasks/README.md`의 T-15h 상태를 갱신하고(메인 세션), 미커밋 변경을 사용자 요청에 따라 커밋한다.
+4. 선택: minor 주석 2건 수정, `COMPOUND.md.tmp-noop` 처리는 사용자 지시가 있을 때만.

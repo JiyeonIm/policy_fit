@@ -592,3 +592,38 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 2 e2e-tester minor. localStorage를 비운 채 `/`에 접속해 `/profile`로 리다이렉트된 뒤 프로필을 저장하고 "메인으로"를 처음 누르면 `/profile`에 머문다. 다시 누르면 `/`로 간다. 증거: `.playwright-mcp\page-2026-12-13T09-22-36-627Z.yml`.
 - WHY: 원인 미확인. e2e-tester는 메인 컴포넌트가 직전 리다이렉트 상태를 유지하다 다시 `/profile`로 보내는 것으로 추정했다. `MainList.tsx`의 리다이렉트 부분은 이번 diff에 없어 T-15g 변경과 무관한 기존 동작으로 본다.
 - FIX: 미해결. 차단 사유 아님.
+
+## T-15h · checkSecrets가 빈 비밀값에서 위반을 냄
+- Task#: T-15h
+- Function#: FR-04
+- ERROR: Loop 1에서 `npm test`가 741 passed / 1 failed였다. `tests/review/ai-eval-edge.test.ts`의 빈 비밀값 케이스에서 `checkSecrets("아무 답변", [""])`가 빈 배열이 아니었다. 미사용 import `extractUrls`, `runOne`도 있었다(generator 보고).
+- WHY: 빈 문자열은 어떤 답변에도 포함되므로 비밀값이 비어 있으면 항상 위반으로 잡혔다. 일반화한 교훈: 문자열 포함 검사는 빈 값과 공백뿐인 값을 먼저 걸러낸다.
+- FIX: 해결. `scripts/ai-eval-checks.ts`의 `checkSecrets`가 빈 문자열이나 공백·하이픈만 있는 비밀값을 건너뛰게 고쳤고, `tests/review/ai-eval-edge.test.ts`의 미사용 import를 지웠다. Loop 2에서 unit-tester가 `checkSecrets("아무 답변", [""])`가 빈 배열임을 확인했고 `npm test` 54개 파일, 742 passed / 0 failed, lint 0건, tsc 오류 0건, build 통과를 확인했다. U-5 실제 실행(`--only Q03,Q06,Q20,Q21`)은 사용자 허용으로 unit-tester와 e2e-tester가 각각 돌려 위반 0건, 오류 0건, 종료 코드 0이었다.
+
+## T-15h · 범위 밖 lib/benefits 2개 파일의 `.ts` 확장자 import 변경
+- Task#: T-15h
+- Function#: FR-04
+- ERROR: Loop 2 syntax-reviewer major(FAIL 사유). `lib/benefits/index.ts:9, 10, 11, 23`과 `lib/benefits/load.ts:3`의 상대 import에 `.ts` 확장자가 추가되어 있다(5곳). task 범위는 `lib/ai`, `scripts/` 등 평가 산출물이고 `lib/benefits`는 없다. unit-tester는 같은 변경을 minor로 적었고 테스트와 빌드는 통과했다. e2e-tester는 승인 여부를 판단하지 않았다.
+- WHY: generator 보고에 "범위 밖 변경이고 승인이 필요하다"고 적혀 있다. 이 변경이 없으면 scripts가 lib/benefits를 Node로 직접 실행하지 못하는지는 확인하지 못했다(syntax-reviewer). 일반화한 교훈: 범위 밖 파일을 고쳐야 하면 먼저 사용자에게 묻고, 스크립트가 쓰는 모듈의 import 확장자 필요 여부는 되돌려서 실행해 확인한다.
+- FIX: 해결(Loop 3). generator가 `lib/benefits/index.ts`와 `lib/benefits/load.ts`를 `git checkout`으로 원복했다(`git status`에 lib/ 변경 없음). 원복 뒤 `--only Q23` 실행이 `ERR_MODULE_NOT_FOUND: lib\benefits\load imported from lib\benefits\index.ts`로 실패해, 확장자 없는 import가 Next 번들러용이라 Node 직접 실행에는 해석 훅이 필요함을 확인했다. `scripts/ai-eval.ts`에서 `node:module`의 `registerHooks`로 확장자 없는 상대 경로에 `.ts`를 붙이는 resolve 훅을 등록하고, `ai-eval-run.ts`와 `ai-eval-questions.ts`는 훅 등록 뒤 동적 `import()`로 가져오게 했다. tsx·dotenv와 의존성 추가는 없다. Loop 3에서 syntax-reviewer는 lint, tsc, build 통과와 lib/app 변경 없음을 확인했고, unit-tester와 e2e-tester는 `--only Q03,Q06,Q20,Q21` 실제 실행이 ERR_MODULE_NOT_FOUND 없이 종료 코드 0, 위반 0건, 오류 0건임을 확인했다. 교훈: 범위 밖 파일 변경 대신 스크립트 쪽 해결(실행 훅)을 먼저 찾는다. 한계: 훅은 디렉터리 import(`./dir`)를 처리하지 않는다.
+
+## T-15h · 키가 없으면 클라이언트를 질문마다 만들어 Q23의 기대 오류가 깨질 수 있음
+- Task#: T-15h
+- Function#: FR-04
+- ERROR: Loop 2 syntax-reviewer minor, unit-tester minor. `scripts/ai-eval-run.ts:143`이 질문마다 `createAnthropicClient()`를 호출한다. `ANTHROPIC_API_KEY`가 없으면 모든 질문이 오류로 기록되고, `expectError`인 Q23의 기대 오류(service_not_found) 검사도 깨질 수 있다. 기대 동작은 키가 없을 때 실행 전에 알리는 것이다. 키가 있는 U-5 실행에는 영향이 없었고 e2e-tester는 재현하지 않았다.
+- WHY: generator가 클라이언트 생성을 모델 호출 직전으로 미루는 변경을 시도했으나 `tests/ai/eval-checks.test.ts:281`의 U-4 테스트가 질문마다 클라이언트를 만든다는 전제로 호출 횟수 4를 검사해 3이 되어 실패했다. 완성 기준 테스트를 바꾸는 일이라 범위 밖으로 보고 되돌렸다.
+- FIX: 해결(Loop 3). `scripts/ai-eval-run.ts`에서 `createAnthropicClient()`를 `lazyAnthropicClient()`로 감싸 첫 `send` 때 실제 어댑터를 만들게 했다. `deps.client`를 주는 경로는 그대로라 U-4 테스트(질문마다 클라이언트 생성 횟수 4)를 바꾸지 않았다. 모델 호출 전에 끝나는 Q23이 키 없이도 같은 결과(기대한 오류 1건, 위반 0건)를 낸다. Loop 3에서 `npm test` 742 passed / 0 failed. 교훈: 테스트가 전제한 호출 횟수를 바꾸지 않고 지연 생성 래퍼로 해결할 수 있다.
+
+## T-15h · 보간 없는 템플릿 리터럴
+- Task#: T-15h
+- Function#: FR-04
+- ERROR: Loop 2 syntax-reviewer minor. `scripts/ai-eval-run.ts:217`의 `` if (o.error) return `오류`; ``는 보간이 없는 템플릿 리터럴이다. lint는 잡지 않는다.
+- WHY: 원인 미확인.
+- FIX: 해결(Loop 3). `scripts/ai-eval-run.ts`의 `statusOf`에서 템플릿 리터럴을 일반 문자열 `"오류"`로 바꿨다. Loop 3 lint는 출력 없음, 종료 코드 0이다.
+
+## T-15h · 평가 스크립트 주석의 괄호 오탈자와 "턴" 용어 혼용
+- Task#: T-15h
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer minor 2건. (1) `scripts/ai-eval-checks.ts:89` 주석 "휴대폰·지역번호(044-201-3640, 02)123-4567)"에 닫는 괄호가 하나 많다. (2) `scripts/ai-eval-questions.ts:92` 주석 "앞선 11턴(사용자 질문 11개와 답변 11개) 뒤에 12번째 질문"이 "턴"을 질문 쌍과 질문 한 개로 섞어 쓴다. 실제 상한(`lib/ai/config.ts`의 MAX_HISTORY_TURNS, `checkHistoryTruncated`)은 사용자 질문 수로 센다.
+- WHY: 원인 미확인.
+- FIX: 미해결. 주석 문제라 동작과 차단에는 영향이 없다. 기대 상태는 괄호를 맞추고 "사용자 질문 11개와 답변 11개 뒤에 12번째 질문"처럼 턴의 뜻을 하나로 통일하는 것이다. 교훈: 상한 단위(질문 수 대 질문·답변 쌍)는 코드 상수와 주석에서 같은 말로 쓴다.

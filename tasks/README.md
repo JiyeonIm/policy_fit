@@ -26,7 +26,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-15e](T-15e-consent-gate.md) | 동의 화면, 상담 진입 게이트, 동의 철회 | T-15d | done |
 | [T-15f](T-15f-chat-screen.md) | 상담 화면 (전체 화면 대화) | T-15e | done |
 | [T-15g](T-15g-chat-entry-e2e.md) | 진입 버튼(상세, 메인)과 AI 상담 통합 점검 | T-15f | done |
-| [T-15h](T-15h-ai-eval.md) | 환각 평가 세트와 실행 스크립트 | T-15g | in-progress |
+| [T-15h](T-15h-ai-eval.md) | 환각 평가 세트와 실행 스크립트 | T-15g | done |
 
 ## 권장 진행 순서
 T-01 → T-02 → ... → T-14 (번호 순, 모두 done) → T-15a → T-15b → T-15c → T-15d → T-15e → T-15f → T-15g → T-15h.

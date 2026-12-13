@@ -330,3 +330,14 @@ F04 | pass | 1 | 문제 없음. 숨은 상담 DOM 잔존은 minor
 F05 | pass | 1 | COMPOUND.md의 "T-15g · 메인 "AI 상담"이 D-65의 "버튼"이 아니라 링크 모양" 참고
 F06 | pass | 1 | COMPOUND.md의 "T-15g · chatEntryUrl이 공백만 있는 serviceId를 그대로 인코딩, 상세 버튼이 data.id 사용" 참고
 F07 | pass | 2 | COMPOUND.md의 "T-15g · 프로필이 있으면 /api/chat이 400 (householdSize 계약 불일치)" 참고
+
+## T-15h · 환각 평가 세트와 실행 스크립트
+- 판정: 완료(done)  (Loop 3회차 재판정, 2026-12-13: 열린 질문 2, 3 사용자 확인 후, lint·tsc 오류 없음, npm test 54파일 742건 통과)
+- 완료 지표: 기능 pass 4/4, 완성 기준 PASS 8/8 (S-1~S-3, U-1~U-5, E-1 해당 없음), Reviewer 3종 PASS 3/3
+- (해소됨) 이전 중단 사유: 코드와 검증은 모두 충족했다(Reviewer 3종 PASS, lib/benefits 원복 확인, 4개 질문 실제 호출 위반 0건). 남은 것은 task.md "열린 질문" 2번(전화번호 패턴을 Generator가 정하고 보고에 기록, 확인 요청)과 3번(실험 프롬프트가 아닌 앱 실제 프롬프트로 평가하는 것에 대한 확인 요청)이 해소 표시 없이 남아 있는 점이다. 완료 조건 "열린 질문 없음"을 verifier가 임의로 해석하지 않고 사람의 확인을 요청한다. 확인되면 추가 코드 작업 없이 done 선언이 가능하다. minor 미해결: scripts/ai-eval-checks.ts:89 괄호 오탈자, scripts/ai-eval-questions.ts:92 "턴" 용어 혼용(COMPOUND.md의 "T-15h · 평가 스크립트 주석의 괄호 오탈자와 "턴" 용어 혼용" 참고, 차단 아님).
+
+기능 | State | Loop | 비고
+F01 | pass | 3 | COMPOUND.md의 "T-15h · checkSecrets가 빈 비밀값에서 위반을 냄" 참고
+F02 | pass | 3 | 문제 없음
+F03 | pass | 3 | COMPOUND.md의 "T-15h · 범위 밖 lib/benefits 2개 파일의 `.ts` 확장자 import 변경" 참고 (원복 후 registerHooks로 해결)
+F04 | pass | 3 | 문제 없음. 4개 질문 실제 호출 위반 0건(Reviewer 3종 확인)

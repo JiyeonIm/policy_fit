@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "collect": "node --env-file=.env.local scripts/collect.ts"
+    "collect": "node --env-file=.env.local scripts/collect.ts",
+    "ai-eval": "node --env-file=.env.local scripts/ai-eval.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.20.0",

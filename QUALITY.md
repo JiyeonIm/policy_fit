@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15g session-end 점검: build 통과, npm test 2회 모두 712/712, 52 파일, lint 출력 없음, tsc 오류 없음. T-15g 블록만 새로 계산했고 이전 블록 수치는 다시 계산하지 않았다. T-15f 블록은 당시 기준이며 이후 REPORT.md 등 갱신 여부는 다시 대조하지 않음)
+최종 갱신: 2026-12-13 (T-15h session-end 점검: build 통과, npm test 2회 모두 742/742, 54 파일, lint 출력 없음, tsc 오류 없음. T-15h 블록만 새로 계산했고 이전 블록 수치는 다시 계산하지 않았다)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -156,3 +156,10 @@
 - Test stability: Stable (npm test 2회 연속 712/712, 52 파일. 변경분은 아직 미커밋)
 - Architecture boundaries: Compliant (entry.ts, ChatGate.tsx, MainList.tsx, BenefitDetail.tsx에 `@/`, process.env, NEXT_PUBLIC_ 없음, grep 확인)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결, REPORT.md T-15g: 메인 "AI 상담"이 버튼이 아니라 링크 모양(D-65와 불일치, 사용자 결정 대기), chatEntryUrl 공백 id 인코딩, messages.ts:62 주석 표현)
+
+## 환각 평가 세트와 실행 스크립트 (T-15h: scripts/ai-eval.ts, ai-eval-run.ts, ai-eval-checks.ts, ai-eval-questions.ts, package.json, tests/ai/eval-checks.test.ts, tests/review/ai-eval-edge.test.ts) (Quality: B) (Unknown 있음)
+- Verification passing: Partial (REPORT.md T-15h: 기능 pass 4/4, 완성 기준 PASS, Reviewer 3종 PASS이나 verifier가 done을 선언하지 않음. 열린 질문 2, 3이 해소 표시 없이 남아 task는 in-progress. 이번 build, npm test 742/742 통과)
+- Agent understandable: Yes (scripts 4개 파일 75~305줄로 역할별 분리, 검사 로직은 ai-eval-checks.ts 253줄 한 파일. wc -l 확인. minor: ai-eval-checks.ts:89 괄호 오탈자, ai-eval-questions.ts:92 "턴" 용어 혼용)
+- Test stability: Stable (npm test 2회 연속 742/742, 54 파일)
+- Architecture boundaries: Compliant (scripts에 `@/` alias 없음, grep 확인. API 키는 --env-file로만 사용. lib/benefits 원복은 REPORT.md 근거이며 이번에 git status로 lib, app 변경 없음 확인)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
