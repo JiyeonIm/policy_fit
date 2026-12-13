@@ -1,0 +1,20 @@
+// AI 상담 설정 (T-15b). 값의 사용은 T-15c 이후. 모델 ID는 앱 코드에서 이 파일에만 둔다.
+
+export const AI_MODEL_ID = "claude-sonnet-5-5";
+
+// 한 답변에서 도구를 호출할 수 있는 최대 횟수 (D-59). check_eligibility 호출도 포함한다.
+export const MAX_TOOL_CALLS = 5;
+
+// 모델에 보내는 대화 이력의 최대 턴 수 (D-59).
+export const MAX_HISTORY_TURNS = 10;
+
+// 도구 결과의 필드별 최대 글자 수 (실험 scripts/ai-experiment.ts의 1,500자를 초기값으로 사용).
+export const MAX_FIELD_CHARS = 1500;
+
+// 검색 결과 요약과 신청기한의 최대 글자 수 (실험 값).
+export const MAX_SUMMARY_CHARS = 160;
+export const MAX_DEADLINE_CHARS = 80;
+
+// 프롬프트의 답변 길이 제한 (D-32 "짧게, 항목 수 제한"). 구체 값은 Generator가 정했다.
+export const MAX_BENEFITS_PER_ANSWER = 3;
+export const MAX_SENTENCES_PER_BENEFIT = 3;

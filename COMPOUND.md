@@ -361,3 +361,24 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: T-14 verifier minor. 목록 상태(더 보기로 불러온 페이지 수, 미충족 토글, 스크롤)는 Next.js Activity 보존으로 유지해서 라우트 3개까지만 보존된다. 상세에서 새로고침한 뒤 뒤로 가거나 상세를 여러 개 연 뒤 돌아오면 목록이 20건으로 초기화될 수 있다.
 - WHY: 보존 방식의 한계다. T-14 기준(상세 한 번 열었다 뒤로 가기)은 충족한다.
 - FIX: 미해결, 기록만 한다(사용자 결정 2026-12-12). MVP에서는 이 한계를 받아들인다. 문제가 되면 sessionStorage에 페이지 수와 토글을 저장하는 방식으로 바꾼다.
+
+## T-15b · 테스트 파일에 모델 ID 리터럴이 있어 S-2 위반
+- Task#: T-15b
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer major([S-2] FAIL). `rg "claude-sonnet" --glob '!scripts/**' --glob '!tasks/**' --glob '!*.md'`가 `lib/ai/config.ts:3`과 `tests/ai/prompt.test.ts:46`(`expect(AI_MODEL_ID).toBe("claude-sonnet-5-5")`)를 함께 반환한다. SPEC의 예외는 `scripts/ai-experiment.ts`뿐이다. unit-tester와 e2e-tester는 앱 코드가 아니라서 허용 범위로 보고 PASS로 판정했다(reviewer 사이에 해석이 갈림).
+- WHY: Generator가 U-10(모델 ID 값 검증)을 위해 테스트에 리터럴을 썼다. task 기준에는 tests 예외가 없다. 일반화한 교훈: rg로 검증하는 "한 곳에만 둔다" 기준은 tests도 검색 범위에 들어가므로, 값 검증 테스트를 쓸 때는 리터럴 대신 기준을 만족하는 방식을 쓰거나 예외를 task·SPEC에 먼저 적어 둔다.
+- FIX: 해결(Loop 2). `tests/ai/prompt.test.ts`와 `tests/review/t15b-ai.review.test.ts`에서 리터럴을 없애고 `AI_MODEL_ID`를 import해 비교한다(`tests/ai/prompt.test.ts:7, 46-48`). 값 검증은 `/^claude-\S+$/` 형식과 "sonnet" 포함 여부로 낮췄다. 재검사에서 rg 결과가 `lib/ai/config.ts:3` 한 곳뿐임을 syntax-reviewer, unit-tester, e2e-tester가 확인했다. 부작용: U-10의 정확한 값 일치는 포기했고(minor), 정확한 값을 고정하려면 task에 tests 예외를 명시하는 사용자 결정이 필요하다. 일반화한 교훈: 단일 위치 기준과 값 고정 테스트가 충돌하면 상수를 import해 비교하고, 정확값 검증이 꼭 필요하면 예외를 task에 먼저 적는다.
+
+## T-15b · 사용하지 않는 ToolError 타입
+- Task#: T-15b
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `lib/ai/tools.ts:69`의 `export type ToolError = { error: string };`가 어디서도 쓰이지 않는다(rg 결과가 정의 줄 하나뿐).
+- WHY: 사용하지 않는 코드 금지 점검 항목에 걸린다. 정의만 하고 반환 타입에 연결하지 않았다. 원인 이상은 미확인.
+- FIX: 해결(Loop 2). `lib/ai/tools.ts`의 미사용 `ToolError` 타입을 삭제했다. lint, tsc, build 통과를 Loop 2 syntax-reviewer가 확인했다.
+
+## T-15b · 프롬프트 가드레일이 10개라 SPEC 5.2의 6개와 번호 체계가 다름
+- Task#: T-15b
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `lib/ai/prompt.ts:31` 가드레일 목록이 10개라 SPEC 5.2의 6개 기준과 번호가 달라 대조가 어렵다. task U-6 위반은 아니다. unit-tester는 규칙 1~6이 SPEC 가드레일 6개와 1대1로 대응함을 확인했다.
+- WHY: 규칙 7번 이후에 D-59 규칙과 범위 밖 질문·민감정보 거부 등이 이어진다. 번호 대응을 주석으로 표시하지 않았다.
+- FIX: 해결(Loop 2). `lib/ai/prompt.ts`에 번호 대응 주석을 추가했다. SPEC 5.2의 1~6번은 프롬프트 1~6번과 같고, 7~10번은 D-59와 실험(D-32)에서 추가한 규칙이다.

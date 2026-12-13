@@ -228,3 +228,18 @@ F04 | pass | 1 | 문제 없음
 F05 | pass | 1 | minor: index.ts export 확장자 스타일 혼재
 
 재작업과 compound 호출은 없었다.
+
+## T-15b · AI 도구 3개와 시스템 프롬프트 (lib/ai)
+- 판정: 완료(done)  (Loop 2회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 15/15 (S-1~S-5, U-1~U-10), Reviewer 3종 PASS 3/3
+- 근거: Loop 1의 S-2 FAIL(tests/ai/prompt.test.ts:46 모델 ID 리터럴)이 해결됐다. 테스트가 AI_MODEL_ID를 import해 비교하고, rg "claude-sonnet" 결과는 lib/ai/config.ts 한 곳뿐이다. npm test 36 files 540건, lint, tsc, build 통과. blocker, major 없음.
+- 남은 minor(완료를 막지 않음): (1) U-10의 모델 ID 정확값 일치가 형식 검사(/^claude-\S+$/, "sonnet" 포함)로 약해졌다. S-2와 U-10 문구 충돌의 결과이며 정확값은 config.ts:3 코드 읽기로 확인했다. 고정하려면 tests 예외를 task에 명시하는 사용자 결정이 필요하다. (2) lib/ai/tools.ts 도구 오류 문구는 합니다체, 프롬프트는 해라체로 문체가 섞임. (3) tests/review/t15b-ai.review.test.ts:87 한 줄에 여러 expect.
+- 열린 질문 1~3(프롬프트 항목 수 제한 값, 길이 상한, 판정의 5회 상한 포함)은 task에서 "확인 요청(진행 가능)"인 비차단 항목이며(T-15a와 같은 처리), 사용자 확인은 계속 필요하다.
+
+기능 | State | Loop | 비고
+F01 | pass | 2 | COMPOUND.md의 "T-15b · 테스트 파일에 모델 ID 리터럴이 있어 S-2 위반" 참고
+F02 | pass | 2 | 문제 없음
+F03 | pass | 2 | 문제 없음
+F04 | pass | 2 | 문제 없음
+F05 | pass | 2 | COMPOUND.md의 "T-15b · 프롬프트 가드레일이 10개라 SPEC 5.2의 6개와 번호 체계가 다름" 참고
+F06 | pass | 2 | COMPOUND.md의 "T-15b · 사용하지 않는 ToolError 타입" 참고

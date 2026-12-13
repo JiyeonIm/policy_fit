@@ -1,5 +1,5 @@
 # T-15b AI 도구 3개와 시스템 프롬프트 (lib/ai)
-- 상태: in-progress
+- 상태: done
 - 의존: T-15a
 - 관련 문서: SPEC.md §5.1, §5.2, §8, DECISION.md D-08, D-09, D-32, D-34(AI 전송 시 가구원 수 제외), D-59(1, 2, 4, 5), FR-04
 
@@ -42,6 +42,15 @@ AI가 쓸 도구 3개(`search_benefits`, `get_benefit_detail`, `check_eligibilit
 1. `npm run lint`, `npx tsc --noEmit`, `npm run build`.
 2. `npm test`. 모든 테스트는 소형 fixture 목록으로 하고 네트워크, API 키, `.env.local`을 쓰지 않는다. 실제 AI 호출은 이 task에 없다.
 3. `rg "claude-sonnet" --glob '!scripts/**' --glob '!tasks/**' --glob '!*.md'`와 `rg "process.env|NEXT_PUBLIC_" lib/ai app`로 S-2, S-3을 확인한다.
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 설정 상수와 모델 ID 단일 위치 | S-2, U-10 | pass | 2
+F02 | check_eligibility 도구 | U-1, U-2, U-3 | pass | 2
+F03 | get_benefit_detail 도구 | U-3, U-4 | pass | 2
+F04 | search_benefits 도구 | U-5 | pass | 2
+F05 | 시스템 프롬프트 생성 | U-6, U-7, U-8, U-9, S-5 | pass | 2
+F06 | 정적 검사와 모듈 경계 | S-1, S-3, S-4 | pass | 2
 
 ## 열린 질문
 1. 확인 요청(진행 가능): 프롬프트의 "항목 수 제한" 구체 값은 SPEC에 없다(D-32는 "짧게, 항목 수 제한 등"으로만 적음). Generator가 실험 프롬프트를 바탕으로 쓰고 값을 보고에 기록하므로 사용자가 확인해 달라.

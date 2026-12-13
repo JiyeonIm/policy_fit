@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15a done 후 session-end 점검: build exit 0, npm test 2회 498/498(33 파일), lint 출력 없음, tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15a 블록을 추가했고 다른 블록의 수치는 다시 계산하지 않았다. 이전 갱신 기록은 git 이력 참고)
+최종 갱신: 2026-12-13 (T-15b done 후 session-end 점검: build exit 0, npm test 2회 540/540(36 파일), lint 출력 없음, tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15b 블록을 추가했고 다른 블록의 수치는 다시 계산하지 않았다. 이전 갱신 기록은 git 이력 참고)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -114,3 +114,10 @@
 - Test stability: Stable (npm test 2회 연속 498/498, 33 파일. 변경분은 아직 미커밋)
 - Architecture boundaries: Compliant (keyword-search.ts의 import는 profile, load, search 상대 경로뿐이고 `@/` 없음, grep 확인. 데이터 접근은 lib/benefits 안)
 - Code conventions: Partially followed (lint, tsc 통과. minor 미해결 2건, PROGRESS.md: index.ts:31만 `.ts` 확장자 export로 기존 스타일과 섞임, 중복 키워드 입력 시 점수 중복 합산(T-15b에서 결정). 열린 질문 1, 2는 사용자 확인 대기)
+
+## AI 도구와 시스템 프롬프트 (T-15b: lib/ai/config.ts, tools.ts, prompt.ts, index.ts, tests/ai/, tests/review/t15b-ai.review.test.ts) (Quality: B) (Unknown 있음)
+- Verification passing: Yes (REPORT.md T-15b: 완료(done), Loop 2, 기능 pass 6/6, 완성 기준 PASS 15/15, Reviewer 3종 PASS. tasks/T-15b와 tasks/README.md(done)와 일치. 이번 build exit 0, npm test 540/540. 미확인: 실제 Claude 호출은 이 task 범위 밖, 이번 세션의 dev 서버 직접 기동)
+- Agent understandable: Yes (config.ts 20줄, tools.ts 168줄, prompt.ts 73줄, index.ts 3줄. 로직이 lib/ai 한 폴더에 모여 있음. wc -l 확인)
+- Test stability: Stable (npm test 2회 연속 540/540, 36 파일. 네트워크·API 키를 쓰지 않는 fixture 테스트)
+- Architecture boundaries: Compliant (모델 ID는 lib/ai/config.ts:3 한 곳, lib/ai·app·components에 process.env, NEXT_PUBLIC_, `@/` 없음, app·components가 lib/ai를 import하지 않음, grep 확인)
+- Code conventions: Partially followed (lint, tsc 통과. minor 미해결 3건, PROGRESS.md와 REPORT.md T-15b: U-10 모델 ID 검사가 형식 검사로 약해짐, tools.ts 오류 문구는 합니다체이고 프롬프트는 해라체로 혼재, tests/review/t15b-ai.review.test.ts:87 한 줄에 expect 여러 개. 열린 질문 1~3은 사용자 확인 대기. 변경분은 아직 미커밋)
