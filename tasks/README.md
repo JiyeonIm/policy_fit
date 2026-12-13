@@ -19,7 +19,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-13](T-13-benefit-detail.md) | 상세 화면 (/benefits/[id]) | T-12 | done |
 | [T-14](T-14-navigation-a11y.md) | 뒤로 가기 상태 유지와 접근성 종합 점검 | T-13 | done |
 | [T-15](T-15-ai-consult.md) | AI 상담 (T-15a~T-15h로 세분화 완료, 이 항목은 직접 진행하지 않음) | T-14 | 세분화 완료 |
-| [T-15a](T-15a-keyword-search.md) | 키워드 검색 함수 (lib/benefits) | T-14 | in-progress |
+| [T-15a](T-15a-keyword-search.md) | 키워드 검색 함수 (lib/benefits) | T-14 | done |
 | [T-15b](T-15b-ai-tools-prompt.md) | AI 도구 3개와 시스템 프롬프트 (lib/ai) | T-15a | todo |
 | [T-15c](T-15c-ai-chat-loop.md) | 대화 루프와 Claude 연동 (lib/ai) | T-15b | todo |
 | [T-15d](T-15d-api-chat.md) | API: POST /api/chat (스트리밍, 검증, 레이트 리밋) | T-15c | todo |

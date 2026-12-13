@@ -21,3 +21,11 @@ export {
   type SearchOptions,
   type SearchResult,
 } from "./search";
+export {
+  keywordSearchBenefits,
+  keywordSearchItems,
+  KEYWORD_SEARCH_LIMIT,
+  KEYWORD_WEIGHTS,
+  type KeywordSearchItem,
+  type KeywordSearchOptions,
+} from "./keyword-search.ts";

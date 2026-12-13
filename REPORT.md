@@ -211,3 +211,20 @@ F05 | pass | 1 | minor: 더 보기 후 포커스 소실
 F06 | pass | 1 | 문제 없음
 
 재작업과 compound 호출은 없었다.
+
+## T-15a · 키워드 검색 함수 (lib/benefits)
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 10/10 (S-1~S-3, U-1~U-7), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build 통과와 실데이터 12건 호출에서 타 시도 혼입 0건을 확인했다. unit-tester는 npm test 33 files 498건 통과(실데이터 테스트 실행)를 확인했다. e2e-tester는 UI 없는 함수 task라 vitest로 대체했고 36건 통과를 확인했다. blocker, major 없음.
+- 남은 minor(완료를 막지 않음, COMPOUND.md에는 기록되지 않음): (1) `lib/benefits/index.ts:31`만 `.ts` 확장자 export로 같은 파일의 기존 export와 스타일이 섞임. (2) 같은 키워드를 중복 입력하면 점수가 중복 합산됨(실험 구현과 동일, T-15b에서 결정).
+- 열린 질문 1, 2는 task에서 "확인 요청(진행 가능)"인 비차단 항목이며, 사용자 확인은 계속 필요하다(판정 상태로 거르지 않음, 가중치·상한 8건).
+- 확인하지 못한 것: e2e의 화면, 네트워크, 콘솔 시나리오(해당 화면 없음, T-15b 이후 확인).
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | 문제 없음. minor: 중복 키워드 점수 중복 합산
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | minor: index.ts export 확장자 스타일 혼재
+
+재작업과 compound 호출은 없었다.

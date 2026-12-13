@@ -1,5 +1,5 @@
 # T-15a 키워드 검색 함수 (lib/benefits)
-- 상태: in-progress
+- 상태: done
 - 의존: T-14
 - 관련 문서: SPEC.md §5.1(`search_benefits`), §4.4, §6.1, DECISION.md D-59(4), D-37, FR-04
 
@@ -31,6 +31,14 @@ AI 상담의 `search_benefits` 도구가 쓸 키워드 검색을 데이터 모�
 1. `npm run lint`, `npx tsc --noEmit`, `npm run build`.
 2. `npm test` (새 테스트 파일 포함 전체 통과). 단위 테스트는 소형 고정 목록(fixture)으로 하고 네트워크와 API 키를 쓰지 않는다. U-7만 `data/benefits.json`이 있을 때 실행한다.
 3. Reviewer는 U-3에서 서울특별시, 경기도, 부산광역시 프로필로 각각 호출해 다른 시도 서비스가 섞이지 않는지 확인한다.
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 키워드 가중치 점수와 정렬(조회수, 서비스ID 타이브레이크) | U-1, U-2 | pass | 1
+F02 | 거주지 지역 필터(`matchesResidence` 재사용), 실데이터 검색 | U-3, U-7 | pass | 1
+F03 | 빈 질의 처리와 결과 상한(`limit`, 기본 상수) | U-4, U-5 | pass | 1
+F04 | 반환 항목 형태(`detail` 미포함) | U-6 | pass | 1
+F05 | 모듈 구조(lib/benefits 안, import 규칙, 빌드 통과) | S-1, S-2, S-3 | pass | 1
 
 ## 열린 질문
 1. 확인 요청(진행 가능): 검색 결과를 판정 상태로 거르지 않는 것으로 해석했다(실험과 동일, D-59 4는 지역 필터만 서버가 적용한다고 함). 미충족 혜택을 제외하려면 알려 달라.
