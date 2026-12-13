@@ -50,3 +50,12 @@ export const CONSENT_DECLINE_LABEL = "동의하지 않음";
 export const CONSENT_WITHDRAW_TITLE = "AI 상담 동의";
 export const CONSENT_WITHDRAW_TEXT = "AI 상담에 동의한 상태예요. 철회해도 프로필은 지워지지 않아요.";
 export const CONSENT_WITHDRAW_LABEL = "동의 철회";
+
+// AI 상담 화면 (D-63). 글자 단위로 확정된 문구다.
+export const CHAT_TITLE = "AI 상담";
+export const CHAT_BACK_LABEL = "돌아가기";
+export const CHAT_INPUT_LABEL = "질문 입력";
+export const CHAT_INPUT_PLACEHOLDER = "신청 방법이 궁금해요";
+export const CHAT_SEND_LABEL = "보내기";
+export const CHAT_INTRO_TEXT = "궁금한 점을 물어보세요. 프로필과 공식 데이터를 바탕으로 답해 드려요.";
+export const chatServiceContextText = (name: string) => `${name}에 대해 묻고 있어요`;

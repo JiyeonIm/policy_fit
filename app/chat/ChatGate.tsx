@@ -5,7 +5,7 @@ import { useState, useSyncExternalStore } from "react";
 import { readConsent, writeConsent } from "../../lib/consent/index.ts";
 import { Loading } from "../../components/Loading";
 import { ConsentScreen } from "./ConsentScreen";
-import { ChatPlaceholder } from "./ChatPlaceholder";
+import { ChatScreen } from "./ChatScreen";
 
 const subscribeNothing = () => () => {};
 
@@ -24,7 +24,7 @@ function Gate() {
   const router = useRouter();
   const [consented, setConsented] = useState(() => readConsent());
 
-  if (consented) return <ChatPlaceholder />;
+  if (consented) return <ChatScreen />;
 
   return (
     <ConsentScreen

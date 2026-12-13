@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15e session-end 점검: build 통과, npm test 2회 모두 629/631 (tests/review/consent-review.test.ts 2건 실패), lint·tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15e 블록만 추가했고 다른 블록 수치는 다시 계산하지 않았다)
+최종 갱신: 2026-12-13 (T-15f session-end 점검: build 통과, npm test 2회 모두 699/699, tsc 오류 없음, lint 경고 1. T-15e 블록과 T-15f 블록만 다시 계산했고 다른 블록 수치는 다시 계산하지 않았다)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -137,8 +137,15 @@
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결은 COMPOUND.md T-15d 항목 참고)
 
 ## 동의 화면, 상담 진입 게이트, 동의 철회 (T-15e: lib/consent/, app/chat/, app/profile/ConsentWithdraw.tsx, ProfileForm.tsx·globals.css·messages.ts 변경, tests/consent/, tests/review/consent-review.test.ts) (Quality: B) (Unknown 있음)
-- Verification passing: Partial (REPORT.md T-15e: done, Loop 1, 기능 pass 6/6, 완성 기준 17/17, Reviewer 3종 PASS. 그러나 이번 npm test는 629/631로 tests/review/consent-review.test.ts 2건 실패(storage.ts setItem 실패 시 메모리 동의 미반영, toChatProfile(undefined) TypeError). build 통과(/chat 라우트 확인). 미확인: 실제 dev 서버 기동, localStorage 불가 브라우저 E2E)
+- Verification passing: Yes (REPORT.md T-15e: done, Loop 1, 기능 pass 6/6, 완성 기준 17/17, Reviewer 3종 PASS. 이번 npm test 699/699로 이전 2건 실패(consent-review.test.ts)가 사라짐, build 통과. minor 4건은 REPORT.md에 남아 있음. 미확인: 실제 dev 서버 기동, localStorage 불가 브라우저 E2E)
 - Agent understandable: Yes (lib/consent 3개 파일 76줄, app/chat 4개 파일 91줄, ConsentWithdraw.tsx 32줄. wc -l 확인. 동의 로직은 lib/consent에 모여 있음)
-- Test stability: Stable (npm test 2회 연속 같은 2건 실패, 결정적 실패이며 간헐 아님)
+- Test stability: Stable (npm test 2회 연속 699/699)
 - Architecture boundaries: Compliant (lib/consent, app/chat, ConsentWithdraw.tsx에 `@/`, process.env 없음, grep 확인. 서버 전송 코드 없음은 REPORT.md S-1~S-3 PASS)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결, REPORT.md T-15e: removeItem 실패 시 철회 미반영(storage.ts:54-61), globals.css:448-452 중복 규칙)
+
+## 상담 화면 (T-15f: app/chat/ChatScreen.tsx, AnswerText.tsx, ChatGate.tsx, page.tsx, lib/chat/render.ts, request.ts, stream.ts, components/messages.ts, app/globals.css, tests/chat/, tests/review/t15f-chat-screen.review.test.ts) (Quality: C) (Unknown 있음)
+- Verification passing: Partial (REPORT.md T-15f: 미완료, Loop 2에서 중단, 기능 pass 5/6, 완성 기준 16/17. E-8 FAIL: 실제 AI 답변이 약 6.8초 뒤 한 번에 표시됨, 원인은 범위 밖 lib/ai/chat.ts의 도구 턴 버퍼링. tasks/T-15f-chat-screen.md는 in-progress로 REPORT.md와 일치. 이번 build, npm test 699/699 통과. 사용자 결정 대기: chat.ts 변경 허용 또는 E-8 기준 조정)
+- Agent understandable: Yes (ChatScreen.tsx 185줄, lib/chat 3개 파일 209줄, AnswerText.tsx 45줄, ChatGate.tsx 42줄. wc -l 확인. 단 스트리밍 동작이 app/chat, lib/chat과 서버 lib/ai/chat.ts 두 곳에 걸쳐 있음)
+- Test stability: Stable (npm test 2회 연속 49개 파일 699/699)
+- Architecture boundaries: Compliant (app/chat, lib/chat에 `@/`, process.env 없음, grep 확인. 프로필 변환은 toChatProfile 사용, 이력은 메모리에만 둠은 REPORT.md 근거)
+- Code conventions: Partially followed (tsc 통과, lint 오류 0이나 경고 1: tests/review/t15f-chat-screen.review.test.ts:52 no-unused-expressions. minor 미해결, COMPOUND.md T-15f: aria-disabled만 사용, 실패 뒤 user 메시지 연속 전송, parseAnswer 긴 입력 지연, 195px 입력란 58px)

@@ -522,3 +522,38 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: `app/globals.css` 448~452행에 효과 없는 중복 규칙이 있다. e2e는 `npm run dev` 기동, 실제 Claude 호출 스트림, localStorage를 쓸 수 없는 브라우저를 확인하지 않았다.
 - WHY: verifier가 minor로 분류했다.
 - FIX: 미조치. 필요하면 T-15f에서 정리한다. 열린 질문 4(Esc 닫기 없음), 5(동의 여부만 저장)는 사용자 확인 대기다.
+
+## T-15f · 실제 AI 응답이 단계적으로 표시되지 않고 한 번에 나타남
+- Task#: T-15f
+- Function#: FR-04, FR-05
+- ERROR: Loop 1 e2e-tester [E-8] FAIL(major). "청년 월세 지원이 뭐가 있어요?"를 실제 호출하면 약 6.8초간 "불러오는 중…"만 보이다가 전체 답변이 한 번에 나타났다. MutationObserver 기록 `[[114,26],[6806,634]]`, 중간 갱신 없음. 가짜 스트림으로는 클라이언트(`lib/chat/stream.ts`)가 조각별로 정상 갱신됐다.
+- WHY: e2e-tester가 코드 읽기로 확인한 원인이다. `lib/ai/chat.ts`는 도구가 켜져 있는 동안 텍스트를 `buffered`에 모았다가 루프 종료 후 한 번에 `emit`한다(T-15c/d 범위). 클라이언트 변경만으로는 해결되지 않는다. 일반화한 교훈: 스트리밍 기준은 가짜 스트림 단위 테스트만으로 닫지 말고 실제 서버 응답으로 확인한다.
+- FIX: 미해결. 서버가 텍스트를 버퍼링하는 설계를 바꿀지(중간 텍스트 노출 위험과의 트레이드오프)는 사용자 결정 대기.
+
+## T-15f · 전송 버튼이 disabled가 아니라 aria-disabled만 설정됨
+- Task#: T-15f
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `app/chat/ChatScreen.tsx:178` 전송 버튼이 응답 중에도 눌리고 포커스를 받는다. 중복 전송은 `onSubmit`의 `busy` 가드(`ChatScreen.tsx:110`)로 막혀 기능은 맞다. e2e-tester도 요청 수 1 유지를 확인했다.
+- WHY: 원인 미확인(의도 여부가 보고에 명시되지 않았다).
+- FIX: 미해결. `disabled`로 바꾸거나 현재 구현이 의도임을 보고에 명시해야 한다.
+
+## T-15f · 실패한 질문 뒤 새 질문을 보내면 user 메시지가 연속 전송됨
+- Task#: T-15f
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `ChatScreen.tsx:112, 118-119` 실패한 질문 뒤에 새 질문을 보내면 답변 없는 user 메시지가 history에 남아 user 메시지 두 개가 연속으로 전송된다.
+- WHY: generator 보고 가정 5(오류 후에도 새 질문 허용)에서 인지한 동작이다. 사용자 확인은 받지 않았다.
+- FIX: 미해결. 사용자 결정 대기(연속 user 메시지 전송 허용 여부).
+
+## T-15f · 악의적으로 긴 반복 입력에서 parseAnswer가 느림
+- Task#: T-15f
+- Function#: FR-04
+- ERROR: Loop 1 unit-tester minor. `lib/chat/render.ts:31` `"[a](".repeat(20000) + "**".repeat(20000)`(약 80KB)에 `parseAnswer`가 3.6초 걸렸다. 반복 3,000회로 줄인 테스트는 통과했다. 스트리밍 중 조각마다 전체를 다시 파싱한다.
+- WHY: 정규식 처리 시간이 입력 길이의 제곱으로 늘어나는 것으로 보인다(unit-tester 추정). 실제 답변은 약 1천 토큰이라 영향은 작고 SPEC에 성능 기준이 없다.
+- FIX: 미해결. 차단 사유 아님.
+
+## T-15f · 195px 폭에서 입력란이 58px로 매우 좁음, 답변 속 공식 URL은 맨 텍스트
+- Task#: T-15f
+- Function#: FR-04, FR-05
+- ERROR: Loop 1 e2e-tester minor 2건. (1) 195px 폭에서 입력란 너비가 58px다(44px 기준과 가로 스크롤 없음은 충족). (2) 답변 속 공식 URL과 bokjiro 주소가 링크가 아니라 맨 텍스트라 사용자가 복사해야 한다.
+- WHY: (2)는 D-63 범위 해석(마크다운 링크 `[이름](주소)`만 변환)에 따른 의도된 동작이다. (1)은 원인 미확인.
+- FIX: 미해결. (2) 맨 URL 링크화 여부는 사용자 결정 대기.

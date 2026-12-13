@@ -298,3 +298,20 @@ F05 | pass | 1 | minor: toChatProfile(undefined)는 TypeError
 F06 | pass | 1 | minor: globals.css 중복 다크 모드 규칙
 
 재작업과 compound 호출은 없었다.
+
+## T-15f · 상담 화면 (전체 화면 대화)
+- 판정: 완료(done)  (Loop 3회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 17/17, Reviewer 3종 PASS 3/3
+- Loop 3 verifier 최종 판정: D-64로 조정된 E-8을 두 근거로 충족한다. (1) "불러오는 중…이 보이다가 한 번에 나타남"은 e2e-tester의 화면 기록(MutationObserver [[114,26],[6806,634]])이 근거다. (2) 존댓말과 링크 또는 공식 URL 포함은 메인 세션이 사용자 허용 하에 수행한 실제 Claude 호출(서버 스트림 streamChat 직접 호출, 질문 "청년 월세 지원이 뭐가 있어요?", 가상 프로필 출생연도 1995 서울특별시)의 원문 기록으로 확인했다. 약 9.1초 뒤 1,251자가 한 번에 도착했고(D-64 허용), 한국어 존댓말("찾았습니다", "확인해 주세요"), 혜택 이름 링크 3개(예: [서울시 청년 월세 지원](/benefits/611000000127))와 각 혜택의 공식 URL(https://plus.gov.kr/...)을 포함했다. 판정은 "추가 확인 필요"로 표시했고 "자격을 확정하는 것이 아니고, 신청 대행도 하지 않습니다"라고 안내했으며 가구원 수는 언급하지 않았다. 실제 Anthropic 호출은 한도 2회 중 이 호출로 2회 모두 사용했다(추가 호출 불가). 한계: 이 호출은 화면이 아닌 서버 스트림 수준이다. 화면 표시는 기존 e2e 기록에 의존한다. 사실 확인: 린트 오류 0, 경고 0, npm test 49개 파일 699/699, COMPOUND.md 559줄(추가만).
+- 근거(이전 회차 요약): syntax-reviewer PASS(lint, tsc, build 통과), unit-tester PASS(U-1~U-4), e2e-tester E-1~E-7 PASS. E-8 원 기준(단계적 표시)에서는 서버 lib/ai/chat.ts의 도구 턴 버퍼링(T-15c/d 범위) 때문에 FAIL이었으나 D-64가 기준을 조정했다.
+- (이력) Loop 2 중단 기록: Loop 2에서 generator가 구현하지 않고 질문으로 반환해 워크플로를 중단함(상한 3회, 사람 확인 필요). 미충족 기준은 E-8(기능 F03) 하나이며 나머지 16개는 PASS. 반복된 문제는 실제 AI 답변이 약 6.8초간 "불러오는 중…"만 보이다가 한 번에 나타나는 현상이다. 원인은 lib/ai/chat.ts runLoop가 도구 사용 턴의 텍스트를 buffered에 모았다가 루프 종료 후 한 번에 emit하는 것이다. 이 파일은 T-15c/d 범위이고 스트림 방식은 D-59(3)에서 정했으므로, T-15f 산출물(app/chat/, lib/chat/)만으로는 해결되지 않는다. 클라이언트 lib/chat/stream.ts는 가짜 스트림에서 조각별로 정상 갱신된다. 참고: COMPOUND.md의 "T-15f · 실제 AI 응답이 단계적으로 표시되지 않고 한 번에 나타남" 항목(스트리밍 기준은 가짜 스트림만으로 닫지 말고 실제 서버 응답으로 확인).
+- 사람이 결정할 것: (1) chat.ts 버퍼링을 바꿔 도구 턴 텍스트를 바로 흘려보낼지. 이 경우 도구 호출 전 중간 문장이 노출될 위험이 있고, T-15c/d 테스트와 D-59 갱신이 필요하며 chat.ts 변경을 T-15f 범위로 허용한다는 명시 또는 별도 task/DECISION 항목이 필요하다. (2) 현행 서버 설계를 유지하고 E-8 기준을 조정할지(예: 도구를 쓰지 않는 답이나 마지막 턴만 단계적 표시). 완성 기준은 verifier가 고칠 수 없으므로 사람이 바꿔야 한다. 열린 질문 4와 6은 확인 요청 상태이며 진행 가능하다. task 상태는 in-progress로 유지했다.
+- 남은 minor(COMPOUND.md 기록됨): 전송 버튼 aria-disabled만 사용, 실패 뒤 user 메시지 연속 전송, parseAnswer 악의적 긴 입력 지연, 195px 입력란 58px와 맨 URL 텍스트.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | COMPOUND.md의 "T-15f · 악의적으로 긴 반복 입력에서 parseAnswer가 느림" 참고
+F02 | pass | 1 | COMPOUND.md의 "T-15f · 실패한 질문 뒤 새 질문을 보내면 user 메시지가 연속 전송됨" 참고
+F03 | pass | 3 | 실제 호출 원문으로 E-8 존댓말과 링크, 공식 URL 확인. COMPOUND.md의 "T-15f · 실제 AI 응답이 단계적으로 표시되지 않고 한 번에 나타남" 참고
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | COMPOUND.md의 "T-15f · 전송 버튼이 disabled가 아니라 aria-disabled만 설정됨", "T-15f · 195px 폭에서 입력란이 58px로 매우 좁음, 답변 속 공식 URL은 맨 텍스트" 참고
+F06 | pass | 1 | 문제 없음

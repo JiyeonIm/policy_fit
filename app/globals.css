@@ -466,3 +466,101 @@ a.touch-target {
 .consent-withdraw .btn {
   margin-top: 12px;
 }
+
+/* AI 상담 화면 (T-15f). 본문 16px 이상, 조작 요소 44px 이상, 긴 URL은 줄바꿈 */
+.chat {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chat-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+}
+
+.chat-back {
+  padding: 8px 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.chat-context {
+  color: var(--muted);
+}
+
+.chat-log {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chat-msg {
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  white-space: pre-line;
+}
+
+.chat-msg--user {
+  align-self: flex-end;
+  border-color: var(--accent);
+}
+
+.chat-answer p + p,
+.chat-answer p + ul,
+.chat-answer ul + p {
+  margin-top: 8px;
+}
+
+.chat-answer {
+  white-space: normal;
+}
+
+.chat-answer p {
+  white-space: pre-line;
+}
+
+.chat-answer ul {
+  padding-left: 20px;
+}
+
+.chat-answer a {
+  display: inline-flex;
+  align-items: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+}
+
+.chat-form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.chat-form-row {
+  display: flex;
+  gap: 8px;
+}
+
+.chat-input {
+  flex: 1;
+  min-width: 0;
+  min-height: var(--touch-min);
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
