@@ -1,5 +1,5 @@
 # T-15b AI 도구 3개와 시스템 프롬프트 (lib/ai)
-- 상태: todo
+- 상태: in-progress
 - 의존: T-15a
 - 관련 문서: SPEC.md §5.1, §5.2, §8, DECISION.md D-08, D-09, D-32, D-34(AI 전송 시 가구원 수 제외), D-59(1, 2, 4, 5), FR-04
 
