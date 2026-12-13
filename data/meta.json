@@ -1,0 +1,10 @@
+{
+  "collectedAt": "2026-12-11T10:26:46.247Z",
+  "received": {
+    "serviceList": 10872,
+    "supportConditions": 10872,
+    "serviceDetail": 10872
+  },
+  "merged": 10872,
+  "filtered": 9877
+}
