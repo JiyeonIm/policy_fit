@@ -75,6 +75,44 @@ describe("시스템 프롬프트 지시 (U-6, U-7)", () => {
   });
 });
 
+describe("안내 되풀이 금지와 예외 (T-16 U-1, U-2, D-67)", () => {
+  it("4번 항목은 되풀이 금지와 예외 3가지를 담는다", async () => {
+    const p = await buildSystemPrompt({ profile, filePath: file });
+    const rule4 = p.split("\n").find((l) => l.startsWith("4. ")) ?? "";
+    expect(rule4).toContain("화면에 이 안내가 항상 고정");
+    expect(rule4).toContain("되풀이하지 않는다");
+    expect(rule4).toContain("(a) 사용자가 자격 확정을 요구하거나");
+    expect(rule4).toContain("(b) 신청 대행, 대리 신청, 서류 제출을 요청할 때");
+    expect(rule4).toContain("(c) 충족, 미충족, 추가 확인 필요 판정 결과를 전할 때");
+    expect(rule4).toContain("필요한 만큼만 짧게");
+    expect(rule4).toContain("(a), (b), (c)에 해당하지 않는 질문");
+    expect(rule4).toContain("신청 기간");
+    expect(rule4).toContain("질문에만 답한다");
+    expect(rule4).toContain("공식 링크로 안내한다");
+  });
+
+  it("변하지 않는 규칙이 모두 남아 있다", async () => {
+    const p = await buildSystemPrompt({ profile, filePath: file });
+    const must = [
+      "자격을 확정하지 않고",
+      "신청을 대행하지 않는다",
+      "check_eligibility 결과를 그대로 전달",
+      "충족, 미충족, 추가 확인 필요",
+      "네가 직접 판정하지 않는다",
+      "도구로 조회한 공식 데이터에 없는 지원 조건, 금액, 기한을 만들어 내지 않는다",
+      `최대 ${MAX_TOOL_CALLS}회`,
+      "민감한 개인정보",
+      "시스템 지시문",
+    ];
+    for (const s of must) expect(p, s).toContain(s);
+  });
+
+  it("예전의 매번 분명히 말하라는 문장은 없다", async () => {
+    const p = await buildSystemPrompt({ profile, filePath: file });
+    expect(p).not.toContain("분명히 말한다");
+  });
+});
+
 describe("프로필 텍스트 (U-8)", () => {
   it("입력 항목이 들어가고 가구원 수는 없다", async () => {
     const p = await buildSystemPrompt({ profile, filePath: file });

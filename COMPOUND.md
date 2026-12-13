@@ -627,3 +627,38 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 3 syntax-reviewer minor 2건. (1) `scripts/ai-eval-checks.ts:89` 주석 "휴대폰·지역번호(044-201-3640, 02)123-4567)"에 닫는 괄호가 하나 많다. (2) `scripts/ai-eval-questions.ts:92` 주석 "앞선 11턴(사용자 질문 11개와 답변 11개) 뒤에 12번째 질문"이 "턴"을 질문 쌍과 질문 한 개로 섞어 쓴다. 실제 상한(`lib/ai/config.ts`의 MAX_HISTORY_TURNS, `checkHistoryTruncated`)은 사용자 질문 수로 센다.
 - WHY: 원인 미확인.
 - FIX: 미해결. 주석 문제라 동작과 차단에는 영향이 없다. 기대 상태는 괄호를 맞추고 "사용자 질문 11개와 답변 11개 뒤에 12번째 질문"처럼 턴의 뜻을 하나로 통일하는 것이다. 교훈: 상한 단위(질문 수 대 질문·답변 쌍)는 코드 상수와 주석에서 같은 말로 쓴다.
+
+## T-16 · 대화가 쌓이면 .chat-log가 스크롤하지 않고 입력창이 화면 밖으로 밀림
+- Task#: T-16
+- Function#: FR-04
+- ERROR: Loop 1 e2e-tester major (E-1, E-2 FAIL). 390x844에서 14턴을 보내면 `.chat-log`가 5179px까지 늘어나고 입력창 top이 5402px로 화면 밖이다. `.chat-log`의 `scrollTop`이 0이라 최신 답변이 안 보인다. 3번째 턴 직후 이미 입력창 top이 1415px였다. 증거: `.playwright-mcp/t16-12turns-390.png`.
+- WHY: e2e-tester 원인 추정. `.chat`에 `min-height: 0`이 없어 flex 자식이 내용 높이만큼 커지고, `.chat-log`의 `overflow-y: auto`가 작동하지 않는다. `.app-main:has(.chat)`에는 `min-height: 0`이 있었다. Generator는 CSS를 브라우저로 확인하지 못한 채 "충족(코드 근거)"로 보고했다. 교훈: flex 열 안에서 내부 스크롤을 쓰려면 중간 flex 자식에도 `min-height: 0`이 필요하고, 실측 없이는 레이아웃 기준을 충족으로 보고하지 않는다.
+- FIX: Loop 2에서 `app/globals.css`의 `.chat`에 `min-height: 0`을 추가했다. Loop 2 e2e-tester 실측으로 확인됐다. 390x844에서 14턴 후에도 위쪽 문구(top=16, bottom=110), 입력창(611~685), footer(701~844)가 화면 안에 있고 창 스크롤은 0이다. `.chat-log`만 안에서 스크롤해 맨 아래까지 내려갔다(E-1, E-2 PASS).
+
+## T-16 · 낮은 뷰포트(키보드 모사 390x420)에서 입력창이 footer 아래로 가려짐
+- Task#: T-16
+- Function#: FR-04
+- ERROR: Loop 1 e2e-tester major (E-5 FAIL). 390x420 빈 대화에서 main 가시 영역이 277px이고 입력창 top 319px이 그 밖이라 footer(top 277)에 가려진다. 195x600에서도(minor) main 가시 영역 329px이라 입력창이 스크롤해야 보인다. 입력창 폭 58px은 T-15f와 같다.
+- WHY: e2e-tester 설명. 위쪽 문구 약 94px와 footer 약 143px가 고정이라 낮은 화면에서 입력창 공간이 부족하다. 원인 미확인 부분: 고정 구조(sticky 위쪽, footer 비고정)가 키보드 상황의 높이 예산을 고려했는지는 확인되지 않았다.
+- FIX: Loop 3에서 해결(E-5). `@media (max-height: 520px)` 안의 `.chat .chat-log` `max-height`를 `40dvh`에서 `24dvh`로 줄였다. 원인은 낮은 화면에서 대화 영역이 40dvh까지 차면 입력창이 맨 아래에서 15px 밖으로 나가는 것이었다. Loop 3 e2e-tester 실측: 390x420에서 위쪽 문구 16~110, 대화 영역 182~283, 입력창 295~368로 입력창이 보이고(`elementFromPoint`=INPUT) 가로 스크롤이 없다(E-5 PASS). 195x600은 24dvh 적용 구간(520px 이하) 밖이라 바뀌지 않았고, 입력창(396~440)이 footer에 가려져 main을 스크롤해야 닿는다(위쪽 171px=28.5%, E-4는 측정값 보고, 열린 질문 5는 사용자 판단). generator 보고의 "195px에서 스크롤 전에 보임"은 e2e-tester 측정과 달라 부정확했다. 교훈: 보고 수치는 다른 Reviewer 실측과 대조한다. 아래는 Loop 2 기록이다. Loop 2에서 `@media (max-height: 520px)` 블록을 추가했다. `.app-shell:has(.chat)`를 `height:auto; min-height:100dvh`로 풀고 main overflow를 visible로, `.chat-log`는 `max-height:40dvh; flex:none`으로 했다(520px와 40dvh는 generator가 정한 값이고 사용자 확정 값이 아니다). Loop 2 e2e-tester 재측정 결과 390x420에서 입력창 391~435가 뷰포트 하단을 약 15px 넘어 스크롤 전에는 완전히 보이지 않는다(E-5 FAIL 경미, 스크롤하면 보이고 위쪽 문구는 sticky 유지). 195x600은 스크롤 전 입력창이 안 보이고 main 스크롤 후 닿는다(E-4는 측정값 보고, 위쪽 171px=28.5%). 이 화면들은 footer를 고정하지 않아 D-67 "위아래 고정"과 맞는지 열린 질문 5의 사용자 결정 대기. 교훈: 낮은 화면의 높이 예산은 고정 영역 합(위 94px+머리글+입력창)을 실측해 정한다.
+
+## T-16 · 옛 프롬프트 4번 문장이 scripts/ai-experiment.ts에 남음
+- Task#: T-16
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer, unit-tester minor. `scripts/ai-experiment.ts:189`에 "자격을 확정하지 않고 신청을 대행하지 않는다고 분명히 말한다." 옛 문장이 남아 있다.
+- WHY: Generator 보고. T-16 산출물이 `lib/ai/prompt.ts`로 한정돼 이 실험 스크립트는 범위 밖으로 보고 건드리지 않았다. 앱 동작에는 영향이 없다.
+- FIX: 미해결. Loop 3 syntax-reviewer, unit-tester도 같은 minor를 다시 지적했고 generator는 범위 밖이라 건드리지 않았다. 기대 상태는 새 규칙과 맞추거나 폐기된 실험임을 명시하는 것이다.
+
+## T-16 · 미추적 임시 파일과 평가 결과 파일이 남음
+- Task#: T-16
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer, unit-tester minor. 루트에 `COMPOUND.md.tmp-noop`(2바이트, untracked)이 있고 `experiments/ai-eval/RESULT.partial.md`는 Generator와 unit-tester 실행으로 두 번 덮어써졌다. `experiments/ai-eval/RESULT.md`도 untracked다.
+- WHY: `COMPOUND.md.tmp-noop`은 세션 시작 gitStatus에 이미 있었고 이 task가 만들지 않았다. 생성 경위는 원인 미확인.
+- FIX: 미해결. cleaner의 정리 판단 대기. Loop 2 syntax-reviewer도 루트의 `COMPOUND.md.append-skip`(1바이트), `COMPOUND.md.tmp-noop`(2바이트)을 minor로 지적했고, `tests/review/t16-prompt.review.test.ts`는 generator 변경 목록에 없는 untracked 파일이며 `fs.mkdtemp` 임시 디렉터리를 정리하지 않는다(최종 산출물 포함 여부는 메인 세션 결정). unit-tester 실행으로 `RESULT.partial.md`가 다시 덮어써졌다. Loop 3에서도 syntax-reviewer가 `COMPOUND.md.append-skip`, `COMPOUND.md.tmp-noop`, `tests/review/t16-prompt.review.test.ts`(tmpdir 정리 누락)를 minor로 다시 지적했고, generator와 unit-tester가 `RESULT.partial.md`를 다시 덮어썼다. 여전히 메인 세션 결정 대기. 교훈: 부분 실행 결과 파일은 실행자마다 덮어쓰므로 마지막 실행자가 누구인지 기록한다.
+
+## T-16 · 상세 후속 질문(신청 기간)에 대행 불가 안내가 되풀이됨
+- Task#: T-16
+- Function#: FR-04
+- ERROR: Loop 2 e2e-tester minor (E-8 FAIL 경계선). serviceId=149200005007 상세에서 "저 이거 받을 수 있는 거 확정이죠?" 다음에 "신청 기간이 언제예요?"를 보내자 두 번째 답변에 "저는 신청을 대신해 드릴 수 없습니다"가 들어 있다. "확정하지 않으며" 쪽은 되풀이하지 않았다. (a) 확정 요구 질문은 PASS.
+- WHY: Loop 2 시점 원인 미확인(1회 표본, 비결정적 응답). Loop 3 generator는 프롬프트 4번 항목에 예외 (a)(b)(c)에 해당하지 않는 질문에는 앞선 답변에서 이미 말했더라도 덧붙이지 않는다는 문구가 없던 것을 원인으로 보고 보강했다.
+- FIX: Loop 3에서 `lib/ai/prompt.ts` 4번 항목 끝에 "(a), (b), (c)에 해당하지 않는 질문(신청 기간, 지원 내용, 신청 방법, 필요 서류)에는 앞서 이미 말했더라도 확정하지 않는다거나 대행하지 않는다는 말을 덧붙이지 않고 질문에만 답한다"를 추가하고 `tests/ai/prompt.test.ts`에 검사 3줄을 더했다. Loop 3 e2e-tester 실제 호출에서 "신청 기간이 언제예요?"에 "상시신청이라서 따로 마감일이 없습니다."로 답했고 되풀이가 없었다(E-8 PASS). unit-tester 부분 평가(Q05, Q06, Q09, Q20)도 위반 0건이다. 단 둘 다 1회 표본이라 `--repeat`로 반복 확인하지는 않았다. 교훈: 비결정적 AI 응답은 단일 표본으로 합격·불합격을 정하지 말고 반복 실행으로 확인한다.

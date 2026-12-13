@@ -16,6 +16,7 @@ import {
   CHAT_SEND_LABEL,
   CHAT_TITLE,
   chatServiceContextText,
+  DISCLAIMER,
 } from "../../components/messages";
 import { AnswerText } from "./AnswerText";
 
@@ -37,7 +38,7 @@ export function ChatScreen() {
   const [input, setInput] = useState("");
   const [serviceName, setServiceName] = useState<string | null>(null);
   const busy = status === "loading" || status === "streaming";
-  const endRef = useRef<HTMLDivElement>(null);
+  const logRef = useRef<HTMLDivElement>(null);
   const runId = useRef(0);
 
   useEffect(() => {
@@ -63,7 +64,9 @@ export function ChatScreen() {
   }, [serviceId]);
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ block: "end" });
+    // 대화 영역 안에서만 맨 아래로 내린다. 위쪽 안내문과 입력창은 화면에 그대로 둔다 (D-67).
+    const log = logRef.current;
+    if (log) log.scrollTop = log.scrollHeight;
   }, [history, pending, status]);
 
   async function run(next: ChatMessage[]) {
@@ -129,6 +132,10 @@ export function ChatScreen() {
 
   return (
     <section className="chat" data-testid="chat-area">
+      {/* 위쪽 고정 안내 (D-67). 아래쪽은 layout의 footer(D-63). 역할을 구분해 스크린리더가 둘을 같은 것으로 읽지 않게 한다. 포커스를 받지 않는다. */}
+      <div role="note" className="chat-top-notice" data-testid="chat-top-notice">
+        {DISCLAIMER}
+      </div>
       <div className="chat-head">
         <button type="button" className="chat-back" onClick={onBack}>
           {CHAT_BACK_LABEL}
@@ -137,7 +144,7 @@ export function ChatScreen() {
       </div>
       {serviceId && serviceName && <p className="chat-context">{chatServiceContextText(serviceName)}</p>}
 
-      <div className="chat-log" role="log" aria-busy={busy}>
+      <div ref={logRef} className="chat-log" role="log" aria-busy={busy}>
         {history.length === 0 && status === "idle" && <p className="chat-intro">{CHAT_INTRO_TEXT}</p>}
         {history.map((m, i) =>
           m.role === "user" ? (
@@ -157,7 +164,6 @@ export function ChatScreen() {
         )}
         {status === "loading" && <Loading />}
         {status === "error" && <ErrorNotice onRetry={onRetry} />}
-        <div ref={endRef} />
       </div>
 
       <form className="chat-form" onSubmit={onSubmit}>

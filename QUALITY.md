@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15h session-end 점검: build 통과, npm test 2회 모두 742/742, 54 파일, lint 출력 없음, tsc 오류 없음. T-15h 블록만 새로 계산했고 이전 블록 수치는 다시 계산하지 않았다)
+최종 갱신: 2026-12-13 (T-16 session-end 점검: build 통과, npm test 2회 모두 749/749, 55 파일, lint 출력 없음, tsc 오류 없음. T-16 블록만 새로 계산했고 이전 블록 수치는 다시 계산하지 않았다)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -163,3 +163,10 @@
 - Test stability: Stable (npm test 2회 연속 742/742, 54 파일)
 - Architecture boundaries: Compliant (scripts에 `@/` alias 없음, grep 확인. API 키는 --env-file로만 사용. lib/benefits 원복은 REPORT.md 근거이며 이번에 git status로 lib, app 변경 없음 확인)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음)
+
+## 상담 화면 안내문 위아래 고정과 프롬프트 변경 (T-16: app/chat/ChatScreen.tsx, app/globals.css, lib/ai/prompt.ts, tests/ai/prompt.test.ts, tests/review/t16-prompt.review.test.ts) (Quality: C) (Unknown 있음)
+- Verification passing: Partial (REPORT.md T-16 Loop 3: F01, F03, F04 pass, F02 not_verified. E-4 195px에서 입력창과 보내기 버튼이 스크롤 전에는 footer에 가려짐, 한계 수치는 사용자 판단 대기(열린 질문 5). verifier가 done 미선언, task는 in-progress. 이번 build, npm test 749/749 통과. 미확인: 실제 Claude 전체 25개 재실행)
+- Agent understandable: Yes (ChatScreen.tsx 191줄, prompt.ts 73줄, 레이아웃 변경은 ChatScreen.tsx와 globals.css 두 곳. wc -l 확인)
+- Test stability: Stable (npm test 2회 연속 749/749, 55 파일. 레이아웃은 렌더 테스트 없이 E2E 측정 근거)
+- Architecture boundaries: Compliant (scripts, lib에 `@/` alias 없음은 이전 grep 기준. 이번에는 app, lib, scripts의 console.log, debugger, TODO, FIXME 검색만 수행했고 결과는 scripts/collect.ts:11 한 건(의도된 집계 보고)뿐. 경계 grep은 이번에 다시 하지 않음)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결, REPORT.md T-16: scripts/ai-experiment.ts에 옛 프롬프트 4번 문장 잔존)

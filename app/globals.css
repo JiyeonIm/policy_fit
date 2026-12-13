@@ -495,6 +495,59 @@ a.btn--link {
   overflow-wrap: anywhere;
 }
 
+/* 상담 화면은 화면 높이에 맞춘다. 위 안내문, 입력창, 아래 안내문(footer)은 고정이고 대화 영역만 스크롤한다 (D-67).
+   너무 좁거나 낮아서 모두 들어가지 않으면 main이 스크롤한다. */
+.app-shell:has(.chat) {
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+}
+
+.app-main:has(.chat) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.chat {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 낮은 화면(가상 키보드가 열린 상태 등)에서는 아래 안내(footer)까지 고정하면 입력창 자리가 없다.
+   이때만 페이지 전체가 스크롤하고 위 안내는 계속 위에 붙어 있으며, 글자 크기는 줄이지 않는다. */
+@media (max-height: 520px) {
+  .app-shell:has(.chat) {
+    height: auto;
+    min-height: 100dvh;
+  }
+
+  .app-main:has(.chat) {
+    overflow-y: visible;
+  }
+
+  .app-main:has(.chat) .chat {
+    min-height: auto;
+  }
+
+  .chat .chat-log {
+    flex: none;
+    max-height: 24dvh;
+  }
+}
+
+.chat-top-notice {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--background);
+  color: var(--muted);
+  font-size: 1rem;
+}
+
 .chat-head {
   display: flex;
   flex-wrap: wrap;
@@ -518,9 +571,12 @@ a.btn--link {
 
 .chat-log {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 12px;
   min-width: 0;
+  min-height: 96px;
+  overflow-y: auto;
 }
 
 .chat-msg {

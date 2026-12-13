@@ -341,3 +341,15 @@ F01 | pass | 3 | COMPOUND.md의 "T-15h · checkSecrets가 빈 비밀값에서 �
 F02 | pass | 3 | 문제 없음
 F03 | pass | 3 | COMPOUND.md의 "T-15h · 범위 밖 lib/benefits 2개 파일의 `.ts` 확장자 import 변경" 참고 (원복 후 registerHooks로 해결)
 F04 | pass | 3 | 문제 없음. 4개 질문 실제 호출 위반 0건(Reviewer 3종 확인)
+
+## T-16 · 상담 화면 안내문 위아래 고정과 프롬프트의 안내 되풀이 줄이기
+- 판정: 완료(done)  (Loop 3회차 재판정, 2026-12-13: 사용자가 E-4 A안 허용과 열린 질문 1~5 확정, lint·tsc 오류 없음, npm test 55파일 749건 통과)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 17/17 (E-4는 사용자 허용), Reviewer 3종 PASS 3/3
+- (해소됨) 이전 중단 사유: 최대 Loop(3) 도달. E-4(195x600)에서 입력창·보내기 버튼이 스크롤 전에는 footer에 가려지고 main 스크롤 후에 닿음(위쪽 영역 28.5%, 가로 스크롤 없음). 기준 문구는 "스크롤 없이 닿을 수 있다"이고 한계 수치 초과는 사용자 판단(열린 질문 5)이라 verifier가 PASS로 단정하지 않음. 열린 질문 1~5도 사용자 확인 대기. 사람이 E-4 허용 여부를 정하면 done 선언 가능.
+
+기능 | State | Loop | 비고
+F01 | pass | 3 | S-2, S-3, E-1, E-2, E-7 PASS. COMPOUND.md의 "T-16 · 대화가 쌓이면 .chat-log가 스크롤하지 않고 입력창이 화면 밖으로 밀림" 참고
+F02 | pass | 3 | E-3, E-5, E-6 PASS. E-4는 195px 스크롤 전 입력창 가림, 스크롤 후 닿음(위 영역 28.5%)을 사용자가 A안으로 허용(2026-12-13). COMPOUND.md의 "T-16 · 낮은 뷰포트(키보드 모사 390x420)에서 입력창이 footer 아래로 가려짐" 참고
+F03 | pass | 3 | S-4, U-1~U-3 PASS. COMPOUND.md의 "T-16 · 옛 프롬프트 4번 문장이 scripts/ai-experiment.ts에 남음" 참고(minor)
+F04 | pass | 3 | U-4, U-5, E-8 PASS(1회 표본). COMPOUND.md의 "T-16 · 상세 후속 질문(신청 기간)에 대행 불가 안내가 되풀이됨" 참고
+F05 | pass | 3 | S-1 PASS (lint, tsc, build)
