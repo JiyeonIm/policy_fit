@@ -1,5 +1,5 @@
 # T-15d API: POST /api/chat (스트리밍, 검증, 레이트 리밋)
-- 상태: todo
+- 상태: in-progress
 - 의존: T-15c
 - 관련 문서: SPEC.md §5.1, §6.2, §8, DECISION.md D-25, D-39, D-59(3, 6), FR-04
 - 결정 완료: 제한 값은 DECISION.md D-60이다(IP당 분당 10회, 메시지 1,000자, `messages` 20개, 본문 20KB, 초과 시 400).
