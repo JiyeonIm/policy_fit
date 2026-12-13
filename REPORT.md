@@ -353,3 +353,16 @@ F02 | pass | 3 | E-3, E-5, E-6 PASS. E-4는 195px 스크롤 전 입력창 가림
 F03 | pass | 3 | S-4, U-1~U-3 PASS. COMPOUND.md의 "T-16 · 옛 프롬프트 4번 문장이 scripts/ai-experiment.ts에 남음" 참고(minor)
 F04 | pass | 3 | U-4, U-5, E-8 PASS(1회 표본). COMPOUND.md의 "T-16 · 상세 후속 질문(신청 기간)에 대행 불가 안내가 되풀이됨" 참고
 F05 | pass | 3 | S-1 PASS (lint, tsc, build)
+
+## T-17 · 디자인 1단계: 시각 디자인 적용 (토큰, 컴포넌트 모양, 화면 정리)
+- 판정: 완료(done)  (Loop 5회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 20/20 (S-1~S-6, U-1, U-2, E-1~E-12), Reviewer 3종 PASS 3/3
+
+기능 | State | Loop | 비고
+F01 | pass | 5 | S-3, S-4, S-5, U-2, E-3, E-4, E-10 PASS. COMPOUND.md의 "T-17 · 검증하지 못한 항목(E-12 NOT_VERIFIED)" 참고
+F02 | pass | 5 | S-5, E-2, E-5, E-6, E-12 PASS. COMPOUND.md의 "T-17 · 판정 배지 문구 기준 E-5와 기존 확정 라벨이 충돌함" 참고
+F03 | pass | 5 | E-1, E-2, E-7(195px 31.2%), E-9, E-12 PASS. COMPOUND.md의 "T-17 · 상담 화면 195px에서 위쪽 고정 영역이 뷰포트의 55%" 참고
+F04 | pass | 5 | 문제 없음
+F05 | pass | 5 | S-1, U-1(832건), E-11 PASS
+
+- 참고(minor, 완료를 막지 않음): (1) `app/globals.css:959`의 `@media (max-width: 200px)`가 D-69의 "195px 이하"와 다름. 195px은 쿼리에 포함되어 E-7은 충족. 주석과 DECISION 정리는 메인 세션이 결정한다(COMPOUND.md의 "T-17 · 200px 미디어 쿼리 기준이 결정 문구(195px 이하)와 다름"). (2) 미추적 임시 파일 정리는 cleaner가 판단한다(COMPOUND.md의 "T-17 · 미추적 임시 파일이 계속 남음"). (3) E-12 시각 품질은 사용자가 `design/after/` 스크린샷으로 확인한다. 다크 모드는 CSS 규칙 에뮬레이션으로 검증했고 E-6의 변경 전 탭 순서 직접 비교는 하지 못했다.

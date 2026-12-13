@@ -18,11 +18,9 @@ import {
 import { DataMissing } from "../components/DataMissing";
 import { ErrorNotice } from "../components/ErrorNotice";
 import { Loading } from "../components/Loading";
-import {
-  deadlineLine,
-  statusBadgeClass,
-  statusLabel,
-} from "../components/benefit-status";
+import { deadlineLine } from "../components/benefit-status";
+import { StatusBadge } from "../components/StatusBadge";
+import { StatusIcon } from "../components/StatusIcon";
 import { chatEntryUrl } from "../lib/chat/entry";
 import {
   CHAT_ENTRY_MAIN_LABEL,
@@ -263,7 +261,10 @@ function List({
         />
       )}
       {state === "ok" && items.length === 0 && (
-        <p className="status-box">{EMPTY_RESULT_TEXT}</p>
+        <p className="status-box">
+          <StatusIcon kind="empty" />
+          {EMPTY_RESULT_TEXT}
+        </p>
       )}
       {items.length > 0 && state !== "loading" && state !== "missing" && (
         <ul className="benefit-list">
@@ -287,12 +288,7 @@ function List({
                   aria-labelledby={`${base}-b ${base}-n`}
                   aria-describedby={describedBy || undefined}
                 >
-                  <span
-                    id={`${base}-b`}
-                    className={statusBadgeClass(it.status)}
-                  >
-                    {statusLabel(it.status)}
-                  </span>
+                  <StatusBadge status={it.status} id={`${base}-b`} />
                   <span id={`${base}-n`} className="benefit-name">
                     {it.name}
                   </span>

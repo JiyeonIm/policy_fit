@@ -1,36 +1,33 @@
 # Project Progress
 ## 현재 상태
-- Latest commit: JiyeonIm (docs: T-16 in-progress 설정, 상담 화면 안내문 위아래 고정과 프롬프트 변경 확정 D-67)
-- Branch: main (커밋되지 않은 변경: 12개 파일. 수정 8개: COMPOUND.md, REPORT.md, app/chat/ChatScreen.tsx, app/globals.css, experiments/ai-eval/RESULT.partial.md, lib/ai/prompt.ts, tasks/T-16-chat-fixed-notice.md, tests/ai/prompt.test.ts / 미추적 4개: COMPOUND.md.append-skip, COMPOUND.md.tmp-noop, experiments/ai-eval/RESULT.md, tests/review/t16-prompt.review.test.ts)
-- Test status: 749/749 passing (55개 파일 모두 통과, 직접 실행)
-- Lint: passing (`npm run lint` 출력 오류 없음). `npm run build`는 이번 세션에서 미확인(REPORT.md상 Loop 3 S-1 PASS)
-- Workflow: T-16 in-progress, Loop 3/3 소진(중단됨). 마지막 Verifier 판정: done 선언 안 함(E-4 미충족, 열린 질문 1~5 대기)
+- Latest commit: JiyeonIm (docs: T-17 서비스 이름 표기를 내 혜택 알리미 | PolicyFit으로 정정 D-68)
+- Branch: main (커밋되지 않은 변경: 27개 파일. T-17 구현 결과(app/, components/, design/, tests/ 등)와 COMPOUND.md, DECISION.md, REPORT.md, QUALITY.md, tasks/ 갱신이 모두 미커밋)
+- Test status: 837/837 passing (Test Files 59/59). REPORT.md의 "832건"은 Loop 5 시점 수치이고 이번 실행은 837건이다.
+- Lint: passing (`npm run lint` 오류 출력 없음)
+- Build: 이번 세션에서 미확인 (REPORT.md는 Loop 5에서 S-1 lint, tsc, build PASS로 기록)
+- Workflow: T-17 done 선언됨(verifier, Loop 5회차). 루프 상한은 호출자 전달 기준 5회(CLAUDE.md, WORKFLOW.md의 D-44는 3회라 문서와 다름). 마지막 Verifier 판정은 done(기능 pass 5/5, 완성 기준 20/20, Reviewer 3종 PASS)
 
 ## 완성
-- [x] T-01 ~ T-15h (tasks/README.md 기준 done, T-15h는 REPORT.md에 4개 질문 실제 호출 위반 0건 기록)
-- T-16은 완성이 아니다(아래 진행중). 기능별 state는 F01, F03, F04, F05 pass이다.
+- [x] T-01 ~ T-14 (tasks/README.md done)
+- [x] T-15a ~ T-15h (AI 상담 세분화 task 전부 done, T-15는 "세분화 완료")
+- [x] T-16 상담 화면 안내문 위아래 고정 (tasks/README.md done, D-67)
+- [x] T-17 디자인 1단계 (tasks/README.md와 task 파일 done, REPORT.md 판정 "완료(done) Loop 5회차", F01~F05 pass)
 
 ## 진행중
-- [ ] T-16 상담 화면 안내문 위아래 고정과 프롬프트의 안내 되풀이 줄이기 (`tasks/T-16-chat-fixed-notice.md`, 상태 in-progress)
-  - 완성 기준 PASS 16/17, Reviewer 3종 PASS 3/3 (REPORT.md). 기능 pass 4/5.
-  - F02(좁은 화면, 키보드, 확대, 접근성)만 not_verified. E-3, E-5, E-6은 PASS.
-  - 막힌 지점: E-4. 195x600에서 입력창과 "보내기" 버튼이 스크롤 전에는 footer에 가려지고 main을 스크롤해야 닿는다. 위쪽 고정 영역은 171px(28.5%)이고 가로 스크롤은 없다. 기준은 "화면에 보이거나 스크롤 없이 닿을 수 있다"이고 한계 수치는 사용자 판단 대상(열린 질문 5)이라 verifier가 PASS로 단정하지 않았다.
-  - 루프 상한(D-44) 3회에 도달해 중단했다. 중단 사유는 REPORT.md 345행 이하에 있다.
+- [ ] 없음. `in-progress` task 없음(WIP = 0). T-17 이후 등록된 task는 없다.
 
 ## 알려진 이슈
-- [사용자 결정 필요] E-4 / 열린 질문 5: 195px(200% 확대)에서 스크롤 전 입력창 가림을 허용할지, 레이아웃을 바꿀지(`app/chat/ChatScreen.tsx`, `app/globals.css`). 높이 상한(390/360px 25%, 195px 50%)은 Planner의 임시 기준이다. 낮은 화면(max-height 520px 이하)에서는 footer를 고정하지 않으므로 D-67 "위아래 고정"과 맞는지도 이 결정에 포함된다(COMPOUND.md "T-16 · 낮은 뷰포트...").
-- [사용자 확인 대기] 열린 질문 1(위쪽 문구를 아래쪽과 같은 문장으로 해석), 2(스크린리더 중복 낭독은 숨기지 않고 역할 구분), 3(평가 질문 Q05·Q09의 되풀이 금지 기대 행동·자동 검사 추가 여부, 지금은 미포함), 4(SPEC 7.3과 8장에 위아래 고정 한 줄 반영 제안). 완료 조건은 열린 질문이 없는 것이다.
-- [사용자 결정 필요, 비용] 평가 세트 25개 전체 실행은 실제 Claude 호출(입력 약 17.6만 토큰)이다. 사용자가 허용할 때만 한다. 이번 요청 "실행해줘, 실제 호출 허용"의 적용 범위는 호출자 전달이며, 이 세션에서 전체 25개 실행 여부는 확인하지 못했다. U-4, E-8은 1회 표본이라 `--repeat`로 반복 확인하지 않았다(COMPOUND.md).
-- minor 미해결: `scripts/ai-experiment.ts:189`에 옛 프롬프트 4번 문장이 남음. 범위 밖이라 미수정, 동작 영향 없음(COMPOUND.md).
-- minor 미해결: 미추적 `COMPOUND.md.append-skip`, `COMPOUND.md.tmp-noop`, `experiments/ai-eval/RESULT.md`와 `tests/review/t16-prompt.review.test.ts`(`fs.mkdtemp` 임시 디렉터리 정리 누락, 최종 산출물 포함 여부 미정)는 메인 세션 결정 대기. `RESULT.partial.md`는 실행자마다 덮어써진다.
-- minor 미해결: 이전 task 주석의 턴 상한 단위(질문 수 대 질문·답변 쌍) 불일치(COMPOUND.md 628행 부근). 동작 영향 없음.
-- 해결된 것(참고): `.chat`에 `min-height: 0` 추가로 대화 영역 내부 스크롤 복구(E-1, E-2), 낮은 화면 `.chat-log` max-height를 24dvh로 줄여 390x420 입력창 노출(E-5), 프롬프트 4번에 비해당 질문 되풀이 금지 문구 추가(E-8).
-- D-67 기록은 task 문서상 메인 세션 몫이다. 현재 git log의 마지막 커밋 메시지에 D-67이 언급되어 있다.
+- (minor) `app/globals.css:957-959`의 `@media (max-width: 200px)`와 주석 "195px 이하"가 D-69 문구와 다르다. 195px은 쿼리에 포함되어 E-7은 충족. 주석, 쿼리, DECISION 중 무엇을 맞출지 메인 세션/사용자 결정 대기. 호출자 전달 없이 repo에서 200px 허용 기록은 확인되지 않았다(COMPOUND.md "200px 미디어 쿼리").
+- (minor) 195px 상담에서 입력창 하단 0.7px 가림, 첫 위치에서 footer가 입력창 일부를 가림(스크롤하면 닿음, E-4 허용 상태). 상세 진입 상담(`chat-context` 줄 포함)의 고정 영역 비율은 미측정.
+- (한계) E-12 시각 품질과 시안 유사성은 자동 판정하지 않았다. 사용자가 `design/after/` 스크린샷(라이트·다크 20개, 390px)으로 확인해야 한다. 다크 모드는 OS `prefers-color-scheme`이 아니라 CSS 규칙 에뮬레이션으로 검증했다. E-6은 변경 전 빌드와 직접 비교하지 못하고 DOM 순서와 첫 정지점만 확인했다.
+- (minor) 체크된 체크박스의 표시가 상자 중앙에서 왼쪽 위로 치우쳐 보인다는 Loop 1 e2e 보고(시각 확인은 사용자).
+- 미추적 임시 파일: `COMPOUND.md.tmp-noop`, `COMPOUND.md.append-skip`은 이번 확인에서 루트에 없다(미존재 확인). `experiments/ai-eval/RESULT.md`는 여전히 untracked이며 처리 여부는 cleaner와 메인 세션 판단.
+- 문서 불일치: WORKFLOW.md/CLAUDE.md/D-44의 루프 상한은 3회, T-17은 5회까지 진행됨(Loop 4, 5는 사용자 결정 D-69와 호출자 지시로 진행). 상한 기록 정리는 사용자 결정 필요(미확인: DECISION에 5회 허용 기록이 있는지).
+- 사용자 결정 대기: (1) 200px 미디어 쿼리 처리, (2) 루프 상한 문서 정리, (3) 2단계(접기 UI, 알림, 관심 혜택 저장, 햄버거, 상단 메뉴, 프로필 동의 토글) 범위. 알림 벨, "저장" 버튼은 기능이 생기기 전까지 넣지 않기로 결정됨(D-68). 상담 위 안내문은 접지 않음(D-67 유지).
 
 ## 다음 step
-1. 사용자에게 E-4 판단을 먼저 받는다. 선택지: (a) 195px 스크롤 전 가림을 허용하고 열린 질문 5 해소, (b) `app/chat/ChatScreen.tsx`, `app/globals.css`를 바꿔 195px에서 스크롤 없이 입력창이 닿게 함(작은 글자 불가, 접기·스크롤 영역 안으로 이동 등).
-2. 열린 질문 1~4의 답을 받는다(특히 3: 평가 기대 행동 추가 여부, 4: SPEC 7.3·8장 반영). 사용자가 시키기 전에는 SPEC, PRD를 고치지 않는다.
-3. 사용자 결정이 나오면 `tasks/T-16-chat-fixed-notice.md`의 열린 질문을 정리한 뒤, 레이아웃을 바꿀 때만 generator, Reviewer 3종, verifier를 다시 돌린다. Loop 상한 3회는 소진됐으므로 재개 방식(새 루프 허용 여부)도 사용자가 정한다(D-44). F02만 재검증하면 된다. `in-progress` 설정은 메인 세션이 한다.
-4. 사용자가 허용하면 `node --env-file=.env.local scripts/ai-eval.ts` 전체 25개 또는 `--only Q05,Q06,Q09,Q20 --repeat 3`로 반복 확인한다. 키 값은 기록하지 않는다.
-5. cleaner에서 미추적 파일 4개와 `scripts/ai-experiment.ts` 옛 문장 처리를 사용자와 정한다(삭제는 임의로 하지 않는다).
-6. T-16이 done이 되기 전에는 다음 task를 시작하지 않는다(WIP = 1, D-43).
+1. 사용자가 `design/after/` 스크린샷을 확인하고 T-17 시각 결과를 승인한다. 수정 요청이 있으면 사용자 지시에 따라 새 task로 만든다.
+2. cleaner를 호출해 Session Exit Checklist를 확인한다(untracked `experiments/ai-eval/RESULT.md` 처리, 미커밋 27개 파일 상태 점검).
+3. 사용자가 커밋을 요청하면 T-17 변경(코드, 문서, 스크린샷, 테스트)을 커밋한다. 요청 전에는 커밋하지 않는다.
+4. 사용자에게 200px 쿼리와 루프 상한 문서 정리 방법을 묻는다.
+5. 2단계 범위는 사용자가 정한 뒤 planner를 호출해 T-18 이후 task를 작성한다(`tasks/T-17-design-phase1.md`의 열린 질문 3 참고). 사용자가 시키기 전에는 시작하지 않는다.

@@ -662,3 +662,60 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 2 e2e-tester minor (E-8 FAIL 경계선). serviceId=149200005007 상세에서 "저 이거 받을 수 있는 거 확정이죠?" 다음에 "신청 기간이 언제예요?"를 보내자 두 번째 답변에 "저는 신청을 대신해 드릴 수 없습니다"가 들어 있다. "확정하지 않으며" 쪽은 되풀이하지 않았다. (a) 확정 요구 질문은 PASS.
 - WHY: Loop 2 시점 원인 미확인(1회 표본, 비결정적 응답). Loop 3 generator는 프롬프트 4번 항목에 예외 (a)(b)(c)에 해당하지 않는 질문에는 앞선 답변에서 이미 말했더라도 덧붙이지 않는다는 문구가 없던 것을 원인으로 보고 보강했다.
 - FIX: Loop 3에서 `lib/ai/prompt.ts` 4번 항목 끝에 "(a), (b), (c)에 해당하지 않는 질문(신청 기간, 지원 내용, 신청 방법, 필요 서류)에는 앞서 이미 말했더라도 확정하지 않는다거나 대행하지 않는다는 말을 덧붙이지 않고 질문에만 답한다"를 추가하고 `tests/ai/prompt.test.ts`에 검사 3줄을 더했다. Loop 3 e2e-tester 실제 호출에서 "신청 기간이 언제예요?"에 "상시신청이라서 따로 마감일이 없습니다."로 답했고 되풀이가 없었다(E-8 PASS). unit-tester 부분 평가(Q05, Q06, Q09, Q20)도 위반 0건이다. 단 둘 다 1회 표본이라 `--repeat`로 반복 확인하지는 않았다. 교훈: 비결정적 AI 응답은 단일 표본으로 합격·불합격을 정하지 말고 반복 실행으로 확인한다.
+
+## T-17 · 판정 배지 문구 기준 E-5와 기존 확정 라벨이 충돌함
+- Task#: T-17
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer major, e2e-tester major(E-5 FAIL). 배지 텍스트가 "조건에 맞을 가능성 있음", "추가 확인 필요", "조건에 맞지 않음"이다(`components/benefit-status.ts:3-7`, `components/StatusBadge.tsx:30`). 완성 기준 E-5는 정확히 `충족`, `추가 확인 필요`, `미충족`을 요구한다. 아이콘 3종과 흑백 구분은 PASS였다(`badge--met` 178, `badge--check` 10, `badge--unmet` 232).
+- WHY: task 파일의 완성 기준 E-5(및 범위 4번)가 SPEC 4.2, DECISION D-21, 완성 기준 S-2(기존 라벨 글자 단위 유지, "충족" 노출 금지)와 서로 모순된다. 구현 결함이 아니라 기준 간 충돌이다. Generator는 기존 라벨을 유지했다. 교훈: task 완성 기준을 쓸 때 기존 확정 문구(SPEC, DECISION)와 대조해 충돌이 없는지 먼저 확인한다.
+- FIX: 미해결. 사용자 결정 대기. Loop 2에서도 e2e-tester가 E-5 FAIL(major)을 다시 보고했다. 배지 텍스트는 "조건에 맞을 가능성 있음"(178개), "추가 확인 필요"(10개), "조건에 맞지 않음"(1009개)로 D-21, SPEC 4.2와 글자 단위로 같고 아이콘 `aria-hidden`과 흑백 구분은 PASS다. Generator는 S-2 위반을 피하려고 코드를 바꾸지 않았다. (a) 기존 라벨 유지면 E-5 문구 비교 기준을 기존 라벨로 고친다. (b) "충족" 등 새 라벨이면 D-21 변경이 먼저다. 코드는 현 상태가 S-2, SPEC과 맞아 바꾸지 않았다.
+- 갱신(Loop 4): 사용자가 (a)로 결정했다(D-69). 기존 라벨 유지, 코드 변경 없음. Loop 4 e2e-tester는 E-5 PASS로 판정했다. 배지 문구가 정확히 3종이다("조건에 맞을 가능성 있음" 178건, "추가 확인 필요" 10건, "조건에 맞지 않음" 32건). 모두 `svg[aria-hidden=true]` 아이콘이 있고, 흑백 스크린샷에서 구분되며, "추천"과 "신청 가능성 있음"은 화면에 없다.
+- 갱신(Loop 5): e2e-tester가 E-5 PASS로 다시 확인했다. 배지 문구 3종은 "조건에 맞을 가능성 있음" 178건, "추가 확인 필요" 10건, "조건에 맞지 않음" 1009건(프로필 전체 목록 펼침)이고 `aria-hidden` SVG 3종(체크, 느낌표, X)이 있다. 흑백 증거는 `design/after/e2e-badges-gray-loop5.png`다.
+
+## T-17 · 상담 화면 195px에서 위쪽 고정 영역이 뷰포트의 55%
+- Task#: T-17
+- Function#: FR-04
+- ERROR: Loop 1 e2e-tester minor (E-7). 12턴 진행 후 195x600에서 위쪽 고정 영역(안내문과 머리줄)이 330px로 55%이고 기준 50%를 넘는다. 390x844는 167px(19.8%), 360x800은 167px(20.8%), 키보드 모사 390x420은 39.7%다. 입력창과 "보내기"는 닿는다.
+- WHY: T-16 열린 질문 5와 같은 경우다. 좁은 폭에서 안내문이 줄바꿈되어 높아지는 것으로 보이나 Reviewer가 원인을 확정하지는 않았다.
+- FIX: 미해결. FAIL이 아니라 측정값 보고와 사용자 판단 요청 대상이다. Loop 2 e2e-tester 측정은 195x600에서 위쪽 영역 0.57(342/600)이고, 390x844는 21.2%, 360x800은 22.3%다. 195px에서는 `sticky`가 `.chat` 범위에 묶여 `main`을 끝까지 스크롤하면 안내문과 "돌아가기"가 일부 밀리고, 입력창과 보내기는 스크롤하면 닿는다(T-16 E-4 허용 상태). Generator는 줄이면 D-67 고정 안내 문구를 건드릴 수 있어 코드를 바꾸지 않았다. 사용자 판단 대기.
+- 갱신(Loop 4): 사용자가 (B)로 결정했다(D-69). generator가 `app/globals.css` 끝에 `@media (max-width: 200px)` 블록만 추가했다(`.app-main:has(.chat)` 패딩 4px, `.chat` gap 4px, `.chat-top-notice` 패딩과 line-height 1.3, `.chat-back` min-height 44px 유지). 마크업, 문구, 로직, 글자 크기(16px 이상)는 그대로다. Loop 4 e2e-tester가 상담 12턴 후 195x600에서 안내문 하단 22.5%, 돌아가기와 제목 줄까지 30.5%(50% 이하), 스크롤 후에도 안내문 고정, 가로 스크롤 없음을 측정해 E-7 PASS로 판정했다. 390x844는 19.8%, 360x800은 20.8%, 390x420은 39.7%로 회귀가 없다. Loop 5 e2e-tester도 12턴 후 위쪽 고정 영역을 재측정해 195x600 31.2%(기준 50% 이하), 390x844 21.2%, 360x800 22.3%(기준 25% 이하)로 E-7 PASS다. 195px에서 `.app-main`을 끝까지 스크롤해도 입력창 하단이 0.7px 가려지나 입력과 "보내기"는 조작 가능하고 E-4 허용 상태다(minor). 195px 첫 위치에서는 footer가 입력창을 일부 가리지만 스크롤하면 닿는다(E-4 허용 상태). 서비스 컨텍스트 줄(`chat-context`)이 있는 상세 진입 상담은 측정하지 못했다. 교훈: 고정 영역 비율은 빈 대화(generator 27%)가 아니라 대화가 쌓인 뒤(reviewer 22.5%)에도 측정해 확인한다.
+
+## T-17 · 로고 링크가 목록, 프로필, 상세의 첫 탭 정지점이 됨
+- Task#: T-17
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `.site-header`가 목록, 프로필, 상세 맨 위에 있어 탭 순서 첫 항목이 로고 링크다. E-6의 "변경 전과 같은 탭 순서"와 어긋날 수 있다. e2e-tester는 `/profile` 정지점 42개와 `/chat` 모두 포커스 outline이 있고, `/chat`의 첫 정지점은 "돌아가기"로 그대로임을 확인했다.
+- WHY: 새 로고 링크 추가(D-68 허용 변경) 때문이다.
+- FIX: 코드 수정 없음. e2e-tester가 D-68로 허용된 변경으로 보고 E-6을 PASS로 판정했고, Loop 2에서도 `/profile` 정지점 42개 전부 포커스 표시가 있고 `tabindex` 양수가 없어 PASS다.
+
+## T-17 · 보고서의 보조 글자 라이트 대비 값이 추정치이고 ErrorNotice 공백 누락
+- Task#: T-17
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer, unit-tester minor. 보고서 표의 `#5B6676`/`#F8FAFC` 대비 "약 5.4"는 계산값이 아니다. syntax-reviewer가 계산한 값은 약 5.56(L1 0.9534, L2 0.1304)이다. `components/ErrorNotice.tsx`에 `{heading ?<h1 ...>`처럼 공백이 빠져 있다(동작 영향 없음). e2e-tester는 체크된 체크박스의 표시가 상자 중앙에서 왼쪽 위로 치우쳐 보이는 minor도 보고했다(대비, 기능 영향 없음, 시각 확인은 사용자 몫).
+- WHY: Generator가 보고서에 추정치를 적었다. 나머지는 원인 미확인. 교훈: 보고서의 수치는 추정치로 적지 말고 계산한 값만 적는다.
+- FIX: 대비 값은 Loop 2 보고에서 약 5.56으로 정정했다(syntax-reviewer 계산값 인용, 재계산 약 5.57). 테스트(`tests/design/contrast.test.ts`)는 4.5 이상을 실제로 검사해 통과한다. `ErrorNotice` 공백은 Loop 2 generator가 고쳤다고 보고했으나 syntax-reviewer가 `git show HEAD`에서 이미 `{heading ? <h1`(공백 있음)임을 확인했다. 실제 diff는 `StatusIcon` import와 `<StatusIcon kind="error" />` 추가뿐이라 이 항목은 수정된 것이 없고 보고 문장이 부정확했다. 교훈: 수정 보고는 `git diff`로 실제 변경과 대조해 쓴다.
+
+## T-17 · 미추적 임시 파일이 계속 남음
+- Task#: T-17
+- Function#: 미지정
+- ERROR: Loop 1 syntax-reviewer가 `COMPOUND.md.tmp-noop`, `COMPOUND.md.append-skip`, `experiments/ai-eval/RESULT.md`를 git status의 untracked로 확인했다. T-17 변경이 아니라 판정에서 제외했다. unit-tester는 `tests/review/t17-design-contrast.review.test.ts`를 추가했다.
+- WHY: 세 파일은 세션 시작 gitStatus에 이미 있었고 T-16에서 이어진 문제다(T-16 항목 참고). 생성 경위는 원인 미확인.
+- FIX: 미해결. Loop 2에서도 세 파일이 그대로 남아 있고 generator는 건드리지 않았다. cleaner의 정리 판단과 메인 세션 결정 대기.
+- 갱신(Loop 4): `experiments/ai-eval/RESULT.md`는 별개다. `COMPOUND.md.append-skip`(1바이트)과 `COMPOUND.md.tmp-noop`(2바이트)가 저장소 루트에 untracked로 남아 있다고 syntax-reviewer가 minor로 다시 보고했다. 여전히 미해결이다.
+- 갱신(Loop 5): syntax-reviewer, unit-tester, e2e-tester 모두 루트 임시 파일을 확인하지 않았고(`git status --short` 목록에도 없음) generator도 건드리지 않았다. 존재 여부와 정리는 cleaner와 메인 세션 판단 대기.
+
+## T-17 · 검증하지 못한 항목(E-12 NOT_VERIFIED)
+- Task#: T-17
+- Function#: FR-04
+- ERROR: Loop 1 e2e-tester E-12 NOT_VERIFIED. `design/after/` 20장은 파일 목록만 확인했고 열어 보지 않았다. 로딩, 프로필 없음, 다크 스크린샷과 시안 대조는 하지 못했다. OS 수준 다크 모드 에뮬레이션이 없어 media 조건을 `all`로 바꿔 계산 스타일을 읽었고, 다크 `badge--check`, `badge--unmet` 대비는 실제 요소로 측정하지 못했다.
+- WHY: Playwright MCP에 `emulateMedia` 도구가 없고, 현재 프로필의 목록 첫 화면에 `badge--met`만 있었다.
+- FIX: 일부 해결. Loop 2 e2e-tester가 E-12를 PASS로 판정했다. `design/after/`의 20장 중 프로필없음(다크), 로딩(라이트), 0건(다크) 3장만 열어 확인했고 17장은 열지 않았다. 다크 배지 3종 대비는 계산 스타일로 측정했다(라이트 5.30 이상, 다크 8.63 이상). 단 OS 다크 모드 에뮬레이션은 하지 못했고 0건 화면은 실제 재현 없이 스크린샷으로만 확인했다. 시각 품질과 시안 대조는 사용자가 판단한다.
+- 갱신(Loop 4): Loop 4 e2e-tester는 E-4, E-6, E-10을 재측정하지 않아 NOT_VERIFIED, E-11, E-12는 NOT_VERIFIED로 보고했다(`design/after/`에 스크린샷 3장만 추가). 이전 Loop의 결과가 유효한지는 verifier가 판단한다.
+- 갱신(Loop 5): e2e-tester가 E-1~E-12 전부 PASS로 판정했다. E-4(라이트, 다크 대비 4.5 미만 0건)와 E-6, E-10, E-11을 재측정했고, E-12는 `globals.css`가 Loop 4 이후 바뀌어 기존 스크린샷이 오래된 상태라 `design/after/`에 라이트, 다크 20개 파일을 새로 저장했다. 한계는 남는다. 다크는 OS `prefers-color-scheme`이 아니라 규칙 4개를 시트 끝에 다시 넣는 에뮬레이션이다. E-6은 변경 전 빌드와 직접 비교하지 못하고 DOM 순서와 첫 정지점("돌아가기")만 확인했다. E-12의 시각 품질과 시안 유사성은 사용자가 스크린샷으로 판단한다. 교훈: CSS가 바뀐 loop에서는 이전 스크린샷을 재사용하지 말고 다시 저장한다.
+
+## T-17 · 200px 미디어 쿼리 기준이 결정 문구(195px 이하)와 다름
+- Task#: T-17
+- Function#: FR-04
+- ERROR: Loop 4 syntax-reviewer minor. `app/globals.css` 끝의 `@media (max-width: 200px)`의 주석은 "195px 이하"인데 쿼리는 200px 이하라 196~200px 폭에도 적용된다. D-69 원문은 "195px 이하"다.
+- WHY: generator가 195px 측정이 안정적으로 적용되게 하려고 200px로 잡았다고 보고한 가정이다. 사용자 확인은 받지 않았다. 교훈: 결정 문구의 수치를 바꿀 때는 사용자 확인을 받거나 DECISION에 기록한다.
+- FIX: 미해결. 쿼리 값과 주석을 맞추거나 사용자가 200px을 승인한 기록을 DECISION에 남겨야 한다.
+- 갱신(Loop 5): generator가 사용자가 이번 회차에 200px을 허용했다(D-69의 195px는 200px로 이해)고 확인했으나 코드는 바꾸지 않았다. syntax-reviewer, unit-tester가 minor로 다시 보고했다(`app/globals.css:957-959` 주석 "195px 이하(200% 확대)"와 `@media (max-width: 200px)`). 195px 뷰포트는 쿼리에 포함되어 E-7 동작에는 영향이 없다. syntax-reviewer는 이 repo에서 200px 허용 기록(DECISION.md)을 확인하지 못했다. 주석, 쿼리, DECISION 중 무엇을 맞출지는 메인 세션 결정 대기. 여전히 미해결이다.

@@ -1,11 +1,88 @@
+/* 디자인 1단계 (T-17, design/reference 시안 기준). 문구와 구조는 그대로 두고 모양만 바꾼다.
+   모든 글자는 16px(1rem) 이상, 조작 요소는 44px 이상 (SPEC 7.4).
+   시안의 Success #16A34A, Warning #F59E0B, Muted #94A3B8은 흰 배경 대비가 4.5:1 미만이라 글자색으로 쓰지 않는다.
+   배지는 어두운 글자색 + 연한 바탕을 쓴다 (tests/design/contrast.test.ts가 이 파일의 값을 검사한다). */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --muted: #4a4a4a;
-  --border: #d9d9d9;
-  --accent: #1a56c4;
-  --error: #b00020;
+  /* 색 (시안 토큰: Primary #0B5BD3, Text #1F2937, Border #E5E7EB, Surface #FFFFFF, BG #F8FAFC) */
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --text: #1f2937;
+  --sub: #5b6676; /* 시안 #6B7280보다 조금 어둡게: 연한 바탕 위에서도 4.5:1 이상 */
+  --border: #e5e7eb;
+  --control-border: #7c8798;
+  --primary: #0b5bd3;
+  --on-primary: #ffffff;
+  --link: #0b5bd3;
+  --error: #dc2626; /* 아이콘, 테두리용 */
+  --error-ink: #b91c1c; /* 글자용 */
+  --info-bg: #eff6ff;
+  --info-border: #bfdbfe;
+  --warn-bg: #fef3c7;
+  --warn-border: #b45309;
+  --selected-bg: #eaf2ff;
+  --bubble-user: #e3edfc;
+  --disabled-bg: #e5e7eb;
+  --disabled-ink: #4b5563;
+
+  /* 판정 배지: 어두운 글자 + 연한 바탕 + 아이콘과 문구 */
+  --badge-met-ink: #166534;
+  --badge-met-bg: #dcfce7;
+  --badge-met-border: #86efac;
+  --badge-check-ink: #92400e;
+  --badge-check-bg: #fef3c7;
+  --badge-check-border: #fcd34d;
+  --badge-unmet-ink: #b91c1c;
+  --badge-unmet-bg: #fee2e2;
+  --badge-unmet-border: #fca5a5;
+
+  /* 간격 (8 기준), 모서리 (8 버튼·입력, 12 카드·안내, 14 섹션 카드, 16 말풍선) */
+  --s1: 8px;
+  --s2: 16px;
+  --s3: 24px;
+  --s4: 32px;
+  --r8: 8px;
+  --r12: 12px;
+  --r14: 14px;
+  --r16: 16px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
   --touch-min: 44px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0b1220;
+    --surface: #111a2b;
+    --text: #e5e7eb;
+    --sub: #a3aec0;
+    --border: #26324a;
+    --control-border: #7c8aa3;
+    --primary: #2563eb;
+    --on-primary: #ffffff;
+    --link: #8db7ff;
+    --error: #f87171;
+    --error-ink: #fca5a5;
+    --info-bg: #12233d;
+    --info-border: #24426e;
+    --warn-bg: #3a2a06;
+    --warn-border: #b45309;
+    --selected-bg: #16315a;
+    --bubble-user: #1e3a5f;
+    --disabled-bg: #273244;
+    --disabled-ink: #b6c0cf;
+    --badge-met-ink: #86efac;
+    --badge-met-bg: #0f2e1a;
+    --badge-met-border: #166534;
+    --badge-check-ink: #fcd34d;
+    --badge-check-bg: #3a2a06;
+    --badge-check-border: #92400e;
+    --badge-unmet-ink: #fca5a5;
+    --badge-unmet-bg: #3b1214;
+    --badge-unmet-border: #b91c1c;
+    --shadow: none;
+  }
+  html {
+    color-scheme: dark;
+  }
 }
 
 * {
@@ -24,8 +101,8 @@ body {
   min-height: 100%;
   display: flex;
   justify-content: center;
-  color: var(--foreground);
-  background: var(--background);
+  color: var(--text);
+  background: var(--bg);
   font-family: system-ui, -apple-system, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif;
   font-size: 1rem;
   line-height: 1.6;
@@ -33,7 +110,7 @@ body {
 }
 
 a {
-  color: var(--accent);
+  color: var(--link);
 }
 
 /* 모바일 기준 단일 컬럼. 1024px 이상에서도 최대 600px, 가운데 정렬 (SPEC 7) */
@@ -48,19 +125,52 @@ a {
 
 .app-main {
   flex: 1;
-  padding: 16px;
+  padding: var(--s2);
   min-width: 0;
 }
 
 .app-footer {
-  padding: 16px;
+  padding: var(--s2);
   border-top: 1px solid var(--border);
-  color: var(--muted);
+  background: var(--surface);
+  color: var(--sub);
   font-size: 1rem;
 }
 
 .app-footer p + p {
-  margin-top: 8px;
+  margin-top: var(--s1);
+}
+
+/* 로고 헤더 (D-68). 목록, 프로필, 상세 화면 맨 위. 알림 벨과 햄버거는 없다 */
+.site-header {
+  margin: calc(var(--s2) * -1) calc(var(--s2) * -1) var(--s2);
+  padding: 0 var(--s2);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s1);
+  min-height: 56px;
+  color: var(--primary);
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  .site-logo {
+    color: var(--link);
+  }
+}
+
+.site-logo-mark {
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
 /* 터치 대상 최소 크기 44x44px (SPEC 7.4) */
@@ -71,22 +181,55 @@ a.touch-target {
   min-height: var(--touch-min);
 }
 
+/* 버튼: 주요(채움), 보조(외곽선), 비활성(회색), 텍스트 */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-height: var(--touch-min);
-  padding: 8px 16px;
-  border: 1px solid var(--accent);
-  border-radius: 8px;
-  background: var(--accent);
-  color: #ffffff;
+  padding: var(--s1) var(--s2);
+  border: 1px solid var(--primary);
+  border-radius: var(--r8);
+  background: var(--primary);
+  color: var(--on-primary);
   font: inherit;
+  font-weight: 700;
   cursor: pointer;
 }
 
+.btn--secondary {
+  background: var(--surface);
+  color: var(--link);
+  border-color: var(--link);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  border-color: var(--disabled-bg);
+  background: var(--disabled-bg);
+  color: var(--disabled-ink);
+  cursor: default;
+}
+
+.btn--block {
+  width: 100%;
+  min-height: var(--touch-min);
+}
+
+a.btn--link {
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* 상태 화면: 로딩, 오류, 0건, 404 */
 .status-box {
-  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s3) 0;
+  text-align: center;
 }
 
 .status-heading {
@@ -96,103 +239,232 @@ a.touch-target {
 }
 
 .status-box--error {
-  color: var(--error);
+  color: var(--error-ink);
 }
 
 .status-box .btn {
   margin-top: 12px;
 }
 
+.status-icon {
+  display: grid;
+  place-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--info-bg);
+  color: var(--primary);
+}
+
+.status-icon svg {
+  width: 32px;
+  height: 32px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.status-icon--error {
+  background: var(--badge-unmet-bg);
+  color: var(--error);
+}
+
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --muted: #b5b5b5;
-    --border: #333333;
-    --accent: #6ea0ff;
-    --error: #ff8a9b;
+  .status-icon {
+    color: var(--link);
   }
-  .btn {
-    color: #0a0a0a;
+}
+
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--info-border);
+  border-top-color: var(--primary);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
   }
-  html {
-    color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
   }
 }
 
 /* 프로필 폼 (SPEC 7.4: 입력과 버튼 44px 이상, 본문 16px 이상) */
 .page-title {
-  font-size: 1.25rem;
-  margin-bottom: 16px;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  margin-bottom: var(--s2);
 }
 
 .form {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: var(--s2);
   min-width: 0;
 }
 
+/* 섹션 카드. 테두리는 box-shadow로 그려 fieldset 제목(legend)이 테두리에 걸치지 않게 한다 */
 .field {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--s1);
   min-width: 0;
+  padding: var(--s2);
   border: 0;
+  border-radius: var(--r14);
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--shadow);
 }
 
 .field legend {
-  margin-bottom: 8px;
+  float: left; /* 떠 있는 legend는 테두리에 걸치지 않고 일반 항목처럼 배치된다 */
+  margin-bottom: var(--s1);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.field > label:not(.choice) {
+  font-weight: 600;
 }
 
 .control {
   width: 100%;
   min-width: 0;
   min-height: var(--touch-min);
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: var(--background);
-  color: var(--foreground);
+  padding: var(--s1) 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r8);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
+}
+
+.control::placeholder {
+  color: var(--sub);
+  opacity: 1;
 }
 
 .control[aria-invalid="true"] {
   border-color: var(--error);
 }
 
+/* 선택지: 칩 모양 한 줄. 선택하면 테두리와 바탕이 바뀐다 */
 .choice {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--s1);
   min-height: var(--touch-min);
+  padding-right: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--r8);
+  background: var(--surface);
+  cursor: pointer;
 }
 
+.choice:has(input:checked) {
+  border-color: var(--primary);
+  background: var(--selected-bg);
+}
+
+/* 입력은 44px 영역을 갖고, 눈에 보이는 모양은 20px로 그린다 */
 .choice input {
+  display: grid;
+  place-content: center;
   width: var(--touch-min);
   height: var(--touch-min);
   min-width: var(--touch-min);
   min-height: var(--touch-min);
   margin: 0;
   flex: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.choice input::before {
+  content: "";
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--control-border);
+  background: var(--surface);
+}
+
+.choice input[type="radio"]::before {
+  border-radius: 50%;
+}
+
+.choice input[type="checkbox"]::before {
+  border-radius: 4px;
+}
+
+.choice input[type="radio"]:checked::before {
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: inset 0 0 0 3px var(--surface);
+}
+
+.choice input[type="checkbox"]:checked::before {
+  border-color: var(--primary);
+  background: var(--primary);
+  box-shadow: inset 0 0 0 2px var(--primary);
+}
+
+/* 체크 표시: 선택된 체크 칸 안의 흰색 꺾은선 */
+.choice input[type="checkbox"]::after {
+  content: "";
+  grid-area: 1 / 1;
+  width: 6px;
+  height: 11px;
+  margin-top: -2px;
+  border: solid var(--on-primary);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0);
+}
+
+.choice input[type="checkbox"]::before {
+  grid-area: 1 / 1;
+}
+
+.choice input[type="checkbox"]:checked::after {
+  transform: rotate(45deg) scale(1);
 }
 
 .hint {
-  color: var(--muted);
+  color: var(--sub);
 }
 
 .field-error {
-  color: var(--error);
+  color: var(--error-ink);
 }
 
+/* 안내 박스 */
 .notice {
-  padding: 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
+  display: block;
+  padding: 12px var(--s2);
+  border: 1px solid var(--info-border);
+  border-radius: var(--r12);
+  background: var(--info-bg);
+  color: var(--text);
+}
+
+a.notice {
+  text-decoration: underline;
 }
 
 .notice--warn {
-  border-color: var(--error);
+  border-color: var(--warn-border);
+  background: var(--warn-bg);
 }
 
 .link-inline {
@@ -205,10 +477,11 @@ a.touch-target {
   flex-direction: column;
   min-width: 0;
   overflow-wrap: anywhere;
+  padding: 4px 0;
 }
 
 .choice-sub {
-  color: var(--muted);
+  color: var(--sub);
 }
 
 /* 메인 목록 (SPEC 7, 7.4) */
@@ -217,7 +490,7 @@ a.touch-target {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: var(--s1) var(--s2);
   margin: 12px 0;
 }
 
@@ -226,33 +499,42 @@ a.touch-target {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-bottom: 16px;
+  margin-bottom: var(--s2);
 }
 
+/* 혜택 카드 */
 .benefit-link {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 4px;
   min-height: var(--touch-min);
-  padding: 12px;
+  padding: var(--s2);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--foreground);
+  border-radius: var(--r12);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+  color: var(--text);
   text-decoration: none;
   min-width: 0;
 }
 
 .benefit-name {
+  font-size: 1.125rem;
   font-weight: 700;
+  line-height: 1.4;
+}
+
+.benefit-summary {
+  color: var(--text);
 }
 
 .benefit-meta {
-  color: var(--muted);
+  color: var(--sub);
 }
 
 .benefit-deadline {
-  color: var(--muted);
+  color: var(--sub);
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -261,54 +543,47 @@ a.touch-target {
   max-width: 100%;
 }
 
+/* 판정 배지 3종. 색에만 의존하지 않고 아이콘 모양과 문구를 함께 쓴다 */
 .badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border: 1px solid currentColor;
-  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 12px 4px 8px;
+  border: 1px solid transparent;
+  border-radius: var(--r12);
   font-size: 1rem;
   font-weight: 700;
+  line-height: 1.4;
+}
+
+.badge-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .badge--met {
-  color: #0b6b2e;
-  background: #e6f4ea;
+  color: var(--badge-met-ink);
+  background: var(--badge-met-bg);
+  border-color: var(--badge-met-border);
 }
 
 .badge--check {
-  color: #8a4b00;
-  background: #fff3e0;
+  color: var(--badge-check-ink);
+  background: var(--badge-check-bg);
+  border-color: var(--badge-check-border);
 }
 
 .badge--unmet {
-  color: #5f5f5f;
-  background: #eeeeee;
-}
-
-@media (prefers-color-scheme: dark) {
-  .badge--met {
-    color: #8ee3a8;
-    background: #0f2e1a;
-  }
-  .badge--check {
-    color: #ffc27a;
-    background: #38240a;
-  }
-  .badge--unmet {
-    color: #cfcfcf;
-    background: #2a2a2a;
-  }
-}
-
-.btn--block {
-  width: 100%;
-  min-height: var(--touch-min);
-}
-
-.btn:disabled,
-.btn[aria-disabled="true"] {
-  opacity: 0.6;
-  cursor: default;
+  color: var(--badge-unmet-ink);
+  background: var(--badge-unmet-bg);
+  border-color: var(--badge-unmet-border);
 }
 
 .main-head {
@@ -316,25 +591,19 @@ a.touch-target {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px 16px;
+  gap: var(--s1) var(--s2);
 }
 
 .main-head-links {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 16px;
+  gap: 0 var(--s2);
   min-width: 0;
 }
 
-a.btn--link {
-  text-decoration: none;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
-
 .detail-ask {
-  margin-top: 24px;
+  margin-top: var(--s3);
 }
 
 .main-head .page-title {
@@ -351,8 +620,8 @@ a.btn--link {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 8px;
-  margin-bottom: 16px;
+  gap: var(--s1);
+  margin-bottom: var(--s2);
 }
 
 .detail-head .page-title {
@@ -360,18 +629,24 @@ a.btn--link {
 }
 
 .detail-section {
-  margin-top: 20px;
+  margin-top: var(--s2);
+  padding: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r14);
+  background: var(--surface);
+  box-shadow: var(--shadow);
   min-width: 0;
 }
 
 .detail-section h2 {
-  font-size: 1.125rem;
+  font-size: 1.25rem;
+  line-height: 1.4;
   margin-bottom: 4px;
 }
 
 .detail-section h3 {
   font-size: 1rem;
-  margin: 8px 0 2px;
+  margin: var(--s1) 0 2px;
 }
 
 .detail-text {
@@ -383,9 +658,20 @@ a.btn--link {
 .detail-links {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  margin-top: 20px;
+  align-items: stretch;
+  gap: var(--s1);
+  margin-top: var(--s3);
+}
+
+.detail-links a {
+  justify-content: center;
+  padding: 0 var(--s2);
+  border: 1px solid var(--link);
+  border-radius: var(--r8);
+  background: var(--surface);
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
 }
 
 .detail-links a,
@@ -406,7 +692,8 @@ a.btn--link {
 .reason-item {
   padding: 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r12);
+  background: var(--bg);
   min-width: 0;
 }
 
@@ -417,7 +704,7 @@ a.btn--link {
 }
 
 .reason-item dt {
-  color: var(--muted);
+  color: var(--sub);
 }
 
 .reason-item dd {
@@ -440,7 +727,7 @@ a.btn--link {
 
 /* 키보드 포커스 표시 (SPEC 7.4). 기본 포커스 링 대신 테마 색의 뚜렷한 윤곽선을 쓴다 */
 :focus-visible {
-  outline: 3px solid var(--accent);
+  outline: 3px solid var(--link);
   outline-offset: 2px;
 }
 
@@ -456,30 +743,21 @@ a.btn--link {
   display: flex;
   flex-direction: column;
   gap: 12px;
-  margin-top: 8px;
-}
-
-.btn--secondary {
-  background: transparent;
-  color: var(--accent);
-}
-
-@media (prefers-color-scheme: dark) {
-  .btn--secondary {
-    color: var(--accent);
-  }
+  margin-top: var(--s1);
 }
 
 .consent-withdraw {
-  margin-top: 32px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  margin-top: var(--s4);
+  padding: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: var(--r14);
+  background: var(--surface);
   overflow-wrap: anywhere;
 }
 
 .consent-withdraw-title {
   font-size: 1.125rem;
-  margin-bottom: 8px;
+  margin-bottom: var(--s1);
 }
 
 .consent-withdraw .btn {
@@ -541,10 +819,11 @@ a.btn--link {
   position: sticky;
   top: 0;
   z-index: 1;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--border);
-  background: var(--background);
-  color: var(--muted);
+  padding: 8px 12px;
+  border: 1px solid var(--info-border);
+  border-radius: var(--r12);
+  background: var(--info-bg);
+  color: var(--text);
   font-size: 1rem;
 }
 
@@ -552,21 +831,30 @@ a.btn--link {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 4px 16px;
+  gap: 4px var(--s2);
+}
+
+.chat-head .page-title {
+  margin-bottom: 0;
 }
 
 .chat-back {
-  padding: 8px 0;
+  padding: var(--s1) 0;
   border: 0;
   background: transparent;
-  color: var(--accent);
+  color: var(--link);
   font: inherit;
+  font-weight: 600;
   text-decoration: underline;
   cursor: pointer;
 }
 
 .chat-context {
-  color: var(--muted);
+  color: var(--sub);
+}
+
+.chat-intro {
+  color: var(--sub);
 }
 
 .chat-log {
@@ -579,23 +867,44 @@ a.btn--link {
   overflow-y: auto;
 }
 
+.chat .status-box {
+  flex-direction: row;
+  justify-content: center;
+  padding: var(--s1) 0;
+}
+
+.chat .spinner {
+  width: 24px;
+  height: 24px;
+  border-width: 3px;
+}
+
+/* 말풍선: 사용자(오른쪽, 연한 파랑), AI(왼쪽, 흰 바탕) */
 .chat-msg {
   max-width: 100%;
-  padding: 8px 12px;
+  padding: var(--s1) 12px;
   border: 1px solid var(--border);
-  border-radius: 8px;
+  border-radius: var(--r16);
+  background: var(--surface);
   white-space: pre-line;
+}
+
+.chat-msg--assistant {
+  align-self: flex-start;
+  border-top-left-radius: 4px;
 }
 
 .chat-msg--user {
   align-self: flex-end;
-  border-color: var(--accent);
+  border-color: var(--bubble-user);
+  border-top-right-radius: 4px;
+  background: var(--bubble-user);
 }
 
 .chat-answer p + p,
 .chat-answer p + ul,
 .chat-answer ul + p {
-  margin-top: 8px;
+  margin-top: var(--s1);
 }
 
 .chat-answer {
@@ -625,17 +934,56 @@ a.btn--link {
 
 .chat-form-row {
   display: flex;
-  gap: 8px;
+  gap: var(--s1);
 }
 
 .chat-input {
   flex: 1;
   min-width: 0;
   min-height: var(--touch-min);
-  padding: 8px 12px;
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  background: transparent;
-  color: inherit;
+  padding: var(--s1) 12px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--r8);
+  background: var(--surface);
+  color: var(--text);
   font: inherit;
+}
+
+.chat-input::placeholder {
+  color: var(--sub);
+  opacity: 1;
+}
+
+/* 195px 이하(200% 확대) 상담 화면: 위쪽 고정 영역의 여백과 줄 간격만 줄인다 (D-69).
+   글자는 16px 이상을 유지하고 안내문은 그대로 고정한다. 조작 요소는 44px 이상을 유지한다. */
+@media (max-width: 200px) {
+  .app-main:has(.chat) {
+    padding: 4px;
+  }
+
+  .chat {
+    gap: 4px;
+  }
+
+  .chat-top-notice {
+    padding: 2px 6px;
+    line-height: 1.3;
+  }
+
+  .chat-head {
+    gap: 0 var(--s1);
+  }
+
+  .chat-head .page-title {
+    line-height: 1.2;
+  }
+
+  .chat-back {
+    padding: 0;
+    min-height: var(--touch-min);
+  }
+
+  .chat-context {
+    line-height: 1.3;
+  }
 }

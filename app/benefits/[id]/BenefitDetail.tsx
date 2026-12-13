@@ -14,7 +14,8 @@ import { buildDetailView } from "../../../lib/benefits/detail-view";
 import { DataMissing } from "../../../components/DataMissing";
 import { ErrorNotice } from "../../../components/ErrorNotice";
 import { Loading } from "../../../components/Loading";
-import { statusBadgeClass, statusLabel } from "../../../components/benefit-status";
+import { StatusBadge } from "../../../components/StatusBadge";
+import { StatusIcon } from "../../../components/StatusIcon";
 import { chatEntryUrl } from "../../../lib/chat/entry";
 import {
   APPLY_LINK_LABEL,
@@ -152,6 +153,7 @@ function LoadedDetail({ id }: { id: string }) {
       {state.kind === "error" && <ErrorNotice heading onRetry={() => void load(profile)} />}
       {state.kind === "notfound" && (
         <div className="status-box">
+          <StatusIcon kind="notfound" />
           <h1 className="status-heading">{NOT_FOUND_TEXT}</h1>
           <Link href="/" className="touch-target link-inline">
             {BACK_TO_LIST_LABEL}
@@ -220,9 +222,7 @@ function Content({
           {BACK_TO_LIST_LABEL}
         </Link>
         <h1 className="page-title">{data.name}</h1>
-        <span className={statusBadgeClass(data.status)}>
-          {statusLabel(data.status)}
-        </span>
+        <StatusBadge status={data.status} />
         {data.summary && data.summary.trim() !== "" && (
           <p className="detail-text">{data.summary}</p>
         )}

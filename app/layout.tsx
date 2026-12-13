@@ -3,7 +3,7 @@ import "./globals.css";
 import { FixedNotice } from "../components/FixedNotice";
 
 export const metadata: Metadata = {
-  title: "정부 혜택 알리미",
+  title: "내 혜택 알리미 | PolicyFit",
   description: "AI 맞춤형 정부 혜택 알리미",
 };
 
