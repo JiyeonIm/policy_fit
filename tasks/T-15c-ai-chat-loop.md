@@ -1,5 +1,5 @@
 # T-15c 대화 루프와 Claude 연동 (lib/ai)
-- 상태: todo
+- 상태: in-progress
 - 의존: T-15b
 - 관련 문서: SPEC.md §5.1, §8, DECISION.md D-08, D-32, D-59(3), FR-04, `@anthropic-ai/sdk`(설치됨), 실험 구현 `scripts/ai-experiment.ts`(`runClaude`)
 
