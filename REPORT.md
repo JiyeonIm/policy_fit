@@ -315,3 +315,18 @@ F03 | pass | 3 | 실제 호출 원문으로 E-8 존댓말과 링크, 공식 URL 
 F04 | pass | 1 | 문제 없음
 F05 | pass | 1 | COMPOUND.md의 "T-15f · 전송 버튼이 disabled가 아니라 aria-disabled만 설정됨", "T-15f · 195px 폭에서 입력란이 58px로 매우 좁음, 답변 속 공식 URL은 맨 텍스트" 참고
 F06 | pass | 1 | 문제 없음
+
+## T-15g · 진입 버튼(상세, 메인)과 AI 상담 통합 점검
+- 판정: 완료(done)  (Loop 2회차)
+- 완료 지표: 기능 pass 7/7, 완성 기준 PASS 14/14 (S-1~S-4, U-1, E-1~E-9), Reviewer 3종 PASS 3/3
+- 미해결 minor(차단 아님): 메인 "AI 상담"이 버튼이 아니라 링크 모양(사용자 결정 대기), chatEntryUrl 공백 id 인코딩, messages.ts:62 주석 표현, /profile "메인으로" 첫 클릭 미이동(기존 동작).
+- Loop 1의 blocker(/api/chat 400)와 major(대화 섞임)는 Loop 2에서 해결·재검증됨(E-9 실제 호출 200, key=serviceId 초기화).
+
+기능 | State | Loop | 비고
+F01 | pass | 2 | COMPOUND.md의 "T-15g · 진입 경로·serviceId가 달라도 이전 상담 대화가 남아 섞임" 참고
+F02 | pass | 2 | COMPOUND.md의 "T-15g · 메인 "AI 상담"이 D-65의 "버튼"이 아니라 링크 모양" 참고
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | 문제 없음. 숨은 상담 DOM 잔존은 minor
+F05 | pass | 1 | COMPOUND.md의 "T-15g · 메인 "AI 상담"이 D-65의 "버튼"이 아니라 링크 모양" 참고
+F06 | pass | 1 | COMPOUND.md의 "T-15g · chatEntryUrl이 공백만 있는 serviceId를 그대로 인코딩, 상세 버튼이 data.id 사용" 참고
+F07 | pass | 2 | COMPOUND.md의 "T-15g · 프로필이 있으면 /api/chat이 400 (householdSize 계약 불일치)" 참고

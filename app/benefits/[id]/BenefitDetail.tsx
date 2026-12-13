@@ -15,8 +15,10 @@ import { DataMissing } from "../../../components/DataMissing";
 import { ErrorNotice } from "../../../components/ErrorNotice";
 import { Loading } from "../../../components/Loading";
 import { statusBadgeClass, statusLabel } from "../../../components/benefit-status";
+import { chatEntryUrl } from "../../../lib/chat/entry";
 import {
   APPLY_LINK_LABEL,
+  CHAT_ENTRY_DETAIL_LABEL,
   BACK_TO_LIST_LABEL,
   DEADLINE_CONFIRM_TEXT,
   DETAIL_NULL_TEXT,
@@ -286,6 +288,13 @@ function Content({
           )}
         </div>
       )}
+
+      <Link
+        href={chatEntryUrl(data.id)}
+        className="btn btn--block btn--link detail-ask"
+      >
+        {CHAT_ENTRY_DETAIL_LABEL}
+      </Link>
     </>
   );
 }

@@ -91,7 +91,17 @@ export async function POST(request: Request) {
       .min(1)
       .max(CHAT_MAX_MESSAGES)
       .refine((m) => m[m.length - 1]?.role === "user"),
-    profile: createProfileSchema().nullable().optional(),
+    // 클라이언트는 SPEC 8에 따라 householdSize를 보내지 않는다. 없으면 null로 채워 스키마를 통과시킨다.
+    profile: z
+      .preprocess(
+        (p) =>
+          p !== null && typeof p === "object" && !Array.isArray(p) && !("householdSize" in p)
+            ? { ...p, householdSize: null }
+            : p,
+        createProfileSchema(),
+      )
+      .nullable()
+      .optional(),
     serviceId: z.string().min(1).max(100).nullable().optional(),
   });
   const parsed = bodySchema.safeParse(raw);

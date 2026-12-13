@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15f session-end 점검: build 통과, npm test 2회 모두 699/699, tsc 오류 없음, lint 경고 1. T-15e 블록과 T-15f 블록만 다시 계산했고 다른 블록 수치는 다시 계산하지 않았다)
+최종 갱신: 2026-12-13 (T-15g session-end 점검: build 통과, npm test 2회 모두 712/712, 52 파일, lint 출력 없음, tsc 오류 없음. T-15g 블록만 새로 계산했고 이전 블록 수치는 다시 계산하지 않았다. T-15f 블록은 당시 기준이며 이후 REPORT.md 등 갱신 여부는 다시 대조하지 않음)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -149,3 +149,10 @@
 - Test stability: Stable (npm test 2회 연속 49개 파일 699/699)
 - Architecture boundaries: Compliant (app/chat, lib/chat에 `@/`, process.env 없음, grep 확인. 프로필 변환은 toChatProfile 사용, 이력은 메모리에만 둠은 REPORT.md 근거)
 - Code conventions: Partially followed (tsc 통과, lint 오류 0이나 경고 1: tests/review/t15f-chat-screen.review.test.ts:52 no-unused-expressions. minor 미해결, COMPOUND.md T-15f: aria-disabled만 사용, 실패 뒤 user 메시지 연속 전송, parseAnswer 긴 입력 지연, 195px 입력란 58px)
+
+## 상담 진입 버튼과 통합 점검 (T-15g: lib/chat/entry.ts, app/MainList.tsx, app/benefits/[id]/BenefitDetail.tsx, app/chat/ChatGate.tsx, app/api/chat/route.ts 변경, components/messages.ts, app/globals.css, tests/chat/entry.test.ts, tests/review/chat-entry-review.test.ts, chat-route-profile-review.test.ts) (Quality: B) (Unknown 있음)
+- Verification passing: Yes (REPORT.md T-15g: done, Loop 2, 기능 pass 7/7, 완성 기준 14/14, Reviewer 3종 PASS. tasks/T-15g 기능별 state 표와 tasks/README.md(done)와 일치. 이번 build 통과, npm test 712/712. 미확인: 이번 세션의 dev 서버 직접 기동, 실제 Claude 호출 재실행)
+- Agent understandable: Yes (entry.ts 7줄, ChatGate.tsx 44줄, route.ts 134줄, MainList.tsx 341줄, BenefitDetail.tsx 300줄. wc -l 확인. 진입 URL 생성은 entry.ts 한 곳)
+- Test stability: Stable (npm test 2회 연속 712/712, 52 파일. 변경분은 아직 미커밋)
+- Architecture boundaries: Compliant (entry.ts, ChatGate.tsx, MainList.tsx, BenefitDetail.tsx에 `@/`, process.env, NEXT_PUBLIC_ 없음, grep 확인)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결, REPORT.md T-15g: 메인 "AI 상담"이 버튼이 아니라 링크 모양(D-65와 불일치, 사용자 결정 대기), chatEntryUrl 공백 id 인코딩, messages.ts:62 주석 표현)

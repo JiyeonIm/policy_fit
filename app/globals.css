@@ -313,9 +313,28 @@ a.touch-target {
 
 .main-head {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 8px 16px;
+}
+
+.main-head-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 16px;
+  min-width: 0;
+}
+
+a.btn--link {
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.detail-ask {
+  margin-top: 24px;
 }
 
 .main-head .page-title {

@@ -23,7 +23,9 @@ import {
   statusBadgeClass,
   statusLabel,
 } from "../components/benefit-status";
+import { chatEntryUrl } from "../lib/chat/entry";
 import {
+  CHAT_ENTRY_MAIN_LABEL,
   DEADLINE_LABEL,
   EMPTY_RESULT_TEXT,
   LOAD_MORE_LABEL,
@@ -226,9 +228,14 @@ function List({
     <>
       <div className="main-head">
         <h1 className="page-title">{MAIN_TITLE}</h1>
-        <Link href="/profile" className="touch-target">
-          {PROFILE_LINK_LABEL}
-        </Link>
+        <div className="main-head-links">
+          <Link href={chatEntryUrl()} className="touch-target">
+            {CHAT_ENTRY_MAIN_LABEL}
+          </Link>
+          <Link href="/profile" className="touch-target">
+            {PROFILE_LINK_LABEL}
+          </Link>
+        </div>
       </div>
       {profile.residence === null && (
         <p className="notice">{RESIDENCE_HINT_TEXT}</p>

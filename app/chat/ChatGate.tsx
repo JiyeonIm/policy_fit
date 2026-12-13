@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useSyncExternalStore } from "react";
 import { readConsent, writeConsent } from "../../lib/consent/index.ts";
 import { Loading } from "../../components/Loading";
@@ -22,9 +22,11 @@ export function ChatGate() {
 
 function Gate() {
   const router = useRouter();
+  const params = useSearchParams();
   const [consented, setConsented] = useState(() => readConsent());
 
-  if (consented) return <ChatScreen />;
+  // serviceId가 바뀌면 대화 상태를 새로 시작한다(상세에서 연 대화가 다른 진입과 섞이지 않게).
+  if (consented) return <ChatScreen key={params.get("serviceId")?.trim() ?? ""} />;
 
   return (
     <ConsentScreen

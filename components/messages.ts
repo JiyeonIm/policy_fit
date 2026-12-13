@@ -59,3 +59,7 @@ export const CHAT_INPUT_PLACEHOLDER = "신청 방법이 궁금해요";
 export const CHAT_SEND_LABEL = "보내기";
 export const CHAT_INTRO_TEXT = "궁금한 점을 물어보세요. 프로필과 공식 데이터를 바탕으로 답해 드려요.";
 export const chatServiceContextText = (name: string) => `${name}에 대해 묻고 있어요`;
+
+// AI 상담 진입 버튼 (D-65). 글자 단위로 확정된 문구다.
+export const CHAT_ENTRY_MAIN_LABEL = "AI 상담";
+export const CHAT_ENTRY_DETAIL_LABEL = "이 혜택에 대해 물어보기";

@@ -8,6 +8,7 @@ import type { ChatModelClient, ChatModelRequest } from "../../lib/ai/index.ts";
 import { CHAT_MAX_BODY_BYTES, CHAT_MAX_MESSAGE_CHARS, CHAT_MAX_MESSAGES, CHAT_RATE_LIMIT_PER_MINUTE } from "../../lib/ai/config.ts";
 import { resetBenefitsCache } from "../../lib/benefits/index.ts";
 import { emptyProfile } from "../../lib/profile/index.ts";
+import { toChatProfile } from "../../lib/consent/chat-profile.ts";
 
 // 가짜 AI 클라이언트만 쓴다. 실제 Anthropic API와 네트워크를 쓰지 않는다.
 vi.mock("../../lib/ai/client.ts", async (orig) => {
@@ -155,6 +156,17 @@ describe("POST /api/chat", () => {
     expect((await post({ messages: msgs() }, { ip: "8.8.8.8" })).status).toBe(200);
     vi.setSystemTime(new Date("2026-12-13T00:01:01Z"));
     expect((await post({ messages: msgs() }, { ip: "9.9.9.9" })).status).toBe(200);
+  });
+
+  it("클라이언트가 보내는 형태(householdSize 없음)의 프로필로 상담이 성공한다", async () => {
+    useFake();
+    const res = await post({ messages: msgs(), profile: toChatProfile(PROFILE) });
+    expect(res.status).toBe(200);
+    await res.text();
+    expect(JSON.stringify(calls)).not.toContain("householdSize");
+    // 다른 잘못된 값은 여전히 거부한다
+    const bad = await post({ messages: msgs(), profile: { ...toChatProfile(PROFILE), birthYear: "x" } });
+    expect(bad.status).toBe(400);
   });
 
   it("U-5 householdSize는 AI에 전달되지 않는다", async () => {

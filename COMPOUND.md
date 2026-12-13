@@ -557,3 +557,38 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 1 e2e-tester minor 2건. (1) 195px 폭에서 입력란 너비가 58px다(44px 기준과 가로 스크롤 없음은 충족). (2) 답변 속 공식 URL과 bokjiro 주소가 링크가 아니라 맨 텍스트라 사용자가 복사해야 한다.
 - WHY: (2)는 D-63 범위 해석(마크다운 링크 `[이름](주소)`만 변환)에 따른 의도된 동작이다. (1)은 원인 미확인.
 - FIX: 미해결. (2) 맨 URL 링크화 여부는 사용자 결정 대기.
+
+## T-15g · 프로필이 있으면 /api/chat이 400 (householdSize 계약 불일치)
+- Task#: T-15g
+- Function#: FR-04, FR-05
+- ERROR: Loop 1 e2e-tester blocker. 프로필 저장 + 동의 후 상담 질문을 보내면 `POST /api/chat => 400 {"error":{"code":"INVALID_REQUEST","fields":["profile.householdSize"]}}`, 화면에는 "잠시 후 다시 시도해 주세요."가 나온다. E-9(실제 AI 점검)는 Anthropic 호출까지 가지 못해 FAIL, 프로필 기반 상담 전체가 막혀 있다.
+- WHY: 클라이언트 `lib/chat/request.ts`의 `toChatProfile`은 SPEC 8에 따라 `householdSize`를 요청에서 빼는데, 서버 `app/api/chat/route.ts:94`는 `createProfileSchema().nullable()`을 그대로 써서 `householdSize`를 필수로 요구한다. T-15d와 T-15f의 계약 불일치다. 가짜 fetch 단위 수준 검증으로는 드러나지 않고 실제 서버 호출에서만 드러났다. 교훈: 클라이언트 요청 변환과 서버 zod 스키마는 실제 서버로 한 번 맞춰 본다.
+- FIX: Loop 2에서 `app/api/chat/route.ts`의 요청 스키마 `profile`을 `z.preprocess`로 감쌌다. `householdSize` 키가 없으면 null을 채운 뒤 `createProfileSchema()`로 검증한다. 서버는 이후에도 가구원 수를 null로 지운다. `tests/api/chat.test.ts`에 `toChatProfile` 출력으로 200, `birthYear`만 잘못되면 400인 테스트를 추가했다. 검증: unit-tester가 null·누락 200, `"x"`·`5`·`[]`·`true` 400, `birthYear: "abc"` 400을 확인했고(`tests/review/chat-route-profile-review.test.ts`), e2e-tester E-9에서 실제 호출 1회가 POST `/api/chat` 200이었다. 답변은 자격을 확정하지 않고 공식 링크를 안내했다. 해결됨.
+
+## T-15g · 진입 경로·serviceId가 달라도 이전 상담 대화가 남아 섞임
+- Task#: T-15g
+- Function#: FR-04
+- ERROR: Loop 1 e2e-tester major. 상세 337000000013에서 질문 후 목록으로 돌아가 메인 "AI 상담"(`/chat`)을 누르면 이전 대화가 그대로 보이고, 요청 본문에 이전 질문과 새 질문이 `serviceId` 없이 이어서 실렸다. 상세 149200005007에서 물어보기를 눌러도 337000000013 대화가 남고 한정 표시는 "국민취업지원제도"였다. minor: 목록으로 돌아오면 숨은 상담 화면 DOM이 남는다(`main li` 45개, 보이는 카드 40개).
+- WHY: e2e-tester 추정은 Next 클라이언트 이동으로 `/chat` 화면 상태가 보존되고 `serviceId` 쿼리가 바뀌어도 초기화되지 않는 것이다. 확정되지 않았다. 교훈: 쿼리로 대화 범위를 정하는 화면은 쿼리 변경 시 상태 초기화를 확인한다.
+- FIX: Loop 2에서 `app/chat/ChatGate.tsx`를 `<ChatScreen key={serviceId ?? ""} />`로 바꿔 serviceId가 바뀌면 상태가 초기화되게 했다. `ChatScreen.tsx`(T-15f)는 건드리지 않았고 ChatGate는 T-15e 산출물이라 범위가 넓어졌다. 검증: e2e-tester가 `history.pushState`로 serviceId를 바꿔 로그와 한정 표시가 리셋됨을 확인했다(링크 클릭 흐름은 아님). E-1, E-2 PASS. 숨은 상담 DOM 잔존 minor는 남아 있다(시각 영향 없음). 해결됨.
+
+## T-15g · 메인 "AI 상담"이 D-65의 "버튼"이 아니라 링크 모양
+- Task#: T-15g
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor, e2e-tester 참고. `app/MainList.tsx:231-233` 메인 "AI 상담"이 `<Link className="touch-target">`다. DECISION D-65는 "버튼"이라고 썼다.
+- WHY: D-65가 "프로필 입력 링크 옆"이라는 위치만 정해서 generator가 기존 링크 형태로 가정했다.
+- FIX: 미해결. Loop 2에서도 손대지 않았고 e2e-tester가 같은 minor를 유지했다. 사용자 결정 대기(버튼 형태 필요 여부, 또는 D-65 문구를 "링크"로 정정).
+
+## T-15g · chatEntryUrl이 공백만 있는 serviceId를 그대로 인코딩, 상세 버튼이 data.id 사용
+- Task#: T-15g
+- Function#: FR-04
+- ERROR: Loop 1 unit-tester minor 2건. (1) `lib/chat/entry.ts:3` 입력 "   "이면 `/chat?serviceId=%20%20%20`을 돌려준다. (2) `BenefitDetail.tsx`가 URL 경로 id가 아니라 응답의 `data.id`를 쓴다. 또 syntax-reviewer minor: `components/messages.ts:62` 주석 "글자 단위로 확정된 문구다."가 어색하다.
+- WHY: (1) 수신 측 `ChatScreen.tsx:32`가 trim 후 빈 값을 undefined로 처리하고 호출부는 `data.id`만 넘겨 실제 발생 가능성은 낮다. (2) 두 id가 같다는 가정이며 E2E에서 상세 버튼 이동 `serviceId=149200005007`이 정상 확인됐다.
+- FIX: 미해결. Loop 2에서도 손대지 않았다. Loop 2 syntax-reviewer와 unit-tester가 같은 minor를 다시 보고했다. 차단 사유 아님.
+
+## T-15g · 프로필 저장 후 /profile의 "메인으로"가 첫 클릭에 이동하지 않음
+- Task#: T-15g
+- Function#: FR-01
+- ERROR: Loop 2 e2e-tester minor. localStorage를 비운 채 `/`에 접속해 `/profile`로 리다이렉트된 뒤 프로필을 저장하고 "메인으로"를 처음 누르면 `/profile`에 머문다. 다시 누르면 `/`로 간다. 증거: `.playwright-mcp\page-2026-12-13T09-22-36-627Z.yml`.
+- WHY: 원인 미확인. e2e-tester는 메인 컴포넌트가 직전 리다이렉트 상태를 유지하다 다시 `/profile`로 보내는 것으로 추정했다. `MainList.tsx`의 리다이렉트 부분은 이번 diff에 없어 T-15g 변경과 무관한 기존 동작으로 본다.
+- FIX: 미해결. 차단 사유 아님.

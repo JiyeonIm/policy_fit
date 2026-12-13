@@ -1,5 +1,5 @@
 # T-15g 진입 버튼(상세, 메인)과 AI 상담 통합 점검
-- 상태: in-progress
+- 상태: done
 - 의존: T-15f
 - 관련 문서: SPEC.md §5.0, §7(메인·상세·AI 상담 행), §7.2, §7.4, §8, DECISION.md D-25, D-44(T-12의 AI 상담 진입 버튼을 T-15로 미룸), D-59(7), FR-04, FR-05
 - 메인 버튼 문구와 위치는 D-65로 확정되었다(열린 질문 1). 열린 질문 2는 Planner의 해석대로 진행한다.
@@ -39,6 +39,16 @@
 1. `npm run lint`, `npx tsc --noEmit`, `npm run build`, `npm test`.
 2. `npm run dev` 후 Playwright MCP로 E-1~E-8. AI 응답은 T-15f와 같이 `window.fetch` 교체로 가짜 스트림을 쓴다(비용 없음). 시나리오마다 `localStorage.clear()` 후 필요한 상태(프로필, 동의)를 만든다. 데이터는 `npm run collect`로 받은 `data/benefits.json`을 쓴다.
 3. E-9만 실제 Anthropic API를 쓴다. 최대 2회 호출, `.env.local`의 키는 서버만 읽으며 화면·로그·보고에 값을 쓰지 않는다.
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | 상세 "이 혜택에 대해 물어보기" 버튼과 진입 URL, serviceId 한정 | S-2, S-3, S-4, U-1, E-1, E-4 | pass | 2
+F02 | 메인 "AI 상담" 진입 버튼, serviceId 없는 상담 | S-2, E-2 | pass | 2
+F03 | 동의 게이트 통과와 동의 철회 후 재동의 | E-3, E-7 | pass | 1
+F04 | 실패 처리, 목록·상세 독립성, 목록 상태 복원 | E-5, E-6 | pass | 1
+F05 | 반응형·접근성(44px, 16px, 195px, 키보드) | S-4, E-8 | pass | 1
+F06 | 빌드·정적 검사 | S-1 | pass | 1
+F07 | 실제 AI 점검(프로필 있는 상담) | E-9 | pass | 2
 
 ## 열린 질문
 1. (결정됨, D-65) 메인 버튼 문구 "AI 상담", 위치는 제목 "맞춤 혜택" 줄 오른쪽("프로필 입력" 링크 옆). 상세 버튼은 "이 혜택에 대해 물어보기", 상세 내용 맨 아래 전체 폭.
