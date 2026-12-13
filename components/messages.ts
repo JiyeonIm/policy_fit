@@ -38,3 +38,15 @@ export const REASON_RESULT_TEXT = {
   unmet: "미충족",
   check: "추가 확인 필요",
 } as const;
+
+// AI 상담 동의 (D-62). 글자 단위로 확정된 문구다.
+export const CONSENT_TITLE = "AI 상담 동의";
+export const CONSENT_BODY_TRANSFER =
+  "출생연도, 성별, 거주지, 소득 구간, 대상 특성, 가구 상황이 AI 처리를 위해 Claude(Anthropic)로 전송됩니다. 이 서비스는 서버에 저장하지 않습니다.";
+export const CONSENT_BODY_QUESTION = "입력한 질문도 AI 답변을 만들기 위해 함께 전송돼요.";
+export const CONSENT_BODY_OPTIONAL = "동의하지 않아도 프로필 입력, 혜택 목록, 혜택 상세는 그대로 쓸 수 있어요.";
+export const CONSENT_AGREE_LABEL = "동의하고 시작";
+export const CONSENT_DECLINE_LABEL = "동의하지 않음";
+export const CONSENT_WITHDRAW_TITLE = "AI 상담 동의";
+export const CONSENT_WITHDRAW_TEXT = "AI 상담에 동의한 상태예요. 철회해도 프로필은 지워지지 않아요.";
+export const CONSENT_WITHDRAW_LABEL = "동의 철회";

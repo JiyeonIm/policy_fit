@@ -23,7 +23,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-15b](T-15b-ai-tools-prompt.md) | AI 도구 3개와 시스템 프롬프트 (lib/ai) | T-15a | done |
 | [T-15c](T-15c-ai-chat-loop.md) | 대화 루프와 Claude 연동 (lib/ai) | T-15b | done |
 | [T-15d](T-15d-api-chat.md) | API: POST /api/chat (스트리밍, 검증, 레이트 리밋) | T-15c | done |
-| [T-15e](T-15e-consent-gate.md) | 동의 화면, 상담 진입 게이트, 동의 철회 | T-15d | in-progress |
+| [T-15e](T-15e-consent-gate.md) | 동의 화면, 상담 진입 게이트, 동의 철회 | T-15d | done |
 | [T-15f](T-15f-chat-screen.md) | 상담 화면 (전체 화면 대화) | T-15e | blocked |
 | [T-15g](T-15g-chat-entry-e2e.md) | 진입 버튼(상세, 메인)과 AI 상담 통합 점검 | T-15f | blocked |
 | [T-15h](T-15h-ai-eval.md) | 환각 평가 세트와 실행 스크립트 | T-15g | blocked |

@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15d Loop 5 중단 후 session-end 점검: build 통과, npm test 2회 모두 612/612, lint·tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15d 블록만 재계산했고 다른 블록 수치는 다시 계산하지 않았다)
+최종 갱신: 2026-12-13 (T-15e session-end 점검: build 통과, npm test 2회 모두 629/631 (tests/review/consent-review.test.ts 2건 실패), lint·tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15e 블록만 추가했고 다른 블록 수치는 다시 계산하지 않았다)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -135,3 +135,10 @@
 - Test stability: Stable (npm test 2회 연속 612/612, 42 파일)
 - Architecture boundaries: Compliant (앱 코드의 ANTHROPIC_API_KEY 참조는 lib/ai/client.ts:10 한 곳, app·lib에 NEXT_PUBLIC_, `@/` 없음, grep 확인. minor: TRUST_PROXY_HEADERS가 CLAUDE.md 환경변수 목록에 없음)
 - Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결은 COMPOUND.md T-15d 항목 참고)
+
+## 동의 화면, 상담 진입 게이트, 동의 철회 (T-15e: lib/consent/, app/chat/, app/profile/ConsentWithdraw.tsx, ProfileForm.tsx·globals.css·messages.ts 변경, tests/consent/, tests/review/consent-review.test.ts) (Quality: B) (Unknown 있음)
+- Verification passing: Partial (REPORT.md T-15e: done, Loop 1, 기능 pass 6/6, 완성 기준 17/17, Reviewer 3종 PASS. 그러나 이번 npm test는 629/631로 tests/review/consent-review.test.ts 2건 실패(storage.ts setItem 실패 시 메모리 동의 미반영, toChatProfile(undefined) TypeError). build 통과(/chat 라우트 확인). 미확인: 실제 dev 서버 기동, localStorage 불가 브라우저 E2E)
+- Agent understandable: Yes (lib/consent 3개 파일 76줄, app/chat 4개 파일 91줄, ConsentWithdraw.tsx 32줄. wc -l 확인. 동의 로직은 lib/consent에 모여 있음)
+- Test stability: Stable (npm test 2회 연속 같은 2건 실패, 결정적 실패이며 간헐 아님)
+- Architecture boundaries: Compliant (lib/consent, app/chat, ConsentWithdraw.tsx에 `@/`, process.env 없음, grep 확인. 서버 전송 코드 없음은 REPORT.md S-1~S-3 PASS)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결, REPORT.md T-15e: removeItem 실패 시 철회 미반영(storage.ts:54-61), globals.css:448-452 중복 규칙)

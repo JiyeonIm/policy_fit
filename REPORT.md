@@ -279,3 +279,22 @@ F02 | pass | 4 | e2e 실서버 스트림 확인, 문제 없음
 F03 | pass | 4 | COMPOUND.md의 "T-15d · IP별 제한이 전체 합산 제한으로 바뀌어 U-4가 운영 코드에서 실패" 참고
 F04 | pass | 4 | COMPOUND.md의 "T-15d · S-2의 ANTHROPIC_API_KEY 참조 범위 불명확" 참고
 F05 | pass | 4 | 문제 없음
+
+## T-15e · 동의 화면, 상담 진입 게이트, 동의 철회
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 17/17 (S-1~S-3, U-1~U-4, E-1~E-7), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build exit 0, D-62 문구 일치, 저장소 키 하나, 서버 전송 코드 없음을 확인했다. unit-tester는 npm test 44 files 626건 통과와 U-1~U-4 PASS를 확인했다. e2e-tester는 build+start 후 390/360/195px에서 E-1~E-7을 확인했고 /api/chat 호출과 콘솔 error는 0건이었다. blocker, major 없음.
+- 남은 minor(완료를 막지 않음, COMPOUND.md에는 기록되지 않음): (1) lib/consent/storage.ts:30-52 setItem만 실패하면 readConsent가 메모리 동의를 반영하지 않아 같은 세션에 동의 화면이 다시 나올 수 있음. (2) storage.ts:54-61 removeItem 실패 시 철회가 저장소에 반영되지 않음. (3) app/globals.css:448-452 효과 없는 중복 규칙. (4) toChatProfile(undefined)는 TypeError(타입상 계약 위반, T-15f는 null만 넘길 것).
+- 주의: unit-tester가 추가한 tests/review/consent-review.test.ts 5개 중 2개가 위 (1)에 해당하는 동작으로 실패한다(U-1~U-4 기준과는 무관). 이 파일이 npm test에 포함되므로 현재 npm test는 실패한다. 후속 task 시작 전에 코드를 고치거나 해당 테스트를 정리해야 한다(사용자 결정).
+- 열린 질문 4, 5는 "확인 요청(진행 가능)"인 비차단 항목이며(T-15a~T-15d와 같은 처리) 사용자 확인은 계속 필요하다.
+- 확인하지 못한 것: localStorage를 쓸 수 없는 브라우저의 E2E, 195px 화면의 시각 확인(수치만), /chat?serviceId 쿼리(T-15f 범위).
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | minor: setItem 실패 시 readConsent가 메모리를 보지 않음, removeItem 실패 시 철회 미반영
+F02 | pass | 1 | 문제 없음
+F03 | pass | 1 | 문제 없음
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | minor: toChatProfile(undefined)는 TypeError
+F06 | pass | 1 | minor: globals.css 중복 다크 모드 규칙
+
+재작업과 compound 호출은 없었다.

@@ -501,3 +501,24 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 3 generator 보고. 작업 시작 시 워킹 카피 COMPOUND.md가 0줄이었다(HEAD는 433줄).
 - WHY: 원인 미확인.
 - FIX: generator가 `git checkout -- COMPOUND.md`로 433줄을 복구했다. Loop 4 generator는 작업 전후 489줄로 같았다고 보고했고, 이번 기록 시점에 파일은 정상 상태였다. 일반화한 교훈: 기존 파일에 항목을 추가할 때는 전체 덮어쓰기가 아니라 Edit로 끝에 붙인다.
+
+## T-15e · 저장은 실패하고 읽기만 되는 환경에서 동의가 읽히지 않음
+- Task#: T-15e
+- Function#: FR-04
+- ERROR: unit-tester 리뷰 테스트가 잡았다. localStorage의 `setItem`만 실패(용량 초과 등)하고 `getItem`은 되는 환경에서 동의를 눌러도 `readConsent`가 false를 돌려줘 동의 화면이 다시 나올 수 있었다. verifier는 이 실패 2건을 남긴 채 done을 선언했고 cleaner가 "종료 불가"로 막았다.
+- WHY: `writeConsent`는 저장 실패 시 메모리에 동의를 두는데 `readConsent`는 저장소를 읽을 수 있으면 메모리 값을 보지 않았다. 저장소 예외(읽기 불가)만 메모리로 대비했고 "쓰기만 실패"를 놓쳤다.
+- FIX: `readConsent`가 저장소 값과 메모리 값을 함께 본다. 일반화: 저장소 래퍼는 읽기, 쓰기가 각각 실패하는 경우를 따로 테스트한다. 리뷰 테스트의 실패를 남긴 채 done을 선언하지 않는다.
+
+## T-15e · toChatProfile이 undefined에서 TypeError
+- Task#: T-15e
+- Function#: FR-04
+- ERROR: `toChatProfile(undefined)`가 구조 분해에서 TypeError를 던졌다. 리뷰 테스트는 기대값이 모호한 채 이를 호출했다.
+- WHY: 타입이 `Profile | null`이라 `undefined`를 막았지만, T-15f 화면에서는 프로필을 읽기 전 상태 값이 `undefined`일 수 있다.
+- FIX: `profile == null`이면 null을 돌려주도록 하고, 테스트를 "null과 undefined는 null"로 바로잡았다.
+
+## T-15e · minor (미조치)
+- Task#: T-15e
+- Function#: FR-04
+- ERROR: `app/globals.css` 448~452행에 효과 없는 중복 규칙이 있다. e2e는 `npm run dev` 기동, 실제 Claude 호출 스트림, localStorage를 쓸 수 없는 브라우저를 확인하지 않았다.
+- WHY: verifier가 minor로 분류했다.
+- FIX: 미조치. 필요하면 T-15f에서 정리한다. 열린 질문 4(Esc 닫기 없음), 5(동의 여부만 저장)는 사용자 확인 대기다.

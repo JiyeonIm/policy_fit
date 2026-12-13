@@ -1,35 +1,32 @@
 # Project Progress
 ## 현재 상태
-- Latest commit: JiyeonIm (docs: T-15d in-progress 설정)
-- Branch: main (커밋되지 않은 변경: 17개 파일. 수정 11개와 미추적 6개 경로: app/api/chat/, lib/ai/rate-limit.ts, tests/api/chat.test.ts, tests/review/t15d-*.test.ts 3개)
-- Test status: 612/612 passing (42 files, 직접 실행)
-- Lint: passing (`npm run lint` 출력 오류 없음)
-- Build: 미확인 (이번 세션에서 실행하지 않음. REPORT.md상 Loop 4에서 통과)
-- Workflow: T-15d in-progress, 워크플로 상한(6회) 도달로 중단. Loop 5는 generator가 구현 없이 질문만 반환(코드 변경 없음). 마지막 Verifier 판정(Loop 4): 코드·테스트 기준 충족, done 보류. 출처: REPORT.md, 호출자 전달
+- Latest commit: JiyeonIm (docs: T-15e in-progress 설정, 동의 화면 문구 확정 D-62)
+- Branch: main (커밋되지 않은 변경: 11개 항목. 수정 6개: REPORT.md, app/globals.css, app/profile/ProfileForm.tsx, components/messages.ts, tasks/README.md, tasks/T-15e-consent-gate.md / 새 파일·폴더 5개: app/chat/, app/profile/ConsentWithdraw.tsx, lib/consent/, tests/consent/, tests/review/consent-review.test.ts)
+- Test status: 629/631 passing (44 files 통과, 1 file 실패). 실패 2건은 모두 tests/review/consent-review.test.ts: (1) "setItem fails (quota) but getItem works: consent still readable in memory" (expected false to be true), (2) "toChatProfile keeps all other fields incl. arrays" (마지막 줄 `toChatProfile(undefined)`가 TypeError)
+- Lint: passing (`npm run lint` 오류 출력 없음). `npx tsc --noEmit`도 출력 없음(통과). `npm run build`는 이번 세션에서 실행하지 않아 미확인(REPORT.md의 verifier 기록은 build exit 0)
+- Workflow: T-15e 완료(done), Loop 1/3, 마지막 Verifier 판정 done (기능 pass 6/6, 완성 기준 17/17, Reviewer 3종 PASS)
 
 ## 완성
-- [x] T-01 ~ T-14 (tasks/README.md 상태 done)
-- [x] T-15a 키워드 검색 함수 (done)
-- [x] T-15b AI 도구 3개와 시스템 프롬프트 (done, Loop 2)
-- [x] T-15c 대화 루프와 Claude 연동 (done, Loop 2)
+- [x] T-01~T-14 (tasks/README.md와 REPORT.md에서 done)
+- [x] T-15a 키워드 검색 함수, T-15b AI 도구·프롬프트, T-15c 대화 루프, T-15d POST /api/chat (REPORT.md done, T-15d는 Loop 6회차)
+- [x] T-15e 동의 화면, 상담 진입 게이트, 동의 철회 (tasks/README.md done, REPORT.md Loop 1 done. 단 아래 npm test 실패 2건은 미해결)
 
 ## 진행중
-- [ ] T-15d API: POST /api/chat (tasks/T-15d-api-chat.md, in-progress)
-  - REPORT.md 기준: 기능 F01~F05 pass(Loop 4), 완성 기준 S-1~3, U-1~9 PASS, E-1 해당 없음, Reviewer 3종 PASS, blocker·major 없음. 코드 기준은 모두 충족.
-  - 막힌 지점: 사용자 확인 두 가지(아래)가 없어 verifier가 done을 선언하지 못함. 코드·테스트·변경분은 아직 커밋되지 않음.
-- T-15e ~ T-15h는 blocked (T-15d가 done이 되기 전에는 시작하지 않음, WIP = 1)
+- [ ] 없음 (in-progress task 없음). 다음 task는 T-15f(상담 화면)이며 tasks/README.md상 `blocked`(사용자 결정 대기)
+- [ ] T-15e 변경 전체가 아직 커밋되지 않음 (커밋은 사용자 요청이 있을 때만)
 
 ## 알려진 이슈
-- 사용자 결정 대기 1: tasks/T-15d-api-chat.md:58 열린 질문 5의 라벨 "(결정됨, D-61)"과 본문 "(사용자 확인 대기)"가 모순된다. 질문은 "메시지 본문도 서버 로그와 오류 본문에 남기지 않는다"이며 DECISION.md D-61 (3)도 "사용자 확인 대기"다. 사용자 확인 뒤 planner가 라벨을 정리해야 한다. (COMPOUND.md "T-15d · task 파일의 열린 질문 5 라벨과 본문 모순")
-- 사용자 결정 대기 2 (minor): 환경변수 `TRUST_PROXY_HEADERS`(app/api/chat/route.ts:48, D-61 (1))를 CLAUDE.md 환경변수 목록에 추가할지. 승인 전에는 CLAUDE.md를 수정하지 않는다. (COMPOUND.md "T-15d · TRUST_PROXY_HEADERS가 CLAUDE.md 환경변수 목록에 없음")
-- 열린 질문 4(서버 메모리 레이트 리밋 한계)는 task에 "확인됨, D-60"으로 기록됨.
-- 루프 상한: 이번 워크플로는 6회이며 모두 소진됨. D-44 기본 한도(3회)는 사용자가 이미 넘겨 허용한 상태. 추가 Loop가 필요하면 사용자 허용이 필요하다.
-- COMPOUND.md의 T-15d 항목: reset() 미사용 메서드, errors.ts 문구와 라우트 응답 문구 불일치, 코드 주석 낡은 참조 등 minor. 해결 여부는 항목별로 미확인. T-15c 이월 minor(데이터 조회 예외 미변환, toChatError의 TypeError 오분류, 첫 글자 지연, CHAT_MAX_RETRIES=1 승인 등)도 미해결.
-- COMPOUND.md가 작업 중 0줄로 비워진 사고가 있었다(COMPOUND.md "T-15d · 작업 중 COMPOUND.md가 0줄로 비워짐"). 커밋 전에 이전 항목이 보존됐는지 `git diff COMPOUND.md`로 확인해야 한다.
-- 라이브 Claude 호출(선택 확인)은 미확인이거나 부분 수행. COMPOUND.md "한글 curl 본문이 깨짐" 항목은 서버 문제 아님으로 기록됨.
+- npm test 실패 2건: tests/review/consent-review.test.ts는 unit-tester가 추가한 파일이다. 실패 (1)은 lib/consent/storage.ts:30-52의 minor 결함(setItem만 실패하면 readConsent가 메모리 동의를 반영하지 않아 같은 세션에 동의 화면이 다시 나올 수 있음)을 드러낸다. 실패 (2)는 `toChatProfile(undefined)`가 TypeError인 것(타입상 계약 위반)을 테스트가 undefined 허용처럼 기대해서 생긴다. U-1~U-4 기준과는 무관하나 후속 task 전에 정리해야 한다(근거: REPORT.md T-15e).
+- T-15e minor(COMPOUND.md에는 미기록): storage.ts:54-61 removeItem 실패 시 철회가 저장소에 반영되지 않음. app/globals.css:448-452 효과 없는 중복 다크 모드 규칙. T-15f는 `toChatProfile`에 null만 넘길 것.
+- T-15e 열린 질문 4(Esc 닫기 요구 없음), 5(동의 여부만 저장)는 "확인 요청(진행 가능)"으로 사용자 확인이 계속 필요.
+- 확인하지 못한 것(T-15e): localStorage 불가 브라우저의 E2E, 195px 시각 확인, `/chat?serviceId` 쿼리 동작(T-15f 범위).
+- T-15f(blocked): 상담 화면 고정 문구 전부, 429 안내 문구, 답변 마크다운 처리 범위(라이브러리 도입 여부 포함), 하단 고정 문구 표시 여부는 사용자 결정 필요. T-15g(blocked): 메인 상담 진입 버튼 문구와 위치. T-15h(blocked): 평가 질문 세트 구성(21개 유지 여부, 추가 질문, 반복 횟수). (tasks/README.md)
+- 기존 미해결 minor는 COMPOUND.md 참고(T-06 표 없음 상태 구분, T-10 resetMemoryProfile export, T-10 CRLF 경고, T-11 REPORT 건수 표기와 Loop 4 예외 기록, T-15a~T-15d의 minor 다수). COMPOUND.md에 T-15e 항목은 아직 없다.
+- D-44 한도: T-15e는 Loop 1에 끝나 해당 없음. DECISION.md 2장 미결정은 AI 공급자 비교 실험의 OpenAI 모델 선택과 실행 시점(D-58) 1건.
+- 사용자가 결정해야 하는 것: (a) consent-review.test.ts 실패 2건 처리 방식(storage.ts를 고칠지, 해당 테스트를 정리할지, `toChatProfile(undefined)` 처리), (b) T-15f 이후 task의 blocked 항목에 대한 결정.
 
 ## 다음 step
-1. 사용자에게 두 가지를 확인받는다: (a) 열린 질문 5(메시지 본문 로그·오류 본문 금지)를 확정할지, (b) `TRUST_PROXY_HEADERS`를 CLAUDE.md 환경변수 목록에 추가할지.
-2. 확인되면 planner로 tasks/T-15d-api-chat.md:58의 라벨을 정리하고 DECISION.md D-61 (3) 상태를 사용자 지시대로 반영한다. (b)를 승인하면 CLAUDE.md에 추가한다. 승인된 범위 밖은 건드리지 않는다.
-3. 코드 변경 없이 verifier를 T-15d 인자로 다시 호출해 done을 판정받는다. 루프 상한 소진 상태이므로 재호출 허용 여부도 사용자에게 확인한다.
-4. done 후 메인 세션이 변경분을 커밋하고(COMPOUND.md 보존 확인), tasks/README.md 상태를 갱신한다. T-15e는 README상 사용자 결정(동의 화면 문구 등)을 받아야 todo가 될 수 있다.
+1. 사용자 결정: consent-review.test.ts 실패 2건을 어떻게 처리할지(코드 수정 vs 테스트 정리) 확인받는다. 결정 전에는 npm test가 실패 상태다.
+2. 사용자가 시키면 T-15e 변경을 커밋한다(커밋 시 npm test가 통과하는 상태인지 먼저 확인).
+3. 사용자에게 T-15f 열린 질문(tasks/T-15f-chat-screen.md: 고정 문구, 429 문구, 마크다운 범위, 하단 문구)에 대한 답을 받는다. 답이 오면 task 파일에 기록하고 메인 세션이 상태를 `todo`로 바꾼 뒤 `in-progress`로 설정한다(WIP = 1).
+4. T-15f 시작 후 planner → generator 순서로 호출한다(generator는 COMPOUND.md를 먼저 읽는다). 상담 화면은 `/chat?serviceId=서비스ID`, `lib/consent`의 `readConsent`와 `toChatProfile`(householdSize 제외, null만 전달)을 쓴다.

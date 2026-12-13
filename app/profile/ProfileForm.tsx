@@ -26,6 +26,7 @@ import {
   type TraitCode,
 } from "../../lib/profile/index.ts";
 import { Loading } from "../../components/Loading";
+import { ConsentWithdraw } from "./ConsentWithdraw";
 import {
   INCOME_OFFICIAL_NOTICE_TEXT,
   PROFILE_CORRUPTED_TEXT,
@@ -53,7 +54,12 @@ export function ProfileForm(props: Props) {
     () => false,
   );
   if (!hydrated) return <Loading />;
-  return <LoadedForm {...props} />;
+  return (
+    <>
+      <LoadedForm {...props} />
+      <ConsentWithdraw />
+    </>
+  );
 }
 
 function LoadedForm({ regions, currentYear }: Props) {
