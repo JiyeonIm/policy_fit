@@ -229,7 +229,7 @@ function List({
       <div className="main-head">
         <h1 className="page-title">{MAIN_TITLE}</h1>
         <div className="main-head-links">
-          <Link href={chatEntryUrl()} className="touch-target">
+          <Link href={chatEntryUrl()} className="btn btn--secondary btn--link">
             {CHAT_ENTRY_MAIN_LABEL}
           </Link>
           <Link href="/profile" className="touch-target">
