@@ -259,3 +259,23 @@ F03 | pass | 2 | 문제 없음
 F04 | pass | 2 | COMPOUND.md의 "T-15c · toChatError가 모든 TypeError를 network로 분류함" 참고
 F05 | pass | 2 | COMPOUND.md의 "T-15c · streamChat의 데이터 조회와 프롬프트 생성 예외가 ChatError로 변환되지 않음" 참고
 F06 | pass | 2 | 문제 없음
+
+## T-15d · API: POST /api/chat (스트리밍, 검증, 레이트 리밋)
+- 판정: 완료(done)  (Loop 6회차, 코드 변경 없이 Loop 4 Reviewer 3종 PASS 결과를 근거로 판정. 사용자가 열린 질문 5를 확정(D-61 3)하고 TRUST_PROXY_HEADERS의 CLAUDE.md 추가를 승인해 보류 사유가 해소됨. 사용자 보고: lint 오류 없음, npm test 612/612 통과. 이 회차 verifier는 tsc/build를 직접 실행하지 못했고 Loop 4 결과에 의존함)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 11/11 (E-1 해당 없음 제외), Reviewer 3종 PASS 3/3
+- 중단 사유: 워크플로 상한(6회) 도달로 중단. Loop 5에서 generator가 구현하지 않고 질문을 반환했다(코드 변경 없음, lint/tsc/test/build 미실행). 미충족은 코드 기준이 아니라 사용자 결정 사항이다. 완성 기준 S-1~3, U-1~9 PASS, E-1 해당 없음, Reviewer 3종 PASS, blocker·major 없음, 기능 F01~F05 pass(Loop 4). 반복된 문제: 열린 질문 3, 4, 5가 Loop 1부터 반복해 남았고 3, 4는 D-60/D-61로 정리됐으나 질문 5가 남았다(COMPOUND.md의 "T-15d · IP별 제한이 전체 합산 제한으로 바뀌어 U-4가 운영 코드에서 실패", "T-15d · S-2의 ANTHROPIC_API_KEY 참조 범위 불명확", "T-15d · errors.ts 문구가 라우트 응답 문구와 다름" 참고). 사람이 결정할 것: (1) tasks/T-15d-api-chat.md:58 열린 질문 5(메시지 본문을 서버 로그와 오류 본문에 남기지 않음)는 라벨 "(결정됨, D-61)"과 본문 "(사용자 확인 대기)"가 모순된다. 사용자가 확인하고 planner가 라벨을 정리해야 한다. (2) TRUST_PROXY_HEADERS(app/api/chat/route.ts:48)를 CLAUDE.md 환경변수 목록에 추가할지(minor). 두 가지가 확인되면 코드 변경 없이 verifier를 다시 호출해 done 선언 가능하다. task 상태는 in-progress 유지.
+- Loop 4 보류 사유: task 열린 질문 5(메시지 본문 로그·오류 본문 금지)가 D-61(3)에서 "사용자 확인 대기"이고 task 라벨("결정됨")과 본문이 모순된다. 또 TRUST_PROXY_HEADERS를 CLAUDE.md 환경변수 목록에 추가할지 사용자 확인이 필요하다(minor). 사용자가 확인하고 task 질문 5 라벨을 정리하면 코드 변경 없이 done 선언 가능하다.
+- 이전 중단 사유(Loop 3): 최대 Loop(3) 도달. 사용자 결정이 필요하다. (1) 열린 질문 3: 클라이언트 IP 취득 방식. 현재 rate-limit.ts:42-47 clientKey는 항상 "shared"라 전체 합산 10회/분이며 D-60 "IP당"과 [U-4] "다른 IP 무영향"에 어긋난다(한 사용자가 전체를 429로 막음). 헤더 신뢰 방식은 Loop 2에서 위조 우회로 major였다. (2) [S-2] "ANTHROPIC_API_KEY 참조는 어댑터 한 곳뿐"의 범위(scripts, tests 포함 여부) 확인. (3) 열린 질문 4, 5 확인. (4) tests/api/chat.test.ts:13-17의 clientKey mock이 U-4를 운영 코드와 다르게 검증함. 결정 후 task와 DECISION에 기록하고 코드와 테스트를 맞춰야 한다.
+- 참고: Compound 보고에 따르면 COMPOUND.md가 다시 덮어쓰여 T-15c 이전 항목이 지워졌다. 저장·커밋 전에 git checkout -- COMPOUND.md로 HEAD 433줄을 되살리고 T-15d 항목 8개를 뒤에 붙여야 한다. 이 verifier는 COMPOUND.md를 수정하지 않았다.
+- 이전 사유(Loop 2): syntax-reviewer가 major 1건으로 FAIL이다. lib/ai/rate-limit.ts clientKey가 x-forwarded-for, x-real-ip를 그대로 신뢰해 제한을 우회할 수 있고, 이는 열린 질문 3(사용자 결정 대기)의 미확정 해석이 코드에 들어간 것이다. 열린 질문 3, 4, 5도 여전히 열려 있다. 사용자가 IP 취득 방식을 확정하고 task와 DECISION에 기록한 뒤 코드를 맞추거나, 헤더 신뢰를 코드에서 빼야 한다. S-2 기준 문구(ANTHROPIC_API_KEY 참조 범위, scripts 포함 여부)도 사용자 확인이 필요하다.
+- 참고: Compound 보고에 따르면 COMPOUND.md가 비어 있다(손상). git checkout -- COMPOUND.md 복구가 필요하다. 이 verifier는 COMPOUND.md를 수정하지 않았다.
+- 기존 사유(Loop 1): 코드·테스트 기준은 충족했으나 열린 질문 3, 4, 5가 남았다.
+- minor(blocker, major 없음): x-forwarded-for 위조로 제한 우회 가능, IP 헤더 없으면 unknown 한 키 공유(rate-limit.ts:41-43). route.ts:31, :34 오류 문구가 기존 API와 다름(npm run collect 안내 누락). lib/ai/chat.ts:19 작업 계획 주석 잔존. tests/review/t15c-chat-review.test.ts 기존 케이스 수정.
+- 확인하지 못한 것: 실제 Claude 호출 스트림(허용 1회를 generator가 사용, Reviewer 검증 없음), 20KB 초과의 서버 직접 호출.
+
+기능 | State | Loop | 비고
+F01 | pass | 4 | COMPOUND.md의 "T-15d · errors.ts 문구가 라우트 응답 문구와 다름" 참고
+F02 | pass | 4 | e2e 실서버 스트림 확인, 문제 없음
+F03 | pass | 4 | COMPOUND.md의 "T-15d · IP별 제한이 전체 합산 제한으로 바뀌어 U-4가 운영 코드에서 실패" 참고
+F04 | pass | 4 | COMPOUND.md의 "T-15d · S-2의 ANTHROPIC_API_KEY 참조 범위 불명확" 참고
+F05 | pass | 4 | 문제 없음

@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15c done 후 session-end 점검: build 라우트 표 출력까지 완료, npm test 2회 583/583(38 파일), lint 출력 없음, tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15c 블록을 추가했고 다른 블록의 수치는 다시 계산하지 않았다. 이전 갱신 기록은 git 이력 참고)
+최종 갱신: 2026-12-13 (T-15d Loop 5 중단 후 session-end 점검: build 통과, npm test 2회 모두 612/612, lint·tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15d 블록만 재계산했고 다른 블록 수치는 다시 계산하지 않았다)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -128,3 +128,10 @@
 - Test stability: Stable (npm test 2회 연속 583/583, 38 파일. 네트워크를 쓰지 않는 테스트)
 - Architecture boundaries: Compliant (process.env.ANTHROPIC_API_KEY는 lib/ai/client.ts:10 서버 모듈에서만 읽음, lib/ai·app·components에 NEXT_PUBLIC_, `@/` 없음, grep 확인)
 - Code conventions: Partially followed (lint, tsc 통과. minor 미해결, PROGRESS.md와 COMPOUND.md T-15c: 데이터 조회 예외 미변환(chat.ts:149,153), toChatError가 모든 TypeError를 network로 분류(errors.ts:52), 빈 messages 미검증, 도구 열린 요청의 텍스트 일괄 출력, CHAT_MAX_RETRIES=1 등 SPEC에 없는 값, U-4 모델 ID 검사 약화, t15c-chat-review.test.ts:104의 sk-ant- 접두사 가짜 키. 변경분은 아직 미커밋)
+
+## 채팅 API와 레이트 리밋 (T-15d: app/api/chat/route.ts, lib/ai/rate-limit.ts, chat.ts·config.ts·errors.ts·index.ts 변경, tests/api/chat.test.ts, tests/review/t15d-*.test.ts) (Quality: B) (Unknown 있음)
+- Verification passing: Partial (task는 in-progress. REPORT.md T-15d: 기능 F01~F05 pass(Loop 4), 완성 기준 S-1~3, U-1~9 PASS, Reviewer 3종 PASS. done은 사용자 확인 2건(열린 질문 5 라벨 모순, TRUST_PROXY_HEADERS의 CLAUDE.md 추가 여부) 대기로 보류. 이번 build 통과(/api/chat 라우트 확인), npm test 612/612. 미확인: 실제 Claude 호출, dev 서버 직접 기동)
+- Agent understandable: Yes (route.ts 124줄 + rate-limit.ts 49줄 + chat.ts 189줄, 테스트 tests/api/chat.test.ts 257줄. wc -l 확인. 로직이 app/api/chat와 lib/ai에 모여 있음)
+- Test stability: Stable (npm test 2회 연속 612/612, 42 파일)
+- Architecture boundaries: Compliant (앱 코드의 ANTHROPIC_API_KEY 참조는 lib/ai/client.ts:10 한 곳, app·lib에 NEXT_PUBLIC_, `@/` 없음, grep 확인. minor: TRUST_PROXY_HEADERS가 CLAUDE.md 환경변수 목록에 없음)
+- Code conventions: Followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. minor 미해결은 COMPOUND.md T-15d 항목 참고)

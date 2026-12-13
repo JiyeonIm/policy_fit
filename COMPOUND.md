@@ -431,3 +431,73 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 1 unit-tester 참고, generator 보고. `lib/ai/config.ts`의 `CHAT_MAX_RETRIES=1`(SDK 자동 재시도 1회)은 task와 SPEC에 없는 값이다. 도구 실행 중 예외를 "도구를 실행하지 못했다" 오류 결과로 모델에 돌려주고 대화를 이어 가는 처리도 SPEC에 명시되지 않았다.
 - WHY: task에 값과 처리 방식이 정해져 있지 않아 generator가 정했다.
 - FIX: 사용자 결정 대기. 승인이 필요하다.
+
+## T-15d · IP별 제한이 전체 합산 제한으로 바뀌어 U-4가 운영 코드에서 실패
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer major, unit-tester major, e2e-tester minor. `lib/ai/rate-limit.ts:42-47`의 `clientKey`가 헤더를 읽지 않고 항상 "shared"를 반환한다. 한 클라이언트가 분당 10회를 채우면 모든 사용자가 429를 받는다. D-60 "IP당 분당 10회"와 [U-4] "다른 IP는 영향을 받지 않는다"에 어긋난다. e2e-tester 라이브 확인에서 10번째까지 통과하고 11번째부터 429와 `Retry-After`가 왔다.
+- WHY: 헤더(`x-forwarded-for`, `x-real-ip`)를 신뢰하면 위조로 제한을 우회할 수 있어 generator가 헤더 읽기를 없앴다. 신뢰할 IP 취득 방식(열린 질문 3)은 사용자 결정 전인데 task가 제안한 "헤더에서 읽고 없으면 공통 키"와 다르게 바꿨다. 일반화한 교훈: 사용자 결정 대기 항목은 제안된 방식을 따르거나 충돌을 명시해 되묻는다.
+- FIX: Loop 4에서 해결. generator가 `clientKey(headers?, trustProxyHeaders = false)`로 바꿨다. 기본값과 `false`는 `"shared"` 한 키(전체 합산)이고, 라우트가 `process.env.TRUST_PROXY_HEADERS === "true"`일 때만 `x-forwarded-for` 첫 항목으로 `ip:<값>` 키를 쓴다. 위조 헤더로 제한을 우회할 수 없다(e2e: `x-forwarded-for`를 바꿔도 10회 뒤 429와 `retry-after`, unit-tester: `"TRUE"`도 꺼진 것으로 처리). 켠 경우의 IP별 분리는 단위 테스트로만 확인했고 실서버 확인은 없다. 일반화한 교훈: 신뢰할 수 없는 헤더는 환경설정으로 명시적으로 켜게 하고 기본은 안전한 쪽으로 둔다.
+
+## T-15d · U-4 테스트가 clientKey를 mock해 운영 동작을 검증하지 못함
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer major, unit-tester minor. `tests/api/chat.test.ts:13-17`, `tests/review/t15d-chat-route-review.test.ts:9-13`의 `vi.mock`이 `clientKey`를 헤더 기반 함수로 바꿔 "다른 IP 무관"이 mock으로 통과한다. unit-tester가 추가한 `tests/review/t15d-loop3-unmocked-ip.test.ts`(mock 없음)는 3건 중 2건 실패했다.
+- WHY: 운영 `clientKey`가 헤더를 읽지 않게 바뀌었는데 테스트는 mock으로 구분 동작을 유지했다. 일반화한 교훈: 검증 대상 함수 자체를 mock하면 기준을 검증한 것이 아니다.
+- FIX: Loop 4에서 대부분 해결. generator가 `tests/api/chat.test.ts`의 `clientKey` mock을 제거하고 `vi.stubEnv`로 `TRUST_PROXY_HEADERS=true`를 켜 실제 함수로 검증한다(켠 경우 IP별 분리, 첫 `x-forwarded-for` 값 구분, 헤더 없음 합산, 끈 경우와 `"1"` 같은 값은 전체 합산 429). `tests/review/t15d-loop3-unmocked-ip.test.ts`도 켠 상태로 고쳤다. unit-tester가 npm test 610/610 통과를 확인했다. 남은 minor: `tests/review/t15d-chat-route-review.test.ts`는 여전히 `clientKey`를 mock한다(통과하며 운영 경로는 chat.test.ts가 검증).
+
+## T-15d · S-2의 "ANTHROPIC_API_KEY 참조는 어댑터 한 곳뿐" 범위 불명확
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer [S-2] NOT_VERIFIED. 앱 코드는 `lib/ai/client.ts:10` 한 곳이지만 `scripts/ai-experiment.ts:239, :342~343`과 테스트 파일에도 참조가 있다. `console.*`과 `NEXT_PUBLIC_`은 0건이다.
+- WHY: 기준 문구가 스크립트와 테스트를 포함하는지 정해져 있지 않다.
+- FIX: Loop 4에서 해결. D-61(2)로 사용자가 `scripts/`와 테스트를 제외하기로 확정했고 task [S-2] 문구에 반영됐다. syntax-reviewer가 `ANTHROPIC_API_KEY` 참조는 app/, lib/에서 `lib/ai/client.ts:10` 한 곳, `console.` 0건, `NEXT_PUBLIC` 0건으로 PASS 판정했다. 일반화한 교훈: 완성 기준에 "한 곳뿐" 같은 문구를 쓸 때 범위(앱 코드, 스크립트, 테스트)를 명시한다.
+
+## T-15d · 코드 주석이 동작과 어긋나거나 낡은 task 참조를 포함
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer minor. `lib/ai/rate-limit.ts:3`의 "IP별 분당 요청 수 제한"이 실제 동작(전체 합산)과 다르다. `rate-limit.ts:40`에 "(task 열린 질문 3, 사용자 결정 대기)"가 있다. `lib/ai/config.ts:1`의 "값의 사용은 T-15c 이후", `chat.ts:43`의 "(열린 질문 1)"도 낡았다.
+- WHY: 임시 결정과 task 내부 질문 번호를 코드 주석에 적었다. 일반화한 교훈: 결정 기록은 DECISION.md에 두고 코드 주석에는 일반 설명만 둔다.
+- FIX: Loop 4에서 해결. generator가 `config.ts:1`, `chat.ts`의 낡은 주석과 `rate-limit.ts`의 질문 번호 주석을 정리했고, `clientKey` 동작 변경에 맞춰 `rate-limit.ts`를 고쳤다. Loop 4 syntax-reviewer가 변경 파일의 주석을 읽고 문제를 제기하지 않았다.
+
+## T-15d · errors.ts 문구가 라우트 응답 문구와 다름
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer minor. `lib/ai/errors.ts:28`의 "해당 서비스ID가 없습니다."가 `app/api/chat/route.ts:31`의 "해당 서비스를 찾을 수 없습니다."와 다르다. 라우트에 노출되지는 않는다.
+- WHY: 원인 미확인. generator도 무엇이 어긋나는지 특정하지 못했다.
+- FIX: Loop 4에서 해결. generator가 `lib/ai/errors.ts`의 config, service_not_found, data_missing, data_invalid, invalid_input, unknown 고정 문구를 라우트 응답 문구와 같게 맞췄다. `lib/ai/tools.ts`의 "해당 서비스ID가 없습니다."는 모델에 돌려주는 도구 결과 문구라 그대로 뒀다.
+
+## T-15d · 운영 코드에서 쓰이지 않는 reset() 메서드
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 syntax-reviewer minor. `lib/ai/rate-limit.ts:55` 부근 `reset()`이 운영 코드에서 호출되지 않는다(테스트 용도 여부는 확인하지 않았다).
+- WHY: 원인 미확인.
+- FIX: Loop 4에서 해결. generator가 `reset()`에 "테스트 전용" 주석을 달았다(제거하지 않았다).
+
+## T-15d · TRUST_PROXY_HEADERS가 CLAUDE.md 환경변수 목록에 없음
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 4 syntax-reviewer minor, unit-tester minor. `app/api/chat/route.ts:48`이 읽는 `TRUST_PROXY_HEADERS`가 CLAUDE.md:36 환경변수 목록(`DATA_GO_KR_SERVICE_KEY`, `ANTHROPIC_API_KEY`)에 없다. 켜지 않은 기본 운영에서는 모든 사용자가 분당 10회를 공유한다.
+- WHY: D-61에 "환경변수 이름은 CLAUDE.md 목록에 아직 없다(사용자 확인 후 추가)"로 적혀 있다. 기본 합산 동작은 D-61에 따른 의도된 동작이다.
+- FIX: 사용자 결정 대기. generator와 reviewer 모두 CLAUDE.md를 수정하지 않았다. 일반화한 교훈: 새 환경변수를 도입하면 사용자 확인을 받아 CLAUDE.md 목록에 함께 반영한다.
+
+## T-15d · task 파일의 열린 질문 5 라벨과 본문 모순
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 4 syntax-reviewer minor. `tasks/T-15d-api-chat.md` 열린 질문 5의 라벨 "(결정됨, D-61)"과 본문 "(사용자 확인 대기)"가 모순된다. DECISION D-61 (3)은 "사용자 확인 대기"이다. [S-2] 문구가 generator 작업 중 바뀐 점도 변경 주체를 추적하기 어렵다고 지적했다.
+- WHY: 원인 미확인.
+- FIX: 미해결. task 파일은 planner 소관이라 compound가 수정하지 않았다. 라벨을 "확인 대기"로 맞춰야 한다.
+
+## T-15d · 한글 curl 본문이 깨져 라이브 답변이 "읽을 수 없다"고 응답 (서버 문제 아님)
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 generator 라이브 확인에서 한글 본문이 깨져 답변이 "메시지가 깨져서 읽을 수 없었다"고 했다. generator는 `--data-binary` 인자 전달에서도 깨졌다고 보고했다.
+- WHY: Windows Git Bash에서 curl로 한글 인자를 직접 넘길 때 인코딩이 깨진다. e2e-tester가 확인했다. 서버 처리(`request.text()`)는 정상이다.
+- FIX: e2e-tester가 본문을 파일에 쓰고 `--data-binary @파일`로 보내 한글이 정상 전달됨을 확인했다. 일반화한 교훈: Windows 셸에서 한글 본문은 파일로 보낸다. 실제 호출 1회 제한 때문에 generator 쪽 재현은 하지 않았다.
+
+## T-15d · 작업 중 COMPOUND.md가 0줄로 비워짐
+- Task#: T-15d
+- Function#: FR-04
+- ERROR: Loop 3 generator 보고. 작업 시작 시 워킹 카피 COMPOUND.md가 0줄이었다(HEAD는 433줄).
+- WHY: 원인 미확인.
+- FIX: generator가 `git checkout -- COMPOUND.md`로 433줄을 복구했다. Loop 4 generator는 작업 전후 489줄로 같았다고 보고했고, 이번 기록 시점에 파일은 정상 상태였다. 일반화한 교훈: 기존 파일에 항목을 추가할 때는 전체 덮어쓰기가 아니라 Edit로 끝에 붙인다.

@@ -130,9 +130,9 @@ describe("loop edges", () => {
   });
   it("empty messages: does not hang", async () => {
     const { client, calls } = fake(() => R());
-    const r = await Promise.race([readAll(await streamChat(inp(client, { messages: [] }))).then(() => "done", () => "err"), new Promise((r) => setTimeout(() => r("hang"), 2000))]);
-    expect(["done", "err"]).toContain(r);
-    console.log("empty messages -> model called with", calls[0]?.messages.length);
+    // T-15d: 빈 이력은 스트림을 만들기 전에 invalid_input으로 거절하고 모델을 호출하지 않는다.
+    await expect(streamChat(inp(client, { messages: [] }))).rejects.toMatchObject({ kind: "invalid_input" });
+    expect(calls.length).toBe(0);
   });
   it("max_tokens stop with text", async () => {
     const { client } = fake(() => R({ stopReason: "max_tokens" }));

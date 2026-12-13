@@ -16,7 +16,7 @@ import { executeTool, TOOL_DEFINITIONS } from "./tools.ts";
 
 // AI 상담 대화 루프 (T-15c, SPEC 5.1, D-59).
 // 출력 형식: 최종 답변 텍스트만 UTF-8 일반 텍스트 ReadableStream<Uint8Array>로 흘려 보낸다.
-// T-15d는 `new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8" } })`로 그대로 쓸 수 있다.
+// 호출자는 `new Response(stream, { headers: { "Content-Type": "text/plain; charset=utf-8" } })`로 그대로 쓸 수 있다.
 // 도구 호출 중간 과정과 도구 호출 전의 안내 문장은 싣지 않는다.
 // 실패하면 스트림이 오류로 끝난다(reader.read()가 ChatError로 reject). 정상 종료처럼 보이지 않는다.
 
@@ -40,7 +40,7 @@ export type ChatInput = {
   year?: number;
 };
 
-// 최근 MAX_HISTORY_TURNS턴만 남긴다. 1턴 = 사용자 메시지 1개와 이어지는 답변(열린 질문 1).
+// 최근 MAX_HISTORY_TURNS턴만 남긴다. 1턴 = 사용자 메시지 1개와 이어지는 답변.
 // 잘린 이력은 항상 사용자 메시지로 시작한다.
 export function truncateHistory(messages: readonly ChatMessage[], maxTurns: number = MAX_HISTORY_TURNS): ChatMessage[] {
   const userIdx: number[] = [];
@@ -146,12 +146,20 @@ async function runLoop(
 // 모델 호출 중 오류는 스트림 오류로 전달된다.
 export async function streamChat(input: ChatInput): Promise<ReadableStream<Uint8Array>> {
   const serviceId = input.serviceId?.trim() || null;
-  if (serviceId && !(await getBenefitById(serviceId, input.filePath))) {
-    throw new ChatError("service_not_found");
-  }
-  const client = input.client ?? createAnthropicClient();
-  const system = await buildSystemPrompt({ profile: input.profile, serviceId, filePath: input.filePath });
   const history = truncateHistory(input.messages);
+  // 마지막 메시지가 사용자 질문이어야 한다. 빈 이력이나 assistant로 끝나는 이력은 모델에 보내지 않는다.
+  if (history.length === 0 || history[history.length - 1].role !== "user") throw new ChatError("invalid_input");
+  let client: ChatModelClient;
+  let system: string;
+  try {
+    if (serviceId && !(await getBenefitById(serviceId, input.filePath))) {
+      throw new ChatError("service_not_found");
+    }
+    client = input.client ?? createAnthropicClient();
+    system = await buildSystemPrompt({ profile: input.profile, serviceId, filePath: input.filePath });
+  } catch (e) {
+    throw toChatError(e);
+  }
   const enc = new TextEncoder();
   const ac = new AbortController();
 
