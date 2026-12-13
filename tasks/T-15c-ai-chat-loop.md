@@ -1,5 +1,5 @@
 # T-15c 대화 루프와 Claude 연동 (lib/ai)
-- 상태: in-progress
+- 상태: done
 - 의존: T-15b
 - 관련 문서: SPEC.md §5.1, §8, DECISION.md D-08, D-32, D-59(3), FR-04, `@anthropic-ai/sdk`(설치됨), 실험 구현 `scripts/ai-experiment.ts`(`runClaude`)
 
@@ -39,6 +39,15 @@
 1. `npm run lint`, `npx tsc --noEmit`, `npm run build`.
 2. `npm test`. 단위 테스트는 가짜 `ChatModelClient`만 쓰고 실제 Anthropic API, 네트워크, API 키를 쓰지 않는다.
 3. 선택 확인(자동 통과 조건이 아님, 비용 있음): Reviewer가 `.env.local`에 `ANTHROPIC_API_KEY`가 있으면 소형 점검 스크립트로 질문 1~2개("청년 월세 지원이 뭐가 있어요?" 등)를 실제 호출해 (a) 스트림으로 텍스트가 나오고 (b) 도구가 1회 이상 호출되며 (c) 답변에 `/benefits/` 링크나 공식 URL이 있는지 본다. 실험 때 질문당 입력 약 1.5천~1.6만, 출력 약 0.5천~2.2천 토큰이 들었으므로(`experiments/ai-provider/RESULT.md`) 1~2회면 비용은 작다. 키가 없으면 "라이브 확인 생략"으로 보고한다. 점검 스크립트는 `scripts/`나 `tests/review/`에 두고 키 값을 출력하지 않는다.
+
+## 기능별 state
+기능 | 내용 | 대응 기준 | State | Loop
+F01 | Claude 어댑터와 설정(키·모델 ID 격리, 시스템 프롬프트·도구 정의 전달) | S-2, S-3, S-4, U-4 | pass | 2
+F02 | 도구 루프(실행 5회 상한, tool_choice none, 프로필 주입) | U-1, U-2, U-5 | pass | 2
+F03 | 이력 자르기(최근 10턴, 첫 메시지 user) | U-3 | pass | 2
+F04 | 호출 실패 분류와 정보 비노출, 스트림 중간 실패 전파 | U-6, U-7 | pass | 2
+F05 | serviceId 맥락 처리 | U-8 | pass | 2
+F06 | 정적 검사(lint, tsc, build) | S-1 | pass | 2
 
 ## 열린 질문
 1. 확인 요청(진행 가능): D-59의 "최근 10턴"에서 1턴을 "사용자 메시지 1개와 그에 대한 어시스턴트 답변 1개의 쌍"으로 해석한다(최대 메시지 20개). 다른 정의가 필요하면 알려 달라.

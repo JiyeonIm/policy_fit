@@ -243,3 +243,19 @@ F03 | pass | 2 | 문제 없음
 F04 | pass | 2 | 문제 없음
 F05 | pass | 2 | COMPOUND.md의 "T-15b · 프롬프트 가드레일이 10개라 SPEC 5.2의 6개와 번호 체계가 다름" 참고
 F06 | pass | 2 | COMPOUND.md의 "T-15b · 사용하지 않는 ToolError 타입" 참고
+
+## T-15c · 대화 루프와 Claude 연동 (lib/ai)
+- 판정: 완료(done)  (Loop 2회차)
+- 완료 지표: 기능 pass 6/6, 완성 기준 PASS 12/12 (S-1~S-4, U-1~U-8, E-1 해당 없음 별도), Reviewer 3종 PASS 3/3
+- 근거: Loop 1의 S-3 NOT_VERIFIED가 해결됐다. syntax-reviewer가 .env.local 값 3개와 git 추적·미추적 파일 비교에서 일치 0건, lib/ai의 console 호출 0건을 확인했다. npm test 38 files 583건, lint, tsc, build 통과. blocker, major 없음.
+- minor(완료를 막지 않음, COMPOUND.md "T-15c · ..." 참고): streamChat 데이터 조회 예외 미변환, U-4 모델 ID 정규식 약화(T-15b 이월), toChatError의 TypeError 오분류, 빈 messages 미검증(T-15d zod에서 처리 예정), 도구 열린 요청의 텍스트 일괄 출력(첫 글자 지연), CHAT_MAX_RETRIES=1 등 SPEC에 없는 값, tests/review/t15c-chat-review.test.ts의 모델 ID 리터럴과 sk-ant- 접두사 가짜 값.
+- 열린 질문 1~3은 "확인 요청(진행 가능)"인 비차단 항목이며(T-15a, T-15b와 같은 처리) 사용자 확인은 계속 필요하다.
+- 확인하지 못한 것: 선택 확인(라이브 Claude 호출)은 Loop 2에서 실행하지 않았다.
+
+기능 | State | Loop | 비고
+F01 | pass | 2 | COMPOUND.md의 "T-15c · [S-3] 저장소 전체 키 패턴 검색이 권한 거부되어 NOT_VERIFIED" 참고
+F02 | pass | 2 | COMPOUND.md의 "T-15c · 도구가 열린 요청의 텍스트를 모았다가 한 번에 내보내 첫 글자 지연이 큼" 참고
+F03 | pass | 2 | 문제 없음
+F04 | pass | 2 | COMPOUND.md의 "T-15c · toChatError가 모든 TypeError를 network로 분류함" 참고
+F05 | pass | 2 | COMPOUND.md의 "T-15c · streamChat의 데이터 조회와 프롬프트 생성 예외가 ChatError로 변환되지 않음" 참고
+F06 | pass | 2 | 문제 없음

@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-15b done 후 session-end 점검: build exit 0, npm test 2회 540/540(36 파일), lint 출력 없음, tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15b 블록을 추가했고 다른 블록의 수치는 다시 계산하지 않았다. 이전 갱신 기록은 git 이력 참고)
+최종 갱신: 2026-12-13 (T-15c done 후 session-end 점검: build 라우트 표 출력까지 완료, npm test 2회 583/583(38 파일), lint 출력 없음, tsc 오류 없음, init.sh 문법 OK, clock-in 정상. T-15c 블록을 추가했고 다른 블록의 수치는 다시 계산하지 않았다. 이전 갱신 기록은 git 이력 참고)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -121,3 +121,10 @@
 - Test stability: Stable (npm test 2회 연속 540/540, 36 파일. 네트워크·API 키를 쓰지 않는 fixture 테스트)
 - Architecture boundaries: Compliant (모델 ID는 lib/ai/config.ts:3 한 곳, lib/ai·app·components에 process.env, NEXT_PUBLIC_, `@/` 없음, app·components가 lib/ai를 import하지 않음, grep 확인)
 - Code conventions: Partially followed (lint, tsc 통과. minor 미해결 3건, PROGRESS.md와 REPORT.md T-15b: U-10 모델 ID 검사가 형식 검사로 약해짐, tools.ts 오류 문구는 합니다체이고 프롬프트는 해라체로 혼재, tests/review/t15b-ai.review.test.ts:87 한 줄에 expect 여러 개. 열린 질문 1~3은 사용자 확인 대기. 변경분은 아직 미커밋)
+
+## 대화 루프와 Claude 연동 (T-15c: lib/ai/chat.ts, client.ts, errors.ts, model-types.ts, config.ts·index.ts 변경, tests/ai/chat-loop.test.ts, tests/review/t15c-chat-review.test.ts) (Quality: B) (Unknown 있음)
+- Verification passing: Yes (REPORT.md T-15c: 완료(done), Loop 2, 기능 F01~F06 pass, 완성 기준 12/12 PASS, Reviewer 3종 PASS. tasks/T-15c와 tasks/README.md(done)와 일치. 이번 build 통과, npm test 583/583. 미확인: 실제 Claude 호출은 Loop 2에서 실행하지 않음(Loop 1에서 1회만), 이번 세션의 dev 서버 직접 기동)
+- Agent understandable: Yes (chat.ts 181줄, client.ts 56줄, errors.ts 57줄, model-types.ts 33줄, index.ts 7줄. 로직이 lib/ai 한 폴더에 모여 있음. wc -l 확인)
+- Test stability: Stable (npm test 2회 연속 583/583, 38 파일. 네트워크를 쓰지 않는 테스트)
+- Architecture boundaries: Compliant (process.env.ANTHROPIC_API_KEY는 lib/ai/client.ts:10 서버 모듈에서만 읽음, lib/ai·app·components에 NEXT_PUBLIC_, `@/` 없음, grep 확인)
+- Code conventions: Partially followed (lint, tsc 통과. minor 미해결, PROGRESS.md와 COMPOUND.md T-15c: 데이터 조회 예외 미변환(chat.ts:149,153), toChatError가 모든 TypeError를 network로 분류(errors.ts:52), 빈 messages 미검증, 도구 열린 요청의 텍스트 일괄 출력, CHAT_MAX_RETRIES=1 등 SPEC에 없는 값, U-4 모델 ID 검사 약화, t15c-chat-review.test.ts:104의 sk-ant- 접두사 가짜 키. 변경분은 아직 미커밋)

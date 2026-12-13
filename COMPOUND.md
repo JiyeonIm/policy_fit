@@ -382,3 +382,52 @@ Reviewer가 찾은 문제와 해결 과정을 task별로 기록해 같은 문제
 - ERROR: Loop 1 syntax-reviewer minor. `lib/ai/prompt.ts:31` 가드레일 목록이 10개라 SPEC 5.2의 6개 기준과 번호가 달라 대조가 어렵다. task U-6 위반은 아니다. unit-tester는 규칙 1~6이 SPEC 가드레일 6개와 1대1로 대응함을 확인했다.
 - WHY: 규칙 7번 이후에 D-59 규칙과 범위 밖 질문·민감정보 거부 등이 이어진다. 번호 대응을 주석으로 표시하지 않았다.
 - FIX: 해결(Loop 2). `lib/ai/prompt.ts`에 번호 대응 주석을 추가했다. SPEC 5.2의 1~6번은 프롬프트 1~6번과 같고, 7~10번은 D-59와 실험(D-32)에서 추가한 규칙이다.
+
+## T-15c · [S-3] 저장소 전체 키 패턴 검색이 권한 거부되어 NOT_VERIFIED
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer FAIL([S-3] NOT_VERIFIED). `lib/ai`의 `console.` 검색은 0건이라 로깅 부분은 PASS지만, `.env.local` 값이 코드·문서·테스트에 없다는 부분은 확인하지 못했다. 저장소 전체에서 `sk-ant-`, `sk-[A-Za-z0-9]{16,}` 패턴을 찾는 Bash 검색이 자동 모드 권한 분류기에 거부되었다. `tests/ai/chat-loop.test.ts` U-6 블록의 `sk-ant-test-secret-0000`은 가짜 문자열로 보이나 실제 키와 비교하지 않았다.
+- WHY: 검증 명령이 권한 거부되었다. 코드 결함은 아니다. generator는 `.env.local` 값이 코드, 테스트, 문서에 없다고 자기 평가했다.
+- FIX: 해결(Loop 2). 코드는 바꾸지 않고 재검증만 했다. Grep 도구로 키 패턴 `sk-ant-|sk-[A-Za-z0-9_-]{16,}`을 검색했고, 결과는 패턴 설명 문장(`COMPOUND.md`)과 테스트의 가짜 값 2곳(`tests/ai/chat-loop.test.ts:270`, `tests/review/t15c-chat-review.test.ts:104`)뿐이었다. `.env.local` 값 3개(길이 8 이상)를 읽어 다른 파일에서 포함 여부를 검사했고 일치는 0건이다. `lib/ai`의 `console.` 호출은 0건이고 `NEXT_PUBLIC_`도 0건이다. Loop 2 syntax-reviewer가 [S-3] PASS로 판정했다. 남은 minor: `tests/review/t15c-chat-review.test.ts:104`의 가짜 값이 `sk-ant-` 접두사를 가져 시크릿 스캐너에 걸릴 수 있다. 접두사를 뺀 값(예: `SECRET-TEST-1987`)으로 바꾸는 것이 기대 상태다. 일반화한 교훈: 키 패턴 전체 검색은 권한 분류기에 막힐 수 있으니, Grep 도구 같은 허용된 검색 수단을 reviewer가 먼저 쓰게 한다.
+
+## T-15c · streamChat의 데이터 조회와 프롬프트 생성 예외가 ChatError로 변환되지 않음
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `lib/ai/chat.ts:149, 153`에서 `getBenefitById`와 `buildSystemPrompt`를 try로 감싸지 않는다. 데이터 파일 읽기 오류 같은 예외가 `ChatError`가 아닌 원본 오류로 호출자에게 던져진다.
+- WHY: task의 "호출 실패를 구분 가능한 오류로 던진다"와 errors.ts의 "원본 메시지와 cause는 버린다" 원칙이 이 경로에는 적용되지 않았다. 원인 이상은 미확인.
+- FIX: 미해결(Loop 2에서도 syntax-reviewer와 unit-tester가 minor로 다시 지적했고, 코드는 바뀌지 않았다. T-15d에서 정한다). 기대 상태는 이 경로의 예외도 `toChatError`로 바꾸거나 데이터 오류를 별도 kind로 분류하는 것이다. 일반화한 교훈: 호출자에게 던지는 모든 경로를 같은 오류 타입으로 통일한다.
+
+## T-15c · U-4 모델 ID 정확 일치가 정규식 검사로 약화됨 (T-15b에서 이월)
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `tests/ai/chat-loop.test.ts:230`은 U-4가 모델 ID를 `claude-sonnet-5-5`로 정확히 확인하라고 하지만 정규식 `/^claude-\S*sonnet\S*$/`만 검사한다. unit-tester는 `AI_MODEL_ID`와 같고 리터럴과도 같다고 PASS로 판정했다.
+- WHY: T-15b에서 S-4 단일 위치 기준과 값 고정 테스트가 충돌해 리터럴을 없앤 결과가 그대로 이어졌다(REPORT.md 남은 minor (1)). generator는 COMPOUND.md의 T-15b 항목에 따라 `AI_MODEL_ID` import와 정규식을 썼다.
+- FIX: 사용자 결정 대기. 정확한 값을 고정하려면 task에 tests 예외를 명시해야 한다.
+
+## T-15c · toChatError가 모든 TypeError를 network로 분류함
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 syntax-reviewer minor. `lib/ai/errors.ts:52`에서 `name === "TypeError"` 조건이 임의의 TypeError를 network 오류로 분류한다. 코드 버그로 난 TypeError도 네트워크 오류로 오분류될 수 있다.
+- WHY: SDK 연결 오류 이름이나 code가 아닌 일반 오류 이름을 기준으로 삼았다. 원인 이상은 미확인.
+- FIX: 미해결(Loop 2에서도 두 reviewer가 minor로 다시 지적했고, 호출자가 분류 기준을 정한다). 기대 상태는 SDK 연결 오류 이름이나 code로만 network를 판별하는 것이다.
+
+## T-15c · 빈 messages 입력이 검증되지 않음
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 unit-tester minor. `lib/ai/chat.ts:154`에서 `messages: []`이거나 user 메시지가 없으면 모델 요청이 `messages: []`로 나간다. 가짜 클라이언트에서는 정상 종료했지만 실제 API에서는 400(`bad_request`)이 날 것이다. SPEC에 명시된 규칙은 아니다.
+- WHY: 입력 검증을 이 모듈에 두지 않았다. 요청 본문 검증은 T-15d의 zod 몫이다.
+- FIX: 미해결. T-15d의 zod 요청 검증에서 막을 예정이다. 일반화한 교훈: 계층을 나눈 task에서는 앞 task의 입력 검증 책임을 다음 task 기준에 옮겨 적는다.
+
+## T-15c · 도구가 열린 요청의 텍스트를 모았다가 한 번에 내보내 첫 글자 지연이 큼
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 unit-tester minor, e2e-tester 참고. `lib/ai/chat.ts:81-90`에서 도구가 열려 있는 요청의 텍스트는 응답이 끝날 때까지 모았다가 한 번에 내보낸다. generator의 실제 호출(serviceId `161300000099`)에서도 조각이 1개였고 첫 조각 도착 시간이 총 시간(5.8초)과 같았다.
+- WHY: 도구 호출 앞의 안내 문장을 스트림에 싣지 않는다는 task 규칙을 지키려고 정한 구조다. 코드 결함은 아니다.
+- FIX: 사용자 결정 대기. 첫 글자 지연을 줄이려면 도구 앞 안내 문장이 섞이는 것을 허용해야 한다. T-15d 이후 E2E에서 체감 지연을 확인한다.
+
+## T-15c · SPEC에 없는 값과 처리를 generator가 정함 (CHAT_MAX_RETRIES=1 등)
+- Task#: T-15c
+- Function#: FR-04
+- ERROR: Loop 1 unit-tester 참고, generator 보고. `lib/ai/config.ts`의 `CHAT_MAX_RETRIES=1`(SDK 자동 재시도 1회)은 task와 SPEC에 없는 값이다. 도구 실행 중 예외를 "도구를 실행하지 못했다" 오류 결과로 모델에 돌려주고 대화를 이어 가는 처리도 SPEC에 명시되지 않았다.
+- WHY: task에 값과 처리 방식이 정해져 있지 않아 generator가 정했다.
+- FIX: 사용자 결정 대기. 승인이 필요하다.

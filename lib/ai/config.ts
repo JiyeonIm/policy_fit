@@ -18,3 +18,9 @@ export const MAX_DEADLINE_CHARS = 80;
 // 프롬프트의 답변 길이 제한 (D-32 "짧게, 항목 수 제한"). 구체 값은 Generator가 정했다.
 export const MAX_BENEFITS_PER_ANSWER = 3;
 export const MAX_SENTENCES_PER_BENEFIT = 3;
+
+// Claude 호출 설정 (T-15c). 실험(scripts/ai-experiment.ts)의 값을 초기값으로 쓴다. temperature는 지정하지 않는다.
+export const CHAT_MAX_TOKENS = 2000;
+export const CHAT_TIMEOUT_MS = 180_000;
+// SDK 자동 재시도 횟수. 429와 5xx에서 한 번만 재시도한다(최악 대기 시간이 timeout의 2배를 넘지 않게).
+export const CHAT_MAX_RETRIES = 1;
