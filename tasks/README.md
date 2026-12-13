@@ -29,7 +29,7 @@ WIP = 1 (DECISION D-43): `in-progress`는 한 번에 하나만 둔다. 아래 �
 | [T-15h](T-15h-ai-eval.md) | 환각 평가 세트와 실행 스크립트 | T-15g | done |
 | [T-16](T-16-chat-fixed-notice.md) | 상담 화면 안내문 위아래 고정과 프롬프트의 안내 되풀이 줄이기 (D-67) | T-15h | done |
 | [T-17](T-17-design-phase1.md) | 디자인 1단계: 시각 디자인 적용 (토큰, 컴포넌트 모양, 화면 정리, 문구·구조·기능 불변) | T-16 | done |
-| [T-18](T-18-collapse-menu.md) | 접기 UI(상세 아코디언, 프로필 "더보기")와 메뉴(햄버거, 데스크톱 상단 메뉴) | T-17 | in-progress |
+| [T-18](T-18-collapse-menu.md) | 접기 UI(상세 아코디언, 프로필 "더보기")와 메뉴(햄버거, 데스크톱 상단 메뉴) | T-17 | done |
 
 ## 권장 진행 순서
 T-01 → T-02 → ... → T-14 (번호 순, 모두 done) → T-15a → T-15b → T-15c → T-15d → T-15e → T-15f → T-15g → T-15h → T-16 → T-17 → T-18.

@@ -954,9 +954,214 @@ a.notice {
   opacity: 1;
 }
 
+/* 메뉴 (T-18). 1024px 미만은 햄버거 + 펼침 메뉴(헤더 아래 전체 폭 시트), 1024px 이상은 헤더 줄 안의 가로 메뉴.
+   헤더가 본문 최대 폭 600px 안에 있어 가운데 정렬 컬럼과 충돌하지 않는다. */
+.site-header {
+  position: relative;
+  z-index: 10;
+}
+
+.site-header-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  column-gap: var(--s1);
+}
+
+.site-logo {
+  min-width: 0;
+}
+
+.menu-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border: 1px solid transparent;
+  border-radius: var(--r8);
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.menu-toggle svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.site-menu {
+  display: none;
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: 0 8px 16px rgba(16, 24, 40, 0.12);
+}
+
+.site-menu--open {
+  display: block;
+}
+
+.site-menu ul {
+  list-style: none;
+}
+
+.site-menu-link {
+  display: flex;
+  align-items: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 var(--s2);
+  color: var(--text);
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-menu-link[aria-current="page"] {
+  background: var(--selected-bg);
+  color: var(--link);
+  font-weight: 800;
+}
+
+@media (min-width: 1024px) {
+  .menu-toggle {
+    display: none;
+  }
+
+  .site-menu,
+  .site-menu--open {
+    display: block;
+    position: static;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
+  .site-menu ul {
+    display: flex;
+    gap: 4px;
+  }
+
+  .site-menu-link {
+    border-radius: var(--r8);
+  }
+}
+
+/* 접는 구역 (T-18). details/summary: 제목 줄이 44px 이상, 펼침 표시는 aria-hidden SVG */
+.detail-section.collapse {
+  padding: 0;
+}
+
+.collapse > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s1);
+  min-height: var(--touch-min);
+  padding: var(--s1) var(--s2);
+  border-radius: var(--r14);
+  cursor: pointer;
+  list-style: none;
+}
+
+.collapse > summary::-webkit-details-marker {
+  display: none;
+}
+
+.collapse > summary h2 {
+  margin: 0;
+  min-width: 0;
+}
+
+.collapse-icon {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--sub);
+}
+
+.collapse[open] > summary .collapse-icon {
+  transform: rotate(180deg);
+}
+
+.collapse-body {
+  padding: 0 var(--s2) var(--s2);
+  min-width: 0;
+}
+
+.collapse-body > p + p {
+  margin-top: var(--s1);
+}
+
+/* 프로필 "더보기" (T-18) */
+.traits-more {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+}
+
+.traits-more[hidden] {
+  display: none;
+}
+
+.more-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  align-self: flex-start;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: 0 var(--s1);
+  border: 0;
+  background: transparent;
+  color: var(--link);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.more-toggle svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.more-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+
 /* 195px 이하(200% 확대) 상담 화면: 위쪽 고정 영역의 여백과 줄 간격만 줄인다 (D-69).
    글자는 16px 이상을 유지하고 안내문은 그대로 고정한다. 조작 요소는 44px 이상을 유지한다. */
 @media (max-width: 200px) {
+  /* T-18 헤더: 로고와 햄버거 버튼이 한 줄에 들어가게 여백만 줄인다 */
+  .site-header {
+    padding: 0 var(--s1);
+  }
+
+  .site-logo {
+    gap: 4px;
+  }
+
   .app-main:has(.chat) {
     padding: 4px;
   }

@@ -63,3 +63,13 @@ export const chatServiceContextText = (name: string) => `${name}에 대해 묻�
 // AI 상담 진입 버튼 (D-65). 글자 단위로 확정된 문구다.
 export const CHAT_ENTRY_MAIN_LABEL = "AI 상담";
 export const CHAT_ENTRY_DETAIL_LABEL = "이 혜택에 대해 물어보기";
+
+// 메뉴와 접기 UI (T-18)
+export const MENU_NAV_LABEL = "주요 메뉴";
+export const MENU_HOME_LABEL = "맞춤 혜택";
+export const MENU_PROFILE_LABEL = "내 프로필";
+export const MENU_CHAT_LABEL = "AI 상담";
+export const MENU_OPEN_LABEL = "메뉴 열기";
+export const MENU_CLOSE_LABEL = "메뉴 닫기";
+export const TRAITS_MORE_LABEL = "더보기";
+export const TRAITS_LESS_LABEL = "접기";

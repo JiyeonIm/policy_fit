@@ -1,5 +1,5 @@
 # Quality Document
-최종 갱신: 2026-12-13 (T-17 Loop 5 done 후 session-end 점검: build 통과, npm test 2회 837/837, 59 파일, lint 출력 없음, tsc 오류 없음. T-17 블록만 다시 계산했고 이전 블록 수치는 다시 계산하지 않았다)
+최종 갱신: 2026-12-13 (T-18 Loop 1 done 후 session-end 점검: build 통과, npm test 2회 858/858, 61 파일, lint 오류 0 경고 1, tsc 오류 없음. T-18 블록만 새로 작성했고 이전 블록 수치는 다시 계산하지 않았다)
 
 ## 수집 스크립트 (T-01: scripts/collect.ts, lib/benefits/collect-core.ts, lib/benefits/schema.ts) (Quality: A)
 - Verification passing: Yes (REPORT.md T-01: 기능 pass 6/6, 완성 기준 PASS 17/17, Loop 1, task 파일 state와 일치. 이번 build, npm test 341/341, lint, tsc 통과)
@@ -177,3 +177,10 @@
 - Test stability: Stable (npm test 이번 세션 2회 연속 837/837, 59 파일. 레이아웃과 색 대비는 E2E 측정과 정적 테스트 근거)
 - Architecture boundaries: Compliant (app, components, lib, scripts에 `@/` alias grep 결과 없음. process.env는 app/api/chat/route.ts:48의 TRUST_PROXY_HEADERS 한 곳(CLAUDE.md 허용 설정)뿐)
 - Code conventions: Partially followed (npm run lint 출력 없음, npx tsc --noEmit 오류 없음. console.log는 scripts/collect.ts:11 한 건으로 집계 보고용 의도된 출력. 미해결: 200px 미디어 쿼리 기준이 D-69와 다름(사용자 결정 대기), 체크박스 표시 위치 시각 확인 대기)
+
+## 접기 UI와 메뉴 (T-18: components/SiteHeader.tsx, menu-items.ts, collapse-defaults.ts, messages.ts, app/benefits/[id]/BenefitDetail.tsx, app/profile/ProfileForm.tsx, app/globals.css, tests/design/collapse-menu.test.ts, tests/review/t18-collapse-menu.test.ts) (Quality: C) (Unknown 있음)
+- Verification passing: Yes (REPORT.md T-18: 완료(done), Loop 1, 기능 F01~F05 pass, 완성 기준 25/25, Reviewer 3종 PASS. tasks/README.md(done), task 파일 상태 done과 기능별 state 표 일치. 이번 build 통과, npm test 858/858. 미확인: 1280px /profile 가로 스크롤, 다크 모드 실제 렌더링 대비, 시각 품질(사용자가 design/after/로 확인), dev 서버 직접 기동)
+- Agent understandable: Difficult (app/globals.css 1194줄 한 파일에 전 화면 스타일이 모임, wc -l. 그 외 SiteHeader.tsx 119줄, ProfileForm.tsx 403줄, BenefitDetail.tsx 338줄, menu-items.ts 15줄, collapse-defaults.ts 42줄. 접기 구현이 상세는 details/summary, 프로필은 aria-expanded 버튼으로 구역마다 다름, REPORT.md T-18 minor 5)
+- Test stability: Stable (npm test 이번 세션 2회 연속 858/858, 61 파일. 레이아웃과 접기 동작은 렌더 테스트 없이 E2E 근거)
+- Architecture boundaries: Compliant (components, app/benefits, ProfileForm.tsx에 `@/` alias, process.env 없음, grep 확인. localStorage는 BenefitDetail.tsx:43 주석 언급뿐)
+- Code conventions: Partially followed (tsc 통과, lint 오류 0이나 경고 1: tests/review/t18-collapse-menu.test.ts:5 TRAITS_VISIBLE_COUNT 미사용. console.log는 scripts/collect.ts:11 한 건으로 집계 보고용 의도된 출력. minor 미해결, REPORT.md T-18: 프로필 저장 후 자동 이동 없음, 이전 화면 헤더가 display:none으로 DOM에 남음, T-17의 200px 미디어 쿼리 불일치도 그대로)

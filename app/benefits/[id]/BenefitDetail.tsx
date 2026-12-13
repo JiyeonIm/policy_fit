@@ -7,6 +7,7 @@ import {
   useRef,
   useState,
   useSyncExternalStore,
+  type ReactNode,
 } from "react";
 import { z } from "zod";
 import { readProfile, type Profile } from "../../../lib/profile";
@@ -34,6 +35,10 @@ import {
   REASON_USER_LABEL,
   STORAGE_UNAVAILABLE_TEXT,
 } from "../../../components/messages";
+import {
+  isDetailSectionOpenByDefault,
+  type DetailSectionKey,
+} from "../../../components/collapse-defaults";
 
 // 상세 (SPEC 7, 7.1, 7.2). 프로필은 localStorage에서 읽어 POST 본문으로만 보내고 URL, 로그에 남기지 않는다.
 // 원문은 텍스트로만 렌더링한다(HTML 삽입 없음). 신청기한은 원문 그대로 보여 주고 날짜로 해석하지 않는다 (D-41).
@@ -172,34 +177,69 @@ function LoadedDetail({ id }: { id: string }) {
   );
 }
 
-function Section({ title, text }: { title: string; text: string | null }) {
+// 접는 구역 (T-18). 네이티브 details/summary: Enter, Space 조작과 펼침 상태를 브라우저가 처리한다.
+// open은 처음 표시할 때만 쓰이고, 이후 사용자가 접고 편 상태는 React가 되돌리지 않는다.
+function Collapse({
+  sectionKey,
+  title,
+  children,
+}: {
+  sectionKey: DetailSectionKey;
+  title: string;
+  children: ReactNode;
+}) {
+  return (
+    <details
+      className="detail-section collapse"
+      open={isDetailSectionOpenByDefault(sectionKey)}
+    >
+      <summary>
+        <h2>{title}</h2>
+        <svg className="collapse-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </summary>
+      <div className="collapse-body">{children}</div>
+    </details>
+  );
+}
+
+function Section({
+  sectionKey,
+  title,
+  text,
+}: {
+  sectionKey: DetailSectionKey;
+  title: string;
+  text: string | null;
+}) {
   if (text === null) return null;
   return (
-    <section className="detail-section">
-      <h2>{title}</h2>
+    <Collapse sectionKey={sectionKey} title={title}>
       <p className="detail-text">{text}</p>
-    </section>
+    </Collapse>
   );
 }
 
 function Group({
+  sectionKey,
   title,
   items,
 }: {
+  sectionKey: DetailSectionKey;
   title: string;
   items: { label: string; text: string }[];
 }) {
   if (items.length === 0) return null;
   return (
-    <section className="detail-section">
-      <h2>{title}</h2>
+    <Collapse sectionKey={sectionKey} title={title}>
       {items.map((it) => (
         <div key={it.label}>
           <h3>{it.label}</h3>
           <p className="detail-text">{it.text}</p>
         </div>
       ))}
-    </section>
+    </Collapse>
   );
 }
 
@@ -239,8 +279,7 @@ function Content({
       {unavailable && <p className="notice notice--warn">{STORAGE_UNAVAILABLE_TEXT}</p>}
       {data.detail === null && <p className="notice">{DETAIL_NULL_TEXT}</p>}
 
-      <section className="detail-section">
-        <h2>{REASONS_TITLE}</h2>
+      <Collapse sectionKey="reasons" title={REASONS_TITLE}>
         <ul className="reason-list">
           {data.reasons.map((r) => (
             <li key={r.category} className="reason-item">
@@ -256,23 +295,22 @@ function Content({
             </li>
           ))}
         </ul>
-      </section>
+      </Collapse>
 
-      <Section title="지원내용" text={view.support} />
-      <Section title="지원대상" text={view.target} />
-      <Section title="선정기준" text={view.criteria} />
-      <Section title="신청방법" text={view.method} />
+      <Section sectionKey="support" title="지원내용" text={view.support} />
+      <Section sectionKey="target" title="지원대상" text={view.target} />
+      <Section sectionKey="criteria" title="선정기준" text={view.criteria} />
+      <Section sectionKey="method" title="신청방법" text={view.method} />
       {view.deadline !== null && (
-        <section className="detail-section">
-          <h2>신청기한</h2>
+        <Collapse sectionKey="deadline" title="신청기한">
           <p className="detail-text">{view.deadline}</p>
           <p>{DEADLINE_CONFIRM_TEXT}</p>
-        </section>
+        </Collapse>
       )}
-      <Group title="필요서류" items={view.documents} />
-      <Section title="접수기관" text={view.agency} />
-      <Section title="문의처" text={view.contact} />
-      <Group title="근거 법령" items={view.laws} />
+      <Group sectionKey="documents" title="필요서류" items={view.documents} />
+      <Section sectionKey="agency" title="접수기관" text={view.agency} />
+      <Section sectionKey="contact" title="문의처" text={view.contact} />
+      <Group sectionKey="laws" title="근거 법령" items={view.laws} />
 
       {(view.officialUrl || view.applyUrl) && (
         <div className="detail-links">

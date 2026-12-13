@@ -26,12 +26,19 @@ import {
   type TraitCode,
 } from "../../lib/profile/index.ts";
 import { Loading } from "../../components/Loading";
+import {
+  TRAITS_VISIBLE_COUNT,
+  shouldStartExpanded,
+  splitCollapsible,
+} from "../../components/collapse-defaults";
 import { ConsentWithdraw } from "./ConsentWithdraw";
 import {
   INCOME_OFFICIAL_NOTICE_TEXT,
   PROFILE_CORRUPTED_TEXT,
   REGION_NOTICE_TEXT,
   STORAGE_UNAVAILABLE_TEXT,
+  TRAITS_LESS_LABEL,
+  TRAITS_MORE_LABEL,
 } from "../../components/messages";
 
 // 개발 모드(StrictMode)에서 초기화 함수가 두 번 불리면 두 번째 읽기는 이미 지워진 키를 보게 된다.
@@ -87,6 +94,14 @@ function LoadedForm({ regions, currentYear }: Props) {
   const [incomeBand, setIncomeBand] = useState<IncomeBandCode | null>(stored?.incomeBand ?? null);
   const [traits, setTraits] = useState<TraitCode[]>(stored?.traits ?? []);
   const [household, setHousehold] = useState<HouseholdCode[]>(stored?.household ?? []);
+  // 대상 특성은 앞쪽 일부만 먼저 보이고 나머지는 "더보기"로 펼친다. 접힌 쪽에 선택값이 있으면 펼친 채 시작한다.
+  const { visible: visibleTraits, hidden: hiddenTraits } = splitCollapsible(TRAITS, TRAITS_VISIBLE_COUNT);
+  const [traitsExpanded, setTraitsExpanded] = useState(() =>
+    shouldStartExpanded(
+      stored?.traits,
+      hiddenTraits.map((t) => t.code),
+    ),
+  );
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
   const [memoryOnly, setMemoryOnly] = useState(initial.unavailable);
@@ -130,6 +145,24 @@ function LoadedForm({ regions, currentYear }: Props) {
     setMemoryOnly(result.unavailable);
     if (result.saved) setShowCorrupted(false); // 새로 저장되면 손상 안내는 더 이상 맞지 않는다
     setSaved(true);
+  }
+
+  function renderTrait(t: (typeof TRAITS)[number]) {
+    return (
+      <label className="choice" htmlFor={`trait-${t.code}`} key={t.code}>
+        <input
+          id={`trait-${t.code}`}
+          type="checkbox"
+          name="traits"
+          checked={traits.includes(t.code)}
+          onChange={() => {
+            setTraits(toggleTrait<TraitCode>(traits, t.code));
+            setSaved(false);
+          }}
+        />
+        {t.label}
+      </label>
+    );
   }
 
   return (
@@ -316,21 +349,22 @@ function LoadedForm({ regions, currentYear }: Props) {
 
       <fieldset className="field">
         <legend>대상 특성 (선택, 여러 개 가능)</legend>
-        {TRAITS.map((t) => (
-          <label className="choice" htmlFor={`trait-${t.code}`} key={t.code}>
-            <input
-              id={`trait-${t.code}`}
-              type="checkbox"
-              name="traits"
-              checked={traits.includes(t.code)}
-              onChange={() => {
-                setTraits(toggleTrait<TraitCode>(traits, t.code));
-                setSaved(false);
-              }}
-            />
-            {t.label}
-          </label>
-        ))}
+        {visibleTraits.map(renderTrait)}
+        <div id="traits-more" className="traits-more" hidden={!traitsExpanded}>
+          {hiddenTraits.map(renderTrait)}
+        </div>
+        <button
+          type="button"
+          className="more-toggle"
+          aria-expanded={traitsExpanded}
+          aria-controls="traits-more"
+          onClick={() => setTraitsExpanded((v) => !v)}
+        >
+          {traitsExpanded ? TRAITS_LESS_LABEL : TRAITS_MORE_LABEL}
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M6 9l6 6 6-6" />
+          </svg>
+        </button>
       </fieldset>
 
       <fieldset className="field">

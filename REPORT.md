@@ -366,3 +366,17 @@ F04 | pass | 5 | 문제 없음
 F05 | pass | 5 | S-1, U-1(832건), E-11 PASS
 
 - 참고(minor, 완료를 막지 않음): (1) `app/globals.css:959`의 `@media (max-width: 200px)`가 D-69의 "195px 이하"와 다름. 195px은 쿼리에 포함되어 E-7은 충족. 주석과 DECISION 정리는 메인 세션이 결정한다(COMPOUND.md의 "T-17 · 200px 미디어 쿼리 기준이 결정 문구(195px 이하)와 다름"). (2) 미추적 임시 파일 정리는 cleaner가 판단한다(COMPOUND.md의 "T-17 · 미추적 임시 파일이 계속 남음"). (3) E-12 시각 품질은 사용자가 `design/after/` 스크린샷으로 확인한다. 다크 모드는 CSS 규칙 에뮬레이션으로 검증했고 E-6의 변경 전 탭 순서 직접 비교는 하지 못했다.
+
+## T-18 · 접기 UI(상세 아코디언, 프로필 "더보기")와 메뉴(햄버거, 데스크톱 상단 메뉴)
+- 판정: 완료(done)  (Loop 1회차)
+- 완료 지표: 기능 pass 5/5, 완성 기준 PASS 25/25 (S-1~S-6, U-1~U-4, E-1~E-15), Reviewer 3종 PASS 3/3
+- 근거: syntax-reviewer가 lint, tsc, build 통과와 문구 추가만 있음(messages.ts), outline 제거 없음, 외부 URL 없음, lib와 app/api 변경 없음을 확인했다. unit-tester는 npm test 848건 통과와 추가 테스트 10건 통과를 확인했다. e2e-tester는 build+start 후 390/360/195/1280px에서 E-1~E-15를 확인했고 스크린샷 7장이 design/after/에 있다. blocker, major 없음.
+- 남은 minor(완료를 막지 않음, COMPOUND.md에는 기록되지 않음): (1) 1280px `/profile`의 가로 스크롤 미측정. (2) 다크 모드 대비는 토큰 값 계산이고 실제 렌더링 측정이 아니다. (3) 프로필 저장 후 자동 이동은 없고 "메인으로" 링크만 나온다(T-18 이전부터의 동작, E-14 문구와 차이는 Reviewer가 기존 동작으로 판정). (4) 목록에서 상세로 이동하면 이전 화면의 헤더가 display:none으로 DOM에 남는다(useId로 id 충돌 방지). (5) 보고에 "details/summary로 일관"이라 했으나 프로필 더보기는 aria-expanded 버튼이다(구역별로 일관, 기준 위반 아님). (6) `.more-toggle`은 font: inherit. (7) experiments/ai-eval/RESULT.md는 T-18 변경이 아니므로 커밋 범위에서 제외.
+- 열린 질문 1~6은 task에서 "확인 요청(진행 가능)"인 비차단 항목이며(T-15a~T-15g와 같은 처리) 사용자 확인은 계속 필요하다.
+
+기능 | State | Loop | 비고
+F01 | pass | 1 | 문제 없음
+F02 | pass | 1 | 문제 없음. minor: 프로필 저장 후 자동 이동 없음(기존 동작)
+F03 | pass | 1 | 문제 없음. minor: 숨은 헤더 DOM 잔존
+F04 | pass | 1 | 문제 없음
+F05 | pass | 1 | minor: 1280px /profile 가로 스크롤 미측정, 다크 대비는 계산값
