@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync('app/globals.css', 'utf8');
+const css = readFileSync('src/app/globals.css', 'utf8');
 const m = css.match(/@media \(max-width: 200px\) \{([\s\S]*)\n\}\s*$/);
 
 describe('T-17 Loop4 195px 상담 CSS', () => {

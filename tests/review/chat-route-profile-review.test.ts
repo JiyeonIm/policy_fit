@@ -2,15 +2,15 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "../../app/api/chat/route";
-import { createAnthropicClient } from "../../lib/ai/client.ts";
-import type { ChatModelRequest } from "../../lib/ai/index.ts";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
-import { toChatProfile } from "../../lib/consent/chat-profile.ts";
+import { POST } from "../../src/app/api/chat/route";
+import { createAnthropicClient } from "../../src/lib/ai/client.ts";
+import type { ChatModelRequest } from "../../src/lib/ai/index.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
+import { toChatProfile } from "../../src/lib/consent/chat-profile.ts";
 
-vi.mock("../../lib/ai/client.ts", async (orig) => {
-  const actual = await orig<typeof import("../../lib/ai/client.ts")>();
+vi.mock("../../src/lib/ai/client.ts", async (orig) => {
+  const actual = await orig<typeof import("../../src/lib/ai/client.ts")>();
   return { ...actual, createAnthropicClient: vi.fn() };
 });
 let dir: string;

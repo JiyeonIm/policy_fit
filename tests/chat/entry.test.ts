@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatEntryUrl } from "../../lib/chat/entry.ts";
+import { chatEntryUrl } from "../../src/lib/chat/entry.ts";
 
 describe("상담 진입 URL [U-1]", () => {
   it("serviceId가 없으면 쿼리 없는 /chat", () => {

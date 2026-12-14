@@ -11,10 +11,10 @@ import {
   mergeRecords,
   normalizeAge,
   runCollect,
-} from "../lib/benefits/collect-core.ts";
-import type { FetchLike } from "../lib/benefits/collect-core.ts";
-import { benefitsFileSchema } from "../lib/benefits/schema.ts";
-import type { ServiceListItem } from "../lib/benefits/schema.ts";
+} from "../src/lib/benefits/collect-core.ts";
+import type { FetchLike } from "../src/lib/benefits/collect-core.ts";
+import { benefitsFileSchema } from "../src/lib/benefits/schema.ts";
+import type { ServiceListItem } from "../src/lib/benefits/schema.ts";
 import { conditionItems, detailItems, listItems } from "./fixtures/collect-fixture.ts";
 
 const KEY = "SECRET-KEY-VALUE";

@@ -32,18 +32,19 @@ policy_fit/
 ├─ tasks/                 task 목록과 완성 기준 (Planner 작성)
 ├─ .claude/agents/        planner, generator, syntax-reviewer, unit-tester, e2e-tester
 │
-├─ app/                   Next.js App Router (화면과 서버 API)
-│  ├─ layout.tsx, page.tsx            임시 검증 화면 (T-09 이후 교체)
-│  └─ api/
-│     ├─ health/route.ts              임시 점검 API
-│     ├─ benefits/search/route.ts     [예정, T-07]
-│     ├─ benefits/[id]/route.ts       [예정, T-08]
-│     └─ chat/route.ts                [예정, T-15, D-32 대기]
-├─ lib/                   서버·공용 로직
-│  ├─ schemas.ts                      Open API 응답 zod 스키마 (초기 검증용)
-│  └─ benefits/                       데이터 접근 모듈 (SPEC 6.1)
-│     ├─ schema.ts                    병합 레코드, meta zod 스키마
-│     └─ collect-core.ts              수집 로직 (재시도, 병합, 필터, 집계)
+├─ src/                   소스코드 (D-70)
+│  ├─ app/                Next.js App Router (화면과 서버 API)
+│  │  ├─ layout.tsx, page.tsx            임시 검증 화면 (T-09 이후 교체)
+│  │  └─ api/
+│  │     ├─ health/route.ts              임시 점검 API
+│  │     ├─ benefits/search/route.ts     [예정, T-07]
+│  │     ├─ benefits/[id]/route.ts       [예정, T-08]
+│  │     └─ chat/route.ts                [예정, T-15, D-32 대기]
+│  ├─ lib/                   서버·공용 로직
+│  │  ├─ schemas.ts                      Open API 응답 zod 스키마 (초기 검증용)
+│  │  └─ benefits/                       데이터 접근 모듈 (SPEC 6.1)
+│  │     ├─ schema.ts                    병합 레코드, meta zod 스키마
+│  │     └─ collect-core.ts              수집 로직 (재시도, 병합, 필터, 집계)
 ├─ scripts/collect.ts     `npm run collect` 진입점
 ├─ tests/                 Vitest (`*.test.ts`)
 │  ├─ fixtures/                       테스트 공용 데이터

@@ -7,8 +7,8 @@ import {
   listBenefits,
   matchesResidence,
   type BenefitListItem,
-} from "../../lib/benefits/index.ts";
-import { emptyProfile, type Profile } from "../../lib/profile/index.ts";
+} from "../../src/lib/benefits/index.ts";
+import { emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 function item(id: string, f: Record<string, unknown> = {}, type: unknown = "중앙행정기관", agency: unknown = "기관"): BenefitListItem {
   return {

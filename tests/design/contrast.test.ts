@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 // T-17 U-2: app/globals.css의 색 토큰 쌍이 라이트와 다크 모두 WCAG 4.5:1 이상인지 검사한다.
 // 값은 상수로 두지 않고 globals.css에서 읽는다(CSS와 테스트가 어긋나지 않게).
 
-const css = readFileSync(new URL("../../app/globals.css", import.meta.url), "utf8");
+const css = readFileSync(new URL("../../src/app/globals.css", import.meta.url), "utf8");
 
 function stripComments(s: string): string {
   return s.replace(/\/\*[\s\S]*?\*\//g, "");

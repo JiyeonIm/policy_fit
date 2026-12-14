@@ -9,7 +9,7 @@ import {
   emptyProfile,
   normalizeHousehold,
   normalizeTraits,
-} from "../../lib/profile/index.ts";
+} from "../../src/lib/profile/index.ts";
 
 const schema = createProfileSchema(2026);
 

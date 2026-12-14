@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { PROFILE_STORAGE_KEY, emptyProfile, readProfile, writeProfile, resetMemoryProfile, validateBirthYear } from "../../lib/profile/index.ts";
+import { PROFILE_STORAGE_KEY, emptyProfile, readProfile, writeProfile, resetMemoryProfile, validateBirthYear } from "../../src/lib/profile/index.ts";
 
 const Y = 2026;
 function fs(init: Record<string, string> = {}) {

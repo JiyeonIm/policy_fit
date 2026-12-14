@@ -9,7 +9,7 @@ import {
   formatWonAsManwon,
   perPersonIncrease,
   selectTable,
-} from "../../lib/income/index.ts";
+} from "../../src/lib/income/index.ts";
 
 describe("데이터 파일 (U-1)", () => {
   test("2026, 2027 표가 있고 각 표는 7개 값이 단조 증가", () => {

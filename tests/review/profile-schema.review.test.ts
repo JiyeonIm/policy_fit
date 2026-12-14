@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createProfileSchema, emptyProfile, normalizeTraits, profileSchema } from "../../lib/profile/index.ts";
+import { createProfileSchema, emptyProfile, normalizeTraits, profileSchema } from "../../src/lib/profile/index.ts";
 
 const s = createProfileSchema(2026);
 const base = emptyProfile();

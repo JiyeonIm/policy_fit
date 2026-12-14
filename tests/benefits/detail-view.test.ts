@@ -3,7 +3,7 @@ import {
   buildDetailView,
   usableText,
   usableUrl,
-} from "../../lib/benefits/detail-view";
+} from "../../src/lib/benefits/detail-view";
 
 describe("U-1 폴백 규칙", () => {
   const list = {

@@ -6,9 +6,9 @@ import {
   isDetailSectionOpenByDefault,
   shouldStartExpanded,
   splitCollapsible,
-} from "../../components/collapse-defaults.ts";
-import { MENU_ITEMS, currentMenuHref } from "../../components/menu-items.ts";
-import { TRAITS } from "../../lib/profile/index.ts";
+} from "../../src/components/collapse-defaults.ts";
+import { MENU_ITEMS, currentMenuHref } from "../../src/components/menu-items.ts";
+import { TRAITS } from "../../src/lib/profile/index.ts";
 
 // T-18 U-2: 상세 접기 기본값
 describe("상세 구역 기본 펼침", () => {
@@ -71,7 +71,7 @@ describe("메뉴 항목", () => {
   });
   it("링크가 실제 app 라우트와 일치한다", () => {
     for (const m of MENU_ITEMS) {
-      const dir = m.href === "/" ? "app" : `app${m.href}`;
+      const dir = m.href === "/" ? "src/app" : `src/app${m.href}`;
       expect(existsSync(new URL(`../../${dir}/page.tsx`, import.meta.url))).toBe(true);
     }
   });

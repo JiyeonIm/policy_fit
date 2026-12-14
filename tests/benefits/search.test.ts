@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildRegions, searchItems, type BenefitListItem } from "../../lib/benefits/index";
+import { buildRegions, searchItems, type BenefitListItem } from "../../src/lib/benefits/index";
 import {
   GENDERS,
   HOUSEHOLD_SITUATIONS,
@@ -7,7 +7,7 @@ import {
   TRAITS,
   emptyProfile,
   type Profile,
-} from "../../lib/profile/index.ts";
+} from "../../src/lib/profile/index.ts";
 
 const YEAR = 2026;
 const allY: Record<string, unknown> = { JA0110: 0, JA0111: 120 };

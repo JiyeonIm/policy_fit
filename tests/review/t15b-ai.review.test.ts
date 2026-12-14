@@ -2,11 +2,11 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
-import { executeTool, TOOL_DEFINITIONS, type ToolContext } from "../../lib/ai/tools.ts";
-import { buildSystemPrompt, buildProfileText } from "../../lib/ai/prompt.ts";
-import * as cfg from "../../lib/ai/config.ts";
-import { emptyProfile, TRAITS, type Profile } from "../../lib/profile/index.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
+import { executeTool, TOOL_DEFINITIONS, type ToolContext } from "../../src/lib/ai/tools.ts";
+import { buildSystemPrompt, buildProfileText } from "../../src/lib/ai/prompt.ts";
+import * as cfg from "../../src/lib/ai/config.ts";
+import { emptyProfile, TRAITS, type Profile } from "../../src/lib/profile/index.ts";
 
 const recs = [
   { id: "A", list: { 서비스ID: "A", 서비스명: "서울 월세 청년", 서비스목적요약: "월세", 지원내용: "해당없음", 지원대상: "", 신청기한: " ", 소관기관명: "서울특별시", 소관기관유형: "광역시도" }, conditions: null, detail: null },

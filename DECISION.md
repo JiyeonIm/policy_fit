@@ -519,6 +519,13 @@
 - 제한 및 단점 : 여백과 줄 간격을 줄여도 195px에서 50% 이하가 되지 않을 수 있다(그때는 측정값을 보고하고 사용자가 판단한다)
 - 상태 : 확정
 
+#### D-70 소스코드를 `src/` 폴더 아래로 이동 (제출 구조)
+2026-12-14 : 제출 기준(프로젝트 루트에 `PRD.md`, `DECISION.md`, `README.md`, `CLAUDE.md`, `src/`)에 맞추려고 `app/`, `components/`, `lib/`를 `src/` 아래로 옮겼다. `tests/`, `scripts/`, `data/`, `public/`는 루트에 둔다. `tsconfig.json`의 `@/*` alias는 `./src/*`로 바꿨고, 테스트와 스크립트의 import 경로와 파일 경로 문자열을 고쳤다. 이동 후 `npm run build`, `npm test`(858개 통과), `npm run lint`로 확인했다. 이 결정으로 초기 세팅 기록의 "`src/` 폴더 미사용"은 더 이상 맞지 않고, 이전 task·결정 문서의 `app/`, `lib/` 경로는 이동 전 위치를 뜻한다
+- 사유 : 사용자가 제출 기준에 맞추라고 요청했다. Next.js가 `src/app`을 그대로 지원해 동작은 바뀌지 않는다
+- 다른 방안 : 구조를 그대로 두고 README에 위치를 설명
+- 제한 및 단점 : 과거 문서(DECISION, tasks, REPORT, COMPOUND)의 경로 표기는 이동 전 기준으로 남아 있다
+- 상태 : 확정
+
 ## 2. 아직 결정하지 않은 항목
 
 `SPEC.md` 9장은 모두 확정되었다. 아래는 그 외에 남은 항목이다.
@@ -530,7 +537,7 @@
 `create-next-app`을 만들 때 선택한 값이다. 사용자가 명시한 결정이 아니므로 바꾸고 싶으면 알려 달라.
 
 - App Router, TypeScript, ESLint, npm, import alias `@/*`
-- Tailwind CSS 미사용, `src/` 폴더 미사용 (`app/`이 루트에 있음)
+- Tailwind CSS 미사용, `src/` 폴더 미사용 (이후 D-70에서 `src/` 아래로 이동)
 - 설치된 의존성: `next`, `react`, `react-dom`, `@anthropic-ai/sdk` (그 외는 스캐폴드 기본)
 - 스캐폴드 기본값 중 `next.config.ts`의 `cacheComponents: true`, `partialPrefetching: true`가 켜져 있음
 - JSON 캐시 검증용 폴더 `.cache/`를 `.gitignore`에 추가함 (이는 init 검증용이며, 실제 수집 데이터 위치는 D-36의 `data/`)

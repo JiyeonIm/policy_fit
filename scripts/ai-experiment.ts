@@ -5,8 +5,8 @@
 // API 키는 환경변수에서만 읽고 출력하지 않는다. 앱 코드(lib/ai)가 아니라 실험용이며 앱에서 import하지 않는다.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { evaluateEligibility } from "../lib/eligibility/index.ts";
-import { GENDERS, HOUSEHOLD_SITUATIONS, INCOME_BANDS, TRAITS, type Profile } from "../lib/profile/index.ts";
+import { evaluateEligibility } from "../src/lib/eligibility/index.ts";
+import { GENDERS, HOUSEHOLD_SITUATIONS, INCOME_BANDS, TRAITS, type Profile } from "../src/lib/profile/index.ts";
 import { PROFILES, QUESTIONS, type Question } from "./ai-experiment-questions.ts";
 
 const CLAUDE_MODEL = "claude-sonnet-5-5";

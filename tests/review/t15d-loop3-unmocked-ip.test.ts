@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { clientKey, createRateLimiter } from "../../lib/ai/rate-limit.ts";
-import { CHAT_RATE_LIMIT_PER_MINUTE } from "../../lib/ai/config.ts";
+import { clientKey, createRateLimiter } from "../../src/lib/ai/rate-limit.ts";
+import { CHAT_RATE_LIMIT_PER_MINUTE } from "../../src/lib/ai/config.ts";
 
 describe("실제 clientKey (모킹 없음)", () => {
   it("서로 다른 IP 헤더가 서로 다른 키를 낸다 (U-4: 다른 IP는 영향 없음)", () => {

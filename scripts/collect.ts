@@ -1,4 +1,4 @@
-import { runCollect } from "../lib/benefits/collect-core.ts";
+import { runCollect } from "../src/lib/benefits/collect-core.ts";
 import path from "node:path";
 
 // 실행: npm run collect (node --env-file=.env.local scripts/collect.ts)

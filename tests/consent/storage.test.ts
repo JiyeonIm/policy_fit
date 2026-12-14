@@ -5,7 +5,7 @@ import {
   readConsent,
   resetMemoryConsent,
   writeConsent,
-} from "../../lib/consent/index.ts";
+} from "../../src/lib/consent/index.ts";
 
 function fakeStorage(initial: Record<string, string> = {}) {
   const data = new Map(Object.entries(initial));

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDetailView, usableText, usableUrl } from "../../lib/benefits/detail-view";
+import { buildDetailView, usableText, usableUrl } from "../../src/lib/benefits/detail-view";
 
 describe("T-13 review edge", () => {
   it("non-string values are ignored", () => {

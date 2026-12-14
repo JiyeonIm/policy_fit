@@ -23,7 +23,7 @@ tools: Read, Glob, Grep, Bash, Write, Edit
 ```
 - build, test는 명령을 실행해 출력 그대로 판정한다.
 - Feature list: task.md의 기능별 state 표와 `REPORT.md`를 읽고 이번 결과와 맞는지 대조한다. 고치지 않는다(기능별 state는 verifier만 바꾼다).
-- 버그 없음: `app/`, `lib/`, `scripts/`의 소스에서 `console.log`, `debugger`, `TODO`, `FIXME`를 검색한다. 의도된 출력(예: 수집 스크립트의 집계 보고)은 의도라는 근거와 함께 따로 적고, 근거가 없으면 미완료로 둔다.
+- 버그 없음: `src/`, `scripts/`의 소스에서 `console.log`, `debugger`, `TODO`, `FIXME`를 검색한다. 의도된 출력(예: 수집 스크립트의 집계 보고)은 의도라는 근거와 함께 따로 적고, 근거가 없으면 미완료로 둔다.
 - start up path: `bash -n init.sh`로 문법을 보고, `bash init.sh clock-in`이 오류 없이 끝나는지, `PROGRESS.md`가 있고 최신인지 확인한다. dev 서버를 실제로 띄워 보지 않았으면 "미확인"이라고 쓴다.
 
 ## 2. Quality Document (매번, `QUALITY.md`)
@@ -39,7 +39,7 @@ tools: Read, Glob, Grep, Bash, Write, Edit
 - Architecture boundaries: Compliant | Violations present (사유)
 - Code conventions: Followed | Partially followed (사유) | Not followed
 ```
-- 모듈 단위는 `tasks/`의 기능 단위와 `lib/`, `app/`, `scripts/`의 코드 묶음을 기준으로 정한다. task와 대응시켜 근거를 적는다.
+- 모듈 단위는 `tasks/`의 기능 단위와 `src/`, `scripts/`의 코드 묶음을 기준으로 정한다. task와 대응시켜 근거를 적는다.
 - 항목별 근거:
   - Verification passing: `REPORT.md`의 기능별 state, 완성 기준 PASS 여부, 이번 build·test 결과.
   - Agent understandable: 로직이 몇 개 파일에 흩어져 있는지, 파일·함수 크기, 이름과 문서의 일치.

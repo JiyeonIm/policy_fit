@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
-import { parseAnswer, parseInline, classifyHref } from "../../lib/chat/render.ts";
-import { buildChatRequest, MAX_BODY_BYTES } from "../../lib/chat/request.ts";
-import { readChatStream } from "../../lib/chat/stream.ts";
+import { parseAnswer, parseInline, classifyHref } from "../../src/lib/chat/render.ts";
+import { buildChatRequest, MAX_BODY_BYTES } from "../../src/lib/chat/request.ts";
+import { readChatStream } from "../../src/lib/chat/stream.ts";
 
 const flat = (t: string) => JSON.stringify(parseAnswer(t));
 const enc = new TextEncoder();

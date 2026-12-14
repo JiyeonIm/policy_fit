@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
-import { evaluateEligibility } from "../../lib/eligibility/index.ts";
-import { dedupeQuery, executeTool, TOOL_DEFINITIONS, type ToolContext } from "../../lib/ai/tools.ts";
-import { HOUSEHOLD_SITUATIONS, INCOME_BANDS, TRAITS, emptyProfile, type Profile } from "../../lib/profile/index.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
+import { evaluateEligibility } from "../../src/lib/eligibility/index.ts";
+import { dedupeQuery, executeTool, TOOL_DEFINITIONS, type ToolContext } from "../../src/lib/ai/tools.ts";
+import { HOUSEHOLD_SITUATIONS, INCOME_BANDS, TRAITS, emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 const allY = (items: readonly { code: string }[]) => Object.fromEntries(items.map((i) => [i.code, "Y"]));
 // 연령 19~34, 남성만, 나머지는 제한 없음. 그래서 1995년생 남성은 충족이 된다.

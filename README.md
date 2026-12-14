@@ -112,9 +112,10 @@ npm run ai-eval  # AI 환각 평가 (Anthropic API 호출, 비용 발생)
 ## 폴더 구조
 
 ```
-app/            화면(Next.js App Router)과 서버 API
-components/     공통 화면 구성요소
-lib/            혜택 데이터 접근, 지원조건 판정, AI 상담 로직
+src/            소스코드
+  app/          화면(Next.js App Router)과 서버 API
+  components/   공통 화면 구성요소
+  lib/          혜택 데이터 접근, 지원조건 판정, AI 상담 로직
 scripts/        데이터 수집·AI 평가 스크립트
 tests/          단위 테스트
 data/           수집한 혜택 데이터 (저장소 제외)

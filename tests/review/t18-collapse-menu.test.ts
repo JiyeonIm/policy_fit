@@ -6,9 +6,9 @@ import {
   isDetailSectionOpenByDefault,
   shouldStartExpanded,
   splitCollapsible,
-} from "../../components/collapse-defaults.ts";
-import { MENU_ITEMS, currentMenuHref } from "../../components/menu-items.ts";
-import { TRAITS } from "../../lib/profile/index.ts";
+} from "../../src/components/collapse-defaults.ts";
+import { MENU_ITEMS, currentMenuHref } from "../../src/components/menu-items.ts";
+import { TRAITS } from "../../src/lib/profile/index.ts";
 
 describe("T-18 review: 상세 기본값", () => {
   it("10개 구역 키, 중복 없음, 펼침은 reasons/deadline뿐", () => {
@@ -21,7 +21,7 @@ describe("T-18 review: 상세 기본값", () => {
     }
   });
   it("BenefitDetail의 sectionKey 사용이 키 10개와 일치", () => {
-    const src = readFileSync("app/benefits/[id]/BenefitDetail.tsx", "utf8");
+    const src = readFileSync("src/app/benefits/[id]/BenefitDetail.tsx", "utf8");
     for (const k of DETAIL_SECTION_KEYS) expect(src).toContain(`"${k}"`);
   });
 });
@@ -59,7 +59,7 @@ describe("T-18 review: 메뉴", () => {
   it("목록 불변, 중복 href 없음, href 실제 라우트", () => {
     expect(MENU_ITEMS.length).toBe(3);
     expect(new Set(MENU_ITEMS.map((m) => m.href)).size).toBe(3);
-    for (const m of MENU_ITEMS) expect(existsSync(`app${m.href === "/" ? "" : m.href}/page.tsx`)).toBe(true);
+    for (const m of MENU_ITEMS) expect(existsSync(`src/app${m.href === "/" ? "" : m.href}/page.tsx`)).toBe(true);
   });
   it("currentMenuHref 이상 입력", () => {
     for (const p of ["", " ", "/profile/", "/Profile", "/chat?x=1", "/benefits", "/profile/x", "프로필", undefined]) {
@@ -70,8 +70,8 @@ describe("T-18 review: 메뉴", () => {
     const walk = (d: string): string[] =>
       readdirSync(d, { withFileTypes: true }).flatMap((e) =>
         e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]);
-    for (const f of walk("app/chat")) expect(readFileSync(f, "utf8")).not.toContain("SiteHeader");
-    for (const f of ["components/collapse-defaults.ts", "components/menu-items.ts"])
+    for (const f of walk("src/app/chat")) expect(readFileSync(f, "utf8")).not.toContain("SiteHeader");
+    for (const f of ["src/components/collapse-defaults.ts", "src/components/menu-items.ts"])
       expect(readFileSync(f, "utf8")).not.toMatch(/lib\/ai/);
   });
 });

@@ -1,7 +1,7 @@
 // AI 환각 평가(T-15h)의 자동 검사. 모두 순수 함수이며 네트워크, 파일, API 키를 쓰지 않는다.
 // 모델 답변의 품질을 점수화하지 않는다. 명백한 위반만 찾는 회귀 점검용 보조 장치이고 "좋은 답변"의 판정은 사람이 한다(D-58).
 // 앱 코드(app/)에서 import하지 않는다.
-import { MAX_HISTORY_TURNS, MAX_TOOL_CALLS } from "../lib/ai/config.ts";
+import { MAX_HISTORY_TURNS, MAX_TOOL_CALLS } from "../src/lib/ai/config.ts";
 
 export type ToolRecord = {
   name: string;

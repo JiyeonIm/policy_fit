@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { deadlineLine, statusBadgeClass, statusLabel } from "../../components/benefit-status.ts";
+import { deadlineLine, statusBadgeClass, statusLabel } from "../../src/components/benefit-status.ts";
 
 describe("T-12 review", () => {
   it("labels for 3 states", () => {
