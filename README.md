@@ -70,7 +70,7 @@
 npm install
 ```
 
-프로젝트 루트에 `.env.local` 파일을 만들고 키를 넣습니다. 이 파일은 저장소에 올리지 않습니다.
+프로젝트 루트의 `.env.example`을 `.env.local`로 복사한 뒤 키를 넣습니다. `.env.local`은 저장소에 올리지 않습니다.
 
 ```
 DATA_GO_KR_SERVICE_KEY=발급받은_서비스_키
