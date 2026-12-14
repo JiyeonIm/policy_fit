@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { convertIncome, formatWonAsManwon, selectTable, MEDIAN_INCOME_TABLES, bandUpperLimit } from "../../lib/income/index.ts";
+import { convertIncome, formatWonAsManwon, selectTable, MEDIAN_INCOME_TABLES, bandUpperLimit } from "../../src/lib/income/index.ts";
 
 describe("income review", () => {
   test("모든 인원 1~8, 두 연도에서 ok이며 1~7은 표와 일치, 8은 고시 산식 (D-50)", () => {

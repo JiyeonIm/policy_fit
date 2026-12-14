@@ -2,12 +2,12 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
 import {
   AI_MODEL_ID, ChatError, streamChat, truncateHistory, TOOL_DEFINITIONS, buildSystemPrompt,
   type ChatModelClient, type ChatModelRequest, type ChatModelResponse, type ChatMessage,
-} from "../../lib/ai/index.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
+} from "../../src/lib/ai/index.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
 
 const recs = [{
   id: "S1",

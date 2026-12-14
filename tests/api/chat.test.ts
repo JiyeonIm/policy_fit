@@ -2,20 +2,20 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET, POST } from "../../app/api/chat/route";
-import { createAnthropicClient } from "../../lib/ai/client.ts";
-import type { ChatModelClient, ChatModelRequest } from "../../lib/ai/index.ts";
-import { CHAT_MAX_BODY_BYTES, CHAT_MAX_MESSAGE_CHARS, CHAT_MAX_MESSAGES, CHAT_RATE_LIMIT_PER_MINUTE } from "../../lib/ai/config.ts";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
-import { toChatProfile } from "../../lib/consent/chat-profile.ts";
+import { GET, POST } from "../../src/app/api/chat/route";
+import { createAnthropicClient } from "../../src/lib/ai/client.ts";
+import type { ChatModelClient, ChatModelRequest } from "../../src/lib/ai/index.ts";
+import { CHAT_MAX_BODY_BYTES, CHAT_MAX_MESSAGE_CHARS, CHAT_MAX_MESSAGES, CHAT_RATE_LIMIT_PER_MINUTE } from "../../src/lib/ai/config.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
+import { toChatProfile } from "../../src/lib/consent/chat-profile.ts";
 
 // 가짜 AI 클라이언트만 쓴다. 실제 Anthropic API와 네트워크를 쓰지 않는다.
-vi.mock("../../lib/ai/client.ts", async (orig) => {
-  const actual = await orig<typeof import("../../lib/ai/client.ts")>();
+vi.mock("../../src/lib/ai/client.ts", async (orig) => {
+  const actual = await orig<typeof import("../../src/lib/ai/client.ts")>();
   return { ...actual, createAnthropicClient: vi.fn() };
 });
-const realClient = (await vi.importActual<typeof import("../../lib/ai/client.ts")>("../../lib/ai/client.ts"))
+const realClient = (await vi.importActual<typeof import("../../src/lib/ai/client.ts")>("../../src/lib/ai/client.ts"))
   .createAnthropicClient;
 
 let dir: string;

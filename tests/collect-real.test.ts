@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { benefitsFileSchema, metaSchema } from "../lib/benefits/schema.ts";
+import { benefitsFileSchema, metaSchema } from "../src/lib/benefits/schema.ts";
 
 // U-10: 실제 수집 결과(data/)가 있을 때만 실행한다 (npm run collect 필요, 실제 키 필요).
 const dir = path.join(process.cwd(), "data");

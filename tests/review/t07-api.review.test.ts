@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET, POST } from "../../app/api/benefits/search/route";
-import { resetBenefitsCache } from "../../lib/benefits";
-import { emptyProfile } from "../../lib/profile";
+import { GET, POST } from "../../src/app/api/benefits/search/route";
+import { resetBenefitsCache } from "../../src/lib/benefits";
+import { emptyProfile } from "../../src/lib/profile";
 
 let dir: string;
 function writeData(n: number) {

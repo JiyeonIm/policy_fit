@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { POST } from "../../app/api/chat/route";
-import { CHAT_RATE_LIMIT_PER_MINUTE } from "../../lib/ai/config.ts";
-import { clientKey } from "../../lib/ai/rate-limit.ts";
+import { POST } from "../../src/app/api/chat/route";
+import { CHAT_RATE_LIMIT_PER_MINUTE } from "../../src/lib/ai/config.ts";
+import { clientKey } from "../../src/lib/ai/rate-limit.ts";
 
 afterEach(() => vi.unstubAllEnvs());
 const req = (ip: string) =>

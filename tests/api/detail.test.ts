@@ -2,9 +2,9 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { GET, POST } from "../../app/api/benefits/[id]/route";
-import { resetBenefitsCache } from "../../lib/benefits";
-import { emptyProfile } from "../../lib/profile";
+import { GET, POST } from "../../src/app/api/benefits/[id]/route";
+import { resetBenefitsCache } from "../../src/lib/benefits";
+import { emptyProfile } from "../../src/lib/profile";
 
 // 임시 디렉터리에 만든 가짜 데이터만 사용한다 (실제 data/ 미사용).
 let dir: string;

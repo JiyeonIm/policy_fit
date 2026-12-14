@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { evaluateEligibility, judgeCategories, combineVerdicts } from "../../lib/eligibility/index.ts";
-import { GENDERS, INCOME_BANDS, TRAITS, HOUSEHOLD_SITUATIONS, emptyProfile } from "../../lib/profile/index.ts";
+import { evaluateEligibility, judgeCategories, combineVerdicts } from "../../src/lib/eligibility/index.ts";
+import { GENDERS, INCOME_BANDS, TRAITS, HOUSEHOLD_SITUATIONS, emptyProfile } from "../../src/lib/profile/index.ts";
 
 const Y = "Y";
 const all = (items: readonly { code: string }[]) => Object.fromEntries(items.map((i) => [i.code, Y]));

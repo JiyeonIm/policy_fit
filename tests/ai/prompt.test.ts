@@ -2,14 +2,14 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
 import {
   AI_MODEL_ID,
   MAX_HISTORY_TURNS,
   MAX_TOOL_CALLS,
-} from "../../lib/ai/config.ts";
-import { buildSystemPrompt } from "../../lib/ai/prompt.ts";
-import { emptyProfile, type Profile } from "../../lib/profile/index.ts";
+} from "../../src/lib/ai/config.ts";
+import { buildSystemPrompt } from "../../src/lib/ai/prompt.ts";
+import { emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 let dir: string;
 let file: string;

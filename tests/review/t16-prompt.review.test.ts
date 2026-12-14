@@ -2,10 +2,10 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildSystemPrompt } from "../../lib/ai/prompt.ts";
-import { MAX_TOOL_CALLS } from "../../lib/ai/config.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
-import { DISCLAIMER } from "../../components/messages.ts";
+import { buildSystemPrompt } from "../../src/lib/ai/prompt.ts";
+import { MAX_TOOL_CALLS } from "../../src/lib/ai/config.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
+import { DISCLAIMER } from "../../src/components/messages.ts";
 
 async function prompt(profile = emptyProfile(), serviceId?: string) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), "t16-"));

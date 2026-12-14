@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildRegions, searchItems, matchesResidence, type BenefitListItem, type SearchOptions } from "../../lib/benefits/index";
-import { emptyProfile, type Profile } from "../../lib/profile/index.ts";
+import { buildRegions, searchItems, matchesResidence, type BenefitListItem, type SearchOptions } from "../../src/lib/benefits/index";
+import { emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 const mk = (
   id: string,

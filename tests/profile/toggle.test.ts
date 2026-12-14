@@ -6,7 +6,7 @@ import {
   toggleTrait,
   type HouseholdCode,
   type TraitCode,
-} from "../../lib/profile/index.ts";
+} from "../../src/lib/profile/index.ts";
 
 describe("T-11 U-1 해당없음 토글", () => {
   test("특성: 다른 선택 후 해당없음 -> 나머지 해제", () => {

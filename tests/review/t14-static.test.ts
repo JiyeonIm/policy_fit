@@ -8,7 +8,7 @@ function walk(d: string): string[] {
     return statSync(p).isDirectory() ? walk(p) : [p];
   });
 }
-const files = walk("app");
+const files = walk("src/app");
 const tsx = files.filter((f) => f.endsWith(".tsx"));
 const css = files.filter((f) => f.endsWith(".css"));
 
@@ -29,7 +29,7 @@ describe("T-14 static a11y", () => {
     for (const f of tsx) expect(readFileSync(f, "utf8")).not.toMatch(/\?[a-zA-Z]+=\$\{[^}]*profile/);
   });
   it("aria-labelledby 가 가리키는 id 접두어가 describedby와 일치", () => {
-    const s = readFileSync("app/MainList.tsx", "utf8");
+    const s = readFileSync("src/app/MainList.tsx", "utf8");
     for (const suf of ["-b", "-n", "-s", "-t", "-d", "-a"]) expect(s).toContain("${base}" + suf);
   });
 });

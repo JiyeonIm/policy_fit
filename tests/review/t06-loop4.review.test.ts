@@ -10,10 +10,10 @@ import {
   perPersonIncrease,
   selectTable,
   type MedianIncomeTable,
-} from "../../lib/income/index.ts";
-import * as incomeModule from "../../lib/income/index.ts";
-import { HOUSEHOLD_SIZES, createProfileSchema, emptyProfile } from "../../lib/profile/index.ts";
-import { matchesResidence } from "../../lib/benefits/search.ts";
+} from "../../src/lib/income/index.ts";
+import * as incomeModule from "../../src/lib/income/index.ts";
+import { HOUSEHOLD_SIZES, createProfileSchema, emptyProfile } from "../../src/lib/profile/index.ts";
+import { matchesResidence } from "../../src/lib/benefits/search.ts";
 
 // Loop 4 독립 검증. 기대값은 task 파일 "출처 확인 기록"의 숫자를 이 파일에 직접 적어 대조한다.
 const TASK_2026 = [2564238, 4199292, 5359036, 6494738, 7556719, 8555952, 9515150];

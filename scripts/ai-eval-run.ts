@@ -13,8 +13,8 @@ import {
   type ChatMessage,
   type ChatModelClient,
   type ChatTrace,
-} from "../lib/ai/index.ts";
-import type { Profile } from "../lib/profile/index.ts";
+} from "../src/lib/ai/index.ts";
+import type { Profile } from "../src/lib/profile/index.ts";
 import { runChecks, type ToolRecord, type Violation } from "./ai-eval-checks.ts";
 import { PROFILES, type EvalQuestion } from "./ai-eval-questions.ts";
 

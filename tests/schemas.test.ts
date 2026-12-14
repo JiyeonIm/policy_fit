@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { serviceListResponseSchema } from "../lib/schemas";
+import { serviceListResponseSchema } from "../src/lib/schemas";
 
 describe("serviceListResponseSchema", () => {
   const valid = {

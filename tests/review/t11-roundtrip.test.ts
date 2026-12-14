@@ -2,7 +2,7 @@ import { describe, expect, test } from "vitest";
 import {
   TRAITS, HOUSEHOLD_SITUATIONS, emptyProfile, readProfile, writeProfile, toggleTrait, toggleHousehold,
   type TraitCode, type HouseholdCode,
-} from "../../lib/profile/index.ts";
+} from "../../src/lib/profile/index.ts";
 
 function mem() {
   const m = new Map<string, string>();

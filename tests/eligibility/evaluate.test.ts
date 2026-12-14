@@ -5,7 +5,7 @@ import {
   judgeCategories,
   statusLabel,
   type Verdict,
-} from "../../lib/eligibility/index.ts";
+} from "../../src/lib/eligibility/index.ts";
 import {
   GENDERS,
   HOUSEHOLD_SITUATIONS,
@@ -13,7 +13,7 @@ import {
   TRAITS,
   emptyProfile,
   type Profile,
-} from "../../lib/profile/index.ts";
+} from "../../src/lib/profile/index.ts";
 
 const YEAR = 2026;
 const ALL = {

@@ -8,7 +8,7 @@ import {
   getBenefitById,
   listBenefits,
   resetBenefitsCache,
-} from "../../lib/benefits/index";
+} from "../../src/lib/benefits/index";
 
 const rec = (id: string) => ({
   id,

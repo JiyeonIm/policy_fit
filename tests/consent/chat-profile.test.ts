@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { toChatProfile } from "../../lib/consent/index.ts";
-import { emptyProfile, type Profile } from "../../lib/profile/index.ts";
+import { toChatProfile } from "../../src/lib/consent/index.ts";
+import { emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 describe("toChatProfile", () => {
   it("householdSize를 제거하고 나머지는 유지한다", () => {

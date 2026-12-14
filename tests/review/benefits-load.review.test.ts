@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   BenefitsDataInvalidError, BenefitsDataMissingError, getBenefitById, listBenefits, resetBenefitsCache, defaultBenefitsPath,
-} from "../../lib/benefits/index";
+} from "../../src/lib/benefits/index";
 
 const rec = (id: string, over: object = {}) => ({
   id, list: { 서비스ID: id, 서비스명: "n" }, conditions: { 서비스ID: id, JA0110: null, JA0111: null },

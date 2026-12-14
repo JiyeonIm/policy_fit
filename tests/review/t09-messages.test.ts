@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import * as m from "../../components/messages.ts";
+import * as m from "../../src/components/messages.ts";
 import { readFileSync } from "node:fs";
 describe("T-09 messages", () => {
   it("match task text", () => {
@@ -13,6 +13,6 @@ describe("T-09 messages", () => {
     for (const v of Object.values(m)) expect(v).not.toContain("추천");
   });
   it("layout has lang=ko", () => {
-    expect(readFileSync("app/layout.tsx", "utf8")).toContain('lang="ko"');
+    expect(readFileSync("src/app/layout.tsx", "utf8")).toContain('lang="ko"');
   });
 });

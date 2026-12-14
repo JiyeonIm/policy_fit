@@ -7,8 +7,8 @@ import {
   keywordSearchItems,
   matchesResidence,
   type BenefitListItem,
-} from "../../lib/benefits/index.ts";
-import { emptyProfile, type Profile } from "../../lib/profile/index.ts";
+} from "../../src/lib/benefits/index.ts";
+import { emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 function item(
   id: string,
@@ -144,7 +144,7 @@ describe.skipIf(!has)("실제 data/ (U-7)", () => {
     const residence = { sido: "서울특별시", sigungu: "강남구" };
     const r = await keywordSearchBenefits(prof(residence.sido, residence.sigungu), "청년 월세");
     expect(r.length).toBeGreaterThanOrEqual(1);
-    const { listBenefits } = await import("../../lib/benefits/index.ts");
+    const { listBenefits } = await import("../../src/lib/benefits/index.ts");
     const byId = new Map((await listBenefits()).map((i) => [i.id, i]));
     for (const x of r) {
       const l = byId.get(x.id)!.list;

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CONSENT_STORAGE_KEY, clearConsent, readConsent, resetMemoryConsent, toChatProfile, writeConsent } from "../../lib/consent/index.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
+import { CONSENT_STORAGE_KEY, clearConsent, readConsent, resetMemoryConsent, toChatProfile, writeConsent } from "../../src/lib/consent/index.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
 
 beforeEach(() => resetMemoryConsent());
 afterEach(() => vi.unstubAllGlobals());

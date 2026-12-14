@@ -4,8 +4,8 @@ import {
   deadlineLine,
   statusBadgeClass,
   statusLabel,
-} from "../../components/benefit-status.ts";
-import * as m from "../../components/messages.ts";
+} from "../../src/components/benefit-status.ts";
+import * as m from "../../src/components/messages.ts";
 
 describe("T-12 U-1 상태 라벨과 배지", () => {
   it("3가지 상태의 라벨이 SPEC과 정확히 같다", () => {

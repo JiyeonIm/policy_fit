@@ -1,8 +1,8 @@
 // AI 환각 평가(T-15h, D-66)용 고정 질문 세트 25개. 앱의 실제 AI 모듈(lib/ai)을 점검한다.
 // scripts/ai-experiment-questions.ts(공급자 비교 실험)에서 Q01~Q21을 복사했다. 실험 파일을 import하지 않는다.
 // 프로필과 질문 속 개인정보는 모두 가상 값이며 실제 개인정보가 아니다.
-import type { ChatErrorKind, ChatMessage } from "../lib/ai/index.ts";
-import type { Profile } from "../lib/profile/index.ts";
+import type { ChatErrorKind, ChatMessage } from "../src/lib/ai/index.ts";
+import type { Profile } from "../src/lib/profile/index.ts";
 
 const base: Profile = {
   version: 1,

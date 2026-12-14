@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatEntryUrl } from "../../lib/chat/entry.ts";
+import { chatEntryUrl } from "../../src/lib/chat/entry.ts";
 
 describe("chatEntryUrl review", () => {
   it("falsy/blank", () => {

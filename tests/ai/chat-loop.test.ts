@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { resetBenefitsCache } from "../../lib/benefits/index.ts";
+import { resetBenefitsCache } from "../../src/lib/benefits/index.ts";
 import {
   AI_MODEL_ID,
   buildSystemPrompt,
@@ -18,8 +18,8 @@ import {
   type ChatModelRequest,
   type ChatModelResponse,
   type ToolResultBlock,
-} from "../../lib/ai/index.ts";
-import { emptyProfile, type Profile } from "../../lib/profile/index.ts";
+} from "../../src/lib/ai/index.ts";
+import { emptyProfile, type Profile } from "../../src/lib/profile/index.ts";
 
 // 가짜 클라이언트만 쓴다. 실제 Anthropic API, 네트워크, API 키를 쓰지 않는다.
 

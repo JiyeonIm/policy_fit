@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildChatRequest, MAX_BODY_BYTES, type ChatMessage } from "../../lib/chat/request.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
+import { buildChatRequest, MAX_BODY_BYTES, type ChatMessage } from "../../src/lib/chat/request.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
 
 const user = (c: string): ChatMessage => ({ role: "user", content: c });
 const bot = (c: string): ChatMessage => ({ role: "assistant", content: c });

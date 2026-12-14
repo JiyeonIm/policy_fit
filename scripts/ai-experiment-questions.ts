@@ -1,6 +1,6 @@
 // AI 공급자 비교 실험(D-32, D-58)용 고정 질문 세트. 프로필은 모두 가상 값이다.
 // 두 공급자에 똑같은 질문, 프로필, 시스템 프롬프트, 도구를 쓴다.
-import type { Profile } from "../lib/profile/index.ts";
+import type { Profile } from "../src/lib/profile/index.ts";
 
 const base: Profile = {
   version: 1,

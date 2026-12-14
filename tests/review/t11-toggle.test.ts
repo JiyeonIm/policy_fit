@@ -2,8 +2,8 @@ import { describe, expect, test } from "vitest";
 import {
   TRAITS, HOUSEHOLD_SITUATIONS, createProfileSchema, emptyProfile, toggleHousehold, toggleTrait,
   type TraitCode, type HouseholdCode,
-} from "../../lib/profile/index.ts";
-import { convertIncome } from "../../lib/income/index.ts";
+} from "../../src/lib/profile/index.ts";
+import { convertIncome } from "../../src/lib/income/index.ts";
 
 describe("T-11 review", () => {
   test("none toggled twice returns empty", () => {

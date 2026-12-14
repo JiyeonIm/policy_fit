@@ -8,7 +8,7 @@ import {
   birthYearRange,
   validateBirthYear,
   type Profile,
-} from "../../lib/profile/index.ts";
+} from "../../src/lib/profile/index.ts";
 
 const YEAR = 2026;
 

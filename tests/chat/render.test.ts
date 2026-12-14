@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyHref, parseAnswer, parseInline, type Inline } from "../../lib/chat/render.ts";
+import { classifyHref, parseAnswer, parseInline, type Inline } from "../../src/lib/chat/render.ts";
 
 function links(nodes: Inline[]): Inline[] {
   return nodes.flatMap((n) =>

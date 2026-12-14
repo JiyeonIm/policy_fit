@@ -2,7 +2,7 @@ import { mkdtemp, readFile, readdir, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { fetchAllPages, fetchJsonWithRetry, filterTargets, isTarget, mergeRecords, normalizeAge, runCollect } from "../../lib/benefits/collect-core.ts";
+import { fetchAllPages, fetchJsonWithRetry, filterTargets, isTarget, mergeRecords, normalizeAge, runCollect } from "../../src/lib/benefits/collect-core.ts";
 
 const ok = (body: unknown) => ({ ok: true, status: 200, json: async () => body });
 const st = (status: number) => ({ ok: false, status, json: async () => ({}) });
@@ -57,10 +57,10 @@ describe("review: merge", () => {
 describe("review: pagination", () => {
   it("빈 data로 조기 종료 시 totalCount 불일치 오류", async () => {
     const f = async (u: string) => (u.includes("page=1&") || u.includes("page=1") ? ok({ totalCount: 3, data: [{ 서비스ID: "1" }] }) : ok({ totalCount: 3, data: [] }));
-    await expect(fetchAllPages("serviceDetail", { fetch: f as never, sleep: async () => {}, key: "k" }, (await import("../../lib/benefits/schema.ts")).serviceDetailResponseSchema)).rejects.toThrow();
+    await expect(fetchAllPages("serviceDetail", { fetch: f as never, sleep: async () => {}, key: "k" }, (await import("../../src/lib/benefits/schema.ts")).serviceDetailResponseSchema)).rejects.toThrow();
   });
   it("totalCount 0이면 빈 배열", async () => {
-    const out = await fetchAllPages("serviceDetail", { fetch: (async () => ok({ totalCount: 0, data: [] })) as never, sleep: async () => {}, key: "k" }, (await import("../../lib/benefits/schema.ts")).serviceDetailResponseSchema);
+    const out = await fetchAllPages("serviceDetail", { fetch: (async () => ok({ totalCount: 0, data: [] })) as never, sleep: async () => {}, key: "k" }, (await import("../../src/lib/benefits/schema.ts")).serviceDetailResponseSchema);
     expect(out).toEqual([]);
   });
 });

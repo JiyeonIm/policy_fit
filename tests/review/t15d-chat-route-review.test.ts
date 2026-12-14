@@ -1,18 +1,18 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { POST } from "../../app/api/chat/route";
-import { createAnthropicClient } from "../../lib/ai/client.ts";
-import type { ChatModelClient, ChatModelRequest } from "../../lib/ai/index.ts";
-import { createRateLimiter } from "../../lib/ai/rate-limit.ts";
-import { CHAT_MAX_BODY_BYTES, CHAT_RATE_LIMIT_PER_MINUTE } from "../../lib/ai/config.ts";
-import { emptyProfile } from "../../lib/profile/index.ts";
+import { POST } from "../../src/app/api/chat/route";
+import { createAnthropicClient } from "../../src/lib/ai/client.ts";
+import type { ChatModelClient, ChatModelRequest } from "../../src/lib/ai/index.ts";
+import { createRateLimiter } from "../../src/lib/ai/rate-limit.ts";
+import { CHAT_MAX_BODY_BYTES, CHAT_RATE_LIMIT_PER_MINUTE } from "../../src/lib/ai/config.ts";
+import { emptyProfile } from "../../src/lib/profile/index.ts";
 
-vi.mock("../../lib/ai/rate-limit.ts", async (orig) => {
-  const actual = await orig<typeof import("../../lib/ai/rate-limit.ts")>();
+vi.mock("../../src/lib/ai/rate-limit.ts", async (orig) => {
+  const actual = await orig<typeof import("../../src/lib/ai/rate-limit.ts")>();
   // 운영 코드는 헤더를 읽지 않는다. 테스트에서만 헤더로 클라이언트를 구분한다.
   return { ...actual, clientKey: (h?: Headers) => h?.get("x-forwarded-for") ?? actual.SHARED_CLIENT_KEY };
 });
-vi.mock("../../lib/ai/client.ts", async (orig) => {
-  const actual = await orig<typeof import("../../lib/ai/client.ts")>();
+vi.mock("../../src/lib/ai/client.ts", async (orig) => {
+  const actual = await orig<typeof import("../../src/lib/ai/client.ts")>();
   return { ...actual, createAnthropicClient: vi.fn() };
 });
 let calls: ChatModelRequest[];
@@ -119,7 +119,7 @@ describe("T-15d review", () => {
     expect(l.check("new").allowed).toBe(true);
   });
   it("real clientKey ignores spoofable forwarding headers", async () => {
-    const real = await vi.importActual<typeof import("../../lib/ai/rate-limit.ts")>("../../lib/ai/rate-limit.ts");
+    const real = await vi.importActual<typeof import("../../src/lib/ai/rate-limit.ts")>("../../src/lib/ai/rate-limit.ts");
     const a = real.clientKey(new Headers({ "x-forwarded-for": "1.2.3.4", "x-real-ip": "5.6.7.8" }));
     expect(a).toBe(real.clientKey(new Headers()));
     expect(a).toBe(real.SHARED_CLIENT_KEY);

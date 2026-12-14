@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { readChatStream } from "../../lib/chat/stream.ts";
+import { readChatStream } from "../../src/lib/chat/stream.ts";
 
 function streamOf(chunks: (Uint8Array | Error)[]): Response {
   let i = 0;
