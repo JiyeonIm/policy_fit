@@ -7,7 +7,7 @@ services:
     name: policyfit
     runtime: node
     plan: free
-    # branch: demo-data
+    branch: demo-data
     buildCommand: npm ci && npm run build
     startCommand: npm start
     healthCheckPath: /
