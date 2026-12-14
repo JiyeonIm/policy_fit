@@ -424,6 +424,7 @@ a.btn--link {
 .choice input[type="checkbox"]::after {
   content: "";
   grid-area: 1 / 1;
+  place-self: center;
   width: 6px;
   height: 11px;
   margin-top: -2px;
